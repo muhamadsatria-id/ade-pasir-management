@@ -42,7 +42,7 @@
     </div>
 
     <!-- Panel Tabel Ledger -->
-    <div class="bg-surface-container-lowest border border-outline-variant rounded-xl shadow-sm">
+    <div class="space-y-md">
         <!-- Area Filter Realtime (Clean Borderless Inputs) -->
         <div class="px-4 py-3 border-b border-outline-variant flex flex-wrap items-center justify-between gap-3 bg-surface-container-low/40">
             <!-- Filter Left: Rentang Tanggal + Sales + Status -->
@@ -68,6 +68,13 @@
                     <option value="DIBAWA">DIBAWA</option>
                     <option value="SELESAI">SELESAI</option>
                 </select>
+
+                <select id="sort-tagihan"
+                    class="h-9 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary/20 shadow-none"
+                    onchange="const url=new URL(window.location.href);url.searchParams.set('sort',this.value);window.location.href=url.toString();">
+                    <option value="lama_ke_baru" @selected($sortOrder === 'lama_ke_baru')>Tanggal: Lama → Baru</option>
+                    <option value="baru_ke_lama" @selected($sortOrder === 'baru_ke_lama')>Tanggal: Baru → Lama</option>
+                </select>
             </div>
 
             <!-- Filter Right: PENCARIAN REALTIME (Lapang & Soft Border) -->
@@ -77,104 +84,83 @@
             </div>
         </div>
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-                <thead>
-                    <tr class="bg-surface-container-low border-b border-outline-variant text-on-surface-variant font-bold">
-                        <th class="px-4 py-3">No. DO Tagihan</th>
-                        <th class="px-4 py-3">Tanggal</th>
-                        <th class="px-4 py-3">Salesman</th>
-                        <th class="px-4 py-3 text-center">Jumlah Nota</th>
-                        <th class="px-4 py-3 text-right">Total Tagihan</th>
-                        <th class="px-4 py-3 text-right">Total Setoran</th>
-                        <th class="px-4 py-3 text-center">Status</th>
-                        <th class="px-4 py-3 text-center">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="tagihan-table-body" class="divide-y divide-outline-variant/60">
-                    @forelse($tagihans as $item)
-                        @php
-                            $tglIso = optional($item->tgl_dt)->format('Y-m-d');
-                        @endphp
-                        <tr class="tagihan-row hover:bg-surface-container-low/30 transition-colors" 
-                            data-tanggal="{{ $tglIso }}"
-                            data-sales="{{ strtolower($item->salesman_name) }}"
-                            data-sales-id="{{ $item->sales_id }}"
-                            data-status="{{ $item->status }}"
-                            data-search="{{ strtolower($item->no_do . ' ' . $item->salesman_name) }}">
-                            
-                            <td class="px-4 py-3.5 font-bold text-primary font-mono tracking-wide">
-                                {{ $item->no_do }}
-                            </td>
-                            <td class="px-4 py-3.5 text-on-surface-variant">
-                                {{ optional($item->tgl_dt)->translatedFormat('d M Y') }}
-                            </td>
-                            <td class="px-4 py-3.5 font-semibold text-on-surface">
-                                {{ $item->salesman_name }}
-                            </td>
-                            <td class="px-4 py-3.5 text-center">
-                                <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-surface-container-high text-on-surface-variant uppercase tracking-wider">
-                                    {{ $item->details->count() }} Toko
-                                </span>
-                            </td>
-                            <td class="px-4 py-3.5 text-right font-bold text-on-surface">
-                                Rp {{ number_format($item->total_tagihan, 0, ',', '.') }}
-                            </td>
-                            <td class="px-4 py-3.5 text-right font-bold text-emerald-600">
-                                @if($item->status === 'SELESAI')
-                                    Rp {{ number_format($item->total_bayar, 0, ',', '.') }}
-                                @else
-                                    <span class="text-on-surface-variant/60 font-normal">-</span>
-                                @endif
-                            </td>
-                            <td class="px-4 py-3.5 text-center">
-                                @if($item->status === 'SELESAI')
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase tracking-wider">
-                                        SELESAI
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 uppercase tracking-wider">
-                                        DIBAWA SALES
-                                    </span>
-                                @endif
-                            </td>
-                            
-                            <!-- Tombol Aksi Trigger -->
-                            <td class="px-4 py-3.5 text-center">
-                                <button type="button" 
-                                        class="btn-aksi-trigger flex items-center justify-center gap-1 border border-slate-200 bg-white px-3 py-1.5 rounded-lg text-on-surface hover:bg-slate-50 text-xs font-bold transition-colors mx-auto"
-                                        data-show-url="{{ route('data-tagihan.show', $item->id) }}"
-                                        data-print-url="{{ route('data-tagihan.print', $item->id) }}"
-                                        data-settle-url="{{ route('data-tagihan.settle', $item->id) }}"
-                                        data-delete-url="{{ route('data-tagihan.destroy', $item->id) }}"
-                                        data-status="{{ $item->status }}">
-                                    <span>Aksi</span>
-                                    <span class="text-[9px] text-slate-400">▼</span>
-                                </button>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr id="empty-row-server">
-                            <td colspan="8" class="px-4 py-8 text-center text-on-surface-variant font-medium">
-                                Belum ada dokumen Data Tagihan Sales.
-                            </td>
-                        </tr>
-                    @endforelse
+        <div id="toko-list" class="space-y-md">
+            @forelse($groupedTagihanToko as $group)
+                @php
+                    $searchText = strtolower($group['nama_toko'].' '.$group['sales']->implode(' ').' '.$group['lembar']->implode(' ').' '.$group['rows']->pluck('detail.no_invoice')->implode(' '));
+                    $salesIds = $group['rows']->pluck('tagihan.sales_id')->filter()->unique()->implode(',');
+                    $statuses = $group['rows']->pluck('tagihan.status')->filter()->unique();
+                @endphp
+                <section class="toko-group overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest shadow-sm"
+                    data-search="{{ $searchText }}"
+                    data-sales-id="{{ $salesIds }}"
+                    data-status="{{ $statuses->implode(',') }}">
+                    <header class="flex flex-col gap-3 border-b border-outline-variant bg-surface-container-low/40 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div>
+                            <h3 class="text-sm font-black uppercase text-primary">{{ $group['nama_toko'] }}</h3>
+                            <p class="mt-1 text-[11px] text-on-surface-variant">
+                                {{ $group['rows']->count() }} invoice
+                                &middot; Sales: {{ $group['sales']->implode(', ') ?: '-' }}
+                                &middot; Lembaran: {{ $group['lembar']->implode(', ') ?: '-' }}
+                            </p>
+                        </div>
+                    </header>
 
-                    <tr id="no-filter-results" class="hidden">
-                        <td colspan="8" class="px-4 py-8 text-center text-on-surface-variant font-medium">
-                            Tidak ada data tagihan yang sesuai dengan filter/tanggal yang dipilih.
-                        </td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse text-left text-xs">
+                            <thead>
+                                <tr class="border-b border-outline-variant bg-surface-container-low/30 text-on-surface-variant">
+                                    <th class="px-4 py-2.5">Tanggal Invoice</th>
+                                    <th class="px-4 py-2.5">No. Invoice</th>
+                                    <th class="px-4 py-2.5">Jatuh Tempo</th>
+                                    <th class="px-4 py-2.5">No. Lembaran</th>
+                                    <th class="px-4 py-2.5">Sales</th>
+                                    <th class="px-4 py-2.5 text-right">Tagihan</th>
+                                    <th class="px-4 py-2.5 text-right">Bayar</th>
+                                    <th class="px-4 py-2.5 text-center">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-outline-variant/50">
+                                @foreach($group['rows'] as $row)
+                                    @php
+                                        $tagihan = $row['tagihan'];
+                                        $detail = $row['detail'];
+                                        $tglIso = optional($detail->tgl_inv)->format('Y-m-d');
+                                    @endphp
+                                    <tr class="tagihan-row hover:bg-surface-container-low/30"
+                                        data-tanggal="{{ $tglIso }}"
+                                        data-sales-id="{{ $tagihan->sales_id }}"
+                                        data-status="{{ $tagihan->status }}"
+                                        data-search="{{ strtolower($detail->no_invoice.' '.$group['nama_toko'].' '.$tagihan->no_do.' '.$tagihan->salesman_name) }}">
+                                        <td class="px-4 py-3 text-on-surface-variant">{{ optional($detail->tgl_inv)->translatedFormat('d M Y') ?: '-' }}</td>
+                                        <td class="px-4 py-3 font-mono font-bold text-primary">{{ $detail->no_invoice }}</td>
+                                        <td class="px-4 py-3 text-on-surface-variant">{{ optional($detail->tgl_jatuh_tempo)->translatedFormat('d M Y') ?: '-' }}</td>
+                                        <td class="px-4 py-3 font-mono font-bold">{{ $tagihan->no_do }}</td>
+                                        <td class="px-4 py-3">{{ $tagihan->salesman_name }}</td>
+                                        <td class="px-4 py-3 text-right font-bold">Rp {{ number_format((int) $detail->nominal_tagihan, 0, ',', '.') }}</td>
+                                        <td class="px-4 py-3 text-right font-bold text-emerald-600">Rp {{ number_format((int) $detail->bayar, 0, ',', '.') }}</td>
+                                        <td class="px-4 py-3 text-center">
+                                            <div class="flex justify-center gap-1">
+                                                <a href="{{ route('data-tagihan.show', $tagihan->id) }}" class="rounded-lg border border-outline-variant px-2 py-1 font-bold text-primary hover:bg-surface-container-low">Detail</a>
+                                                <a href="{{ route('data-tagihan.print', ['id' => $tagihan->id, 'toko' => $group['nama_toko'], 'sort' => $sortOrder]) }}" target="_blank" class="rounded-lg border border-outline-variant px-2 py-1 font-bold hover:bg-surface-container-low">Cetak Toko</a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+            @empty
+                <div class="rounded-xl border border-outline-variant px-4 py-10 text-center text-on-surface-variant">
+                    Belum ada data tagihan.
+                </div>
+            @endforelse
 
-        @if($tagihans->hasPages())
-            <div class="px-4 py-3 border-t border-outline-variant bg-surface-container-low/20">
-                {{ $tagihans->links() }}
+            <div id="no-filter-results" class="hidden rounded-xl border border-outline-variant px-4 py-10 text-center text-on-surface-variant">
+                Tidak ada toko/tagihan yang sesuai dengan filter.
             </div>
-        @endif
+        </div>
     </div>
 </div>
 
@@ -205,7 +191,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const selectSales = document.getElementById('filter-sales');
     const selectStatus = document.getElementById('filter-status');
     const inputSearch = document.getElementById('filter-search');
-    const rows = document.querySelectorAll('.tagihan-row');
+    const groups = document.querySelectorAll('.toko-group');
     const noResultsRow = document.getElementById('no-filter-results');
     const exportButton = document.getElementById('btn-export-excel');
 
@@ -219,30 +205,42 @@ document.addEventListener('DOMContentLoaded', function () {
 
         let visibleCount = 0;
 
-        rows.forEach(row => {
-            const rowTanggal = row.getAttribute('data-tanggal');
-            const rowSales = row.getAttribute('data-sales-id');
-            const rowStatus = row.getAttribute('data-status');
-            const rowSearch = row.getAttribute('data-search');
+        groups.forEach(group => {
+            let visibleRows = 0;
+            const rowsInGroup = group.querySelectorAll('.tagihan-row');
 
-            let matchTanggal = true;
-            if (selectedDari && rowTanggal < selectedDari) matchTanggal = false;
-            if (selectedSampai && rowTanggal > selectedSampai) matchTanggal = false;
+            rowsInGroup.forEach(row => {
+                const rowTanggal = row.getAttribute('data-tanggal');
+                const rowSales = row.getAttribute('data-sales-id');
+                const rowStatus = row.getAttribute('data-status');
+                const rowSearch = row.getAttribute('data-search');
 
-            const matchSales = !selectedSales || rowSales === selectedSales;
-            const matchStatus = !selectedStatus || rowStatus === selectedStatus;
-            const matchSearch = !searchText || rowSearch.includes(searchText);
+                let matchTanggal = true;
+                if (selectedDari && rowTanggal < selectedDari) matchTanggal = false;
+                if (selectedSampai && rowTanggal > selectedSampai) matchTanggal = false;
 
-            if (matchTanggal && matchSales && matchStatus && matchSearch) {
-                row.classList.remove('hidden');
+                const matchSales = !selectedSales || rowSales === selectedSales;
+                const matchStatus = !selectedStatus || rowStatus === selectedStatus;
+                const matchSearch = !searchText || rowSearch.includes(searchText);
+
+                if (matchTanggal && matchSales && matchStatus && matchSearch) {
+                    row.classList.remove('hidden');
+                    visibleRows++;
+                } else {
+                    row.classList.add('hidden');
+                }
+            });
+
+            if (visibleRows > 0) {
+                group.classList.remove('hidden');
                 visibleCount++;
             } else {
-                row.classList.add('hidden');
+                group.classList.add('hidden');
             }
         });
 
         if (noResultsRow) {
-            if (visibleCount === 0 && rows.length > 0) {
+            if (visibleCount === 0 && groups.length > 0) {
                 noResultsRow.classList.remove('hidden');
             } else {
                 noResultsRow.classList.add('hidden');

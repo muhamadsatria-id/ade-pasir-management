@@ -12,6 +12,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -24,6 +25,7 @@ class DataTagihanController extends Controller
         $search = trim((string) $request->query('search', ''));
         $salesFilter = $request->query('sales_id');
         $statusFilter = trim((string) $request->query('status', ''));
+        $sortOrder = $request->query('sort') === 'baru_ke_lama' ? 'baru_ke_lama' : 'lama_ke_baru';
 
         $salesmen = Schema::hasTable('tbl_sales')
             ? Sales::where('status', 'Aktif')->orderBy('nama_sales')->get()
@@ -36,9 +38,11 @@ class DataTagihanController extends Controller
                 'search' => $search,
                 'salesFilter' => $salesFilter,
                 'statusFilter' => $statusFilter,
+                'groupedTagihanToko' => collect(),
                 'totalSheets' => 0,
                 'totalNominalDibawa' => 0,
                 'totalNominalSelesai' => 0,
+                'sortOrder' => $sortOrder,
             ]);
         }
 
@@ -63,13 +67,55 @@ class DataTagihanController extends Controller
             $query->where('status', $statusFilter);
         }
 
-        $tagihans = $query->orderByDesc('id')->paginate(15)->withQueryString();
+        $tagihans = $sortOrder === 'baru_ke_lama'
+            ? $query->orderByDesc('tgl_dt')->orderByDesc('id')->paginate(15)->withQueryString()
+            : $query->orderBy('tgl_dt')->orderBy('id')->paginate(15)->withQueryString();
 
         $totalSheets = DataTagihan::count();
         $totalNominalDibawa = (int) DataTagihan::where('status', 'DIBAWA')->sum('total_tagihan');
         $totalNominalSelesai = (int) DataTagihan::where('status', 'SELESAI')->sum('total_bayar');
 
         $salesmen = Sales::where('status', 'Aktif')->orderBy('nama_sales')->get();
+        $groupedTagihanToko = $query->with(['details.salesOrder'])->get()
+            ->flatMap(function (DataTagihan $tagihan): Collection {
+                return $tagihan->details->map(function (DataTagihanDetail $detail) use ($tagihan): array {
+                    return [
+                        'tagihan' => $tagihan,
+                        'detail' => $detail,
+                    ];
+                });
+            })
+            ->filter(fn (array $row): bool => ! blank($row['detail']->nama_toko))
+            ->groupBy(fn (array $row): string => mb_strtoupper(trim($row['detail']->nama_toko)))
+            ->sortKeys()
+            ->map(function (Collection $rows, string $tokoKey) use ($sortOrder): array {
+                $details = $rows->sort(function (array $a, array $b) use ($sortOrder): int {
+                    $dateA = optional($a['detail']->tgl_inv)->format('Y-m-d') ?? ($sortOrder === 'baru_ke_lama' ? '0000-00-00' : '9999-12-31');
+                    $dateB = optional($b['detail']->tgl_inv)->format('Y-m-d') ?? ($sortOrder === 'baru_ke_lama' ? '0000-00-00' : '9999-12-31');
+                    $comparison = $sortOrder === 'baru_ke_lama'
+                        ? strcmp($dateB, $dateA)
+                        : strcmp($dateA, $dateB);
+
+                    return $comparison !== 0
+                        ? $comparison
+                        : ($sortOrder === 'baru_ke_lama'
+                            ? $b['detail']->id <=> $a['detail']->id
+                            : $a['detail']->id <=> $b['detail']->id);
+                })->values();
+
+                $namaToko = $details->first()['detail']->nama_toko;
+
+                return [
+                    'key' => $tokoKey,
+                    'nama_toko' => $namaToko,
+                    'rows' => $details,
+                    'nominal' => $details->sum(fn (array $row): int => (int) $row['detail']->nominal_tagihan),
+                    'bayar' => $details->sum(fn (array $row): int => (int) $row['detail']->bayar),
+                    'sales' => $details->pluck('tagihan.salesman_name')->filter()->unique()->values(),
+                    'lembar' => $details->pluck('tagihan.no_do')->filter()->unique()->values(),
+                ];
+            })
+            ->values();
 
         return view('pages.data_tagihan.index', [
             'tagihans' => $tagihans,
@@ -77,6 +123,8 @@ class DataTagihanController extends Controller
             'search' => $search,
             'salesFilter' => $salesFilter,
             'statusFilter' => $statusFilter,
+            'groupedTagihanToko' => $groupedTagihanToko,
+            'sortOrder' => $sortOrder,
             'totalSheets' => $totalSheets,
             'totalNominalDibawa' => $totalNominalDibawa,
             'totalNominalSelesai' => $totalNominalSelesai,
@@ -197,22 +245,58 @@ class DataTagihanController extends Controller
         }
     }
 
-    public function show(int $id): View
+    public function show(Request $request, int $id): View
     {
         $tagihan = DataTagihan::with(['sales', 'details.salesOrder'])->findOrFail($id);
+        $sortOrder = $request->query('sort') === 'baru_ke_lama' ? 'baru_ke_lama' : 'lama_ke_baru';
 
         return view('pages.data_tagihan.show', [
             'tagihan' => $tagihan,
+            'detailGroups' => $this->groupDetails($tagihan->details, $sortOrder),
+            'sortOrder' => $sortOrder,
         ]);
     }
 
-    public function print(int $id): View
+    public function print(Request $request, int $id): View
     {
         $tagihan = DataTagihan::with(['sales', 'details.salesOrder'])->findOrFail($id);
+        $sortOrder = $request->query('sort') === 'baru_ke_lama' ? 'baru_ke_lama' : 'lama_ke_baru';
+        $namaTokoCetak = trim((string) $request->query('toko', ''));
+
+        $details = $tagihan->details;
+        if ($namaTokoCetak !== '') {
+            $details = $details->filter(
+                fn (DataTagihanDetail $detail): bool => mb_strtoupper(trim($detail->nama_toko)) === mb_strtoupper($namaTokoCetak)
+            )->values();
+        }
 
         return view('pages.data_tagihan.print', [
             'tagihan' => $tagihan,
+            'detailGroups' => $this->groupDetails($details, $sortOrder),
+            'sortOrder' => $sortOrder,
+            'namaTokoCetak' => $namaTokoCetak,
         ]);
+    }
+
+    private function groupDetails(Collection $details, string $sortOrder = 'lama_ke_baru'): Collection
+    {
+        $grouped = $details
+            ->sortBy(fn (DataTagihanDetail $detail): string => mb_strtoupper(trim($detail->nama_toko)))
+            ->groupBy(fn (DataTagihanDetail $detail): string => mb_strtoupper(trim($detail->nama_toko)));
+
+        return $grouped->map(function (Collection $group) use ($sortOrder): Collection {
+            $sorted = $group->sort(function (DataTagihanDetail $a, DataTagihanDetail $b) use ($sortOrder): int {
+                $dateA = optional($a->tgl_inv)->format('Y-m-d') ?? ($sortOrder === 'baru_ke_lama' ? '0000-00-00' : '9999-12-31');
+                $dateB = optional($b->tgl_inv)->format('Y-m-d') ?? ($sortOrder === 'baru_ke_lama' ? '0000-00-00' : '9999-12-31');
+                $dateComparison = $sortOrder === 'baru_ke_lama'
+                    ? strcmp($dateB, $dateA)
+                    : strcmp($dateA, $dateB);
+
+                return $dateComparison !== 0 ? $dateComparison : ($sortOrder === 'baru_ke_lama' ? $b->id <=> $a->id : $a->id <=> $b->id);
+            });
+
+            return $sorted->values();
+        });
     }
 
     public function exportExcel(Request $request)

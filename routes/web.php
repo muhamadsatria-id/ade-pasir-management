@@ -67,6 +67,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
     Route::get('/sales/search-products', [SalesController::class, 'searchProducts'])->name('sales.search_products');
     Route::get('/sales/get-price', [SalesController::class, 'getProductPrice'])->name('sales.get_price');
+    Route::get('/sales/print-history', [SalesController::class, 'printHistory'])->name('sales.print_history');
     Route::post('/sales/store', [SalesController::class, 'store'])->name('sales.store');
     Route::get('/sales/{id}/print', [SalesController::class, 'print'])->whereNumber('id')->name('sales.print');
     Route::post('/sales/{id}/print-direct', [SalesController::class, 'printReceiptDirect'])->whereNumber('id')->name('sales.print_direct');

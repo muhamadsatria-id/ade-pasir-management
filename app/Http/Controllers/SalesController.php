@@ -66,6 +66,9 @@ class SalesController extends Controller
 
         $autoPrint = $request->boolean('auto_print');
         $type = $request->query('type');
+        if ($autoPrint) {
+            $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR');
+        }
 
         return view('pages.sales-invoice', compact('sale', 'autoPrint', 'type'));
     }
@@ -229,6 +232,7 @@ public function printInvoiceEscp(
         // Jalur utama Epson LQ: kirim teks RAW langsung ke Windows spooler.
         // Tidak ada form-feed sehingga kertas berhenti setelah baris terakhir.
         if ($rawPrinter->print($printerName, $raw, 'Faktur ' . $sale->no_invoice)) {
+            $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printerName);
             return back()->with('success', 'Faktur berhasil dicetak ke Epson dalam mode RAW tanpa kertas kosong panjang.');
         }
 
@@ -259,6 +263,7 @@ public function printInvoiceEscp(
             ]);
         }
 
+        $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printerName);
         return back()->with('success', 'Faktur dicetak melalui fallback HTML standar.');
     } catch (\Throwable $exception) {
         report($exception);
@@ -710,6 +715,7 @@ public function printInvoiceEscp(
         });
 
         $autoPrint = $request->boolean('auto_print');
+        $this->recordPrint($sale, 'NOTA');
 
         return view('pages.sales-print', compact('sale', 'details', 'autoPrint'));
     }
@@ -752,6 +758,8 @@ public function printInvoiceEscp(
                 ->withErrors(['printer' => 'NativePHP belum aktif. Pratinjau dibuka pada halaman yang sama.']);
         }
 
+        $this->recordPrint($sale, 'NOTA', $printer);
+
         return back()->with('success', 'Struk berhasil dikirim ke printer kasir.');
     }
 
@@ -792,6 +800,8 @@ public function printInvoiceEscp(
         }
 
         if ($rawPrinter->print($printer, $raw, 'Faktur ' . $sale->no_invoice)) {
+            $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printer);
+
             return back()->with('success', 'Faktur / surat jalan berhasil dikirim dalam mode RAW.');
         }
 
@@ -811,7 +821,64 @@ public function printInvoiceEscp(
                 ->withErrors(['printer' => 'Cetak RAW dan NativePHP gagal. Pratinjau dibuka pada halaman yang sama.']);
         }
 
+        $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printer);
+
         return back()->with('success', 'Faktur / surat jalan berhasil dicetak melalui fallback HTML.');
+    }
+
+    public function printHistory(Request $request): View
+    {
+        $search = trim((string) $request->query('search', ''));
+        $dateFrom = $request->filled('date_from')
+            ? Carbon::parse((string) $request->query('date_from'))->toDateString()
+            : now()->subDays(30)->toDateString();
+        $dateTo = $request->filled('date_to')
+            ? Carbon::parse((string) $request->query('date_to'))->toDateString()
+            : now()->toDateString();
+
+        if ($dateFrom > $dateTo) {
+            [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
+        }
+
+        $query = DB::table('tbl_penjualan_print_history')
+            ->whereDate('created_at', '>=', $dateFrom)
+            ->whereDate('created_at', '<=', $dateTo)
+            ->orderByDesc('created_at')
+            ->orderByDesc('id');
+
+        if ($search !== '') {
+            $query->where(function ($subQuery) use ($search): void {
+                $subQuery->where('no_invoice', 'like', '%'.$search.'%')
+                    ->orWhere('nama_pelanggan', 'like', '%'.$search.'%')
+                    ->orWhere('jenis_dokumen', 'like', '%'.$search.'%')
+                    ->orWhere('printed_by', 'like', '%'.$search.'%');
+            });
+        }
+
+        $printHistory = $query->paginate(15)->withQueryString();
+
+        return view('pages.sales-print-history', [
+            'printHistory' => $printHistory,
+            'search' => $search,
+            'dateFrom' => $dateFrom,
+            'dateTo' => $dateTo,
+        ]);
+    }
+
+    private function recordPrint(SalesOrder $sale, string $documentType, ?string $printerName = null): void
+    {
+        DB::table('tbl_penjualan_print_history')->insert([
+            'penjualan_id' => $sale->id,
+            'no_invoice' => $sale->no_invoice,
+            'nama_pelanggan' => $sale->nama_pelanggan,
+            'jenis_dokumen' => $documentType,
+            'printer_name' => $printerName,
+            'printed_by' => Auth::user()->nama_lengkap ?? Auth::user()->username ?? 'Admin',
+            'status' => 'BERHASIL',
+            'keterangan' => null,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
     }
 
 
@@ -1024,6 +1091,9 @@ public function printInvoiceEscp(
             ->findOrFail($refund);
 
         $autoPrint = $request->boolean('auto_print');
+        if ($autoPrint && $refundRecord->order) {
+            $this->recordPrint($refundRecord->order, 'NOTA REFUND');
+        }
 
         return view('pages.sales-refund-print', [
             'refund' => $refundRecord,

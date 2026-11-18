@@ -33,15 +33,19 @@ class SalesOrder extends Model
         'refunded_by',
         'jatuh_tempo',
         'cashier_name',
+        'print_count',
+        'last_printed_at',
     ];
 
     protected $casts = [
         'tgl_transaksi' => 'datetime',
         'jatuh_tempo' => 'date',
         'refund_at' => 'datetime',
+        'last_printed_at' => 'datetime',
         'total_belanja' => 'integer',
         'refund_total' => 'integer',
         'sisa_piutang' => 'integer',
+        'print_count' => 'integer',
     ];
 
     protected static function booted(): void

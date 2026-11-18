@@ -165,9 +165,18 @@
     <button onclick="window.print()" class="btn-print-action no-print">Cetak Dokumen</button>
 
     <div class="container">
+        @php
+            $cetakNominalTotal = $detailGroups->flatten(1)->sum(fn ($detail) => (int) $detail->nominal_tagihan);
+        @endphp
+
         <!-- Header Atas (Hanya DATA TAGIHAN di Tengah) -->
         <div class="page-title-header">
             <h1>DATA TAGIHAN</h1>
+            @if($namaTokoCetak !== '')
+                <div style="margin-top:4px; font-weight:bold;">TOKO: {{ strtoupper($namaTokoCetak) }}</div>
+            @else
+                <div style="margin-top:4px; font-weight:bold;">LEMBARAN SALES: {{ strtoupper($tagihan->salesman_name) }}</div>
+            @endif
         </div>
 
         <!-- Header Info -->
@@ -206,9 +215,22 @@
                 </tr>
             </thead>
             <tbody>
-                @foreach($tagihan->details as $index => $detail)
+                @php $detailNumber = 0; @endphp
+                @foreach($detailGroups as $group)
+                    @php $groupFirst = $group->first(); @endphp
                     <tr>
-                        <td class="text-left">{{ $index + 1 }}</td>
+                        <td colspan="8" style="font-weight:bold; background:#eaf2ff; text-transform:uppercase;">
+                            {{ $groupFirst->nama_toko }}
+                            <span style="font-size:8px; margin-left:6px;">
+                                {{ $group->count() }} INVOICE
+                                &middot; SUBTOTAL RP {{ number_format($group->sum('nominal_tagihan'), 0, ',', '.') }}
+                            </span>
+                        </td>
+                    </tr>
+                    @foreach($group as $detail)
+                    @php $detailNumber++; @endphp
+                    <tr>
+                        <td class="text-left">{{ $detailNumber }}</td>
                         <td class="text-left">{{ $detail->no_invoice }}</td>
                         <td class="text-left">{{ optional($detail->tgl_inv)->translatedFormat('d M Y') ?? '-' }}</td>
                         <td class="text-left">{{ optional($detail->tgl_jatuh_tempo)->translatedFormat('d M Y') ?? '-' }}</td>
@@ -225,12 +247,13 @@
                             @endif
                         </td>
                     </tr>
+                    @endforeach
                 @endforeach
             </tbody>
             <tfoot>
                 <tr class="total-row">
                     <td colspan="5" class="text-center" style="padding: 9px; text-transform: uppercase;">TOTAL TAGIHAN</td>
-                    <td class="text-left" style="padding: 9px; font-size: 12px;">Rp {{ number_format($tagihan->total_tagihan, 0, ',', '.') }}</td>
+                    <td class="text-left" style="padding: 9px; font-size: 12px;">Rp {{ number_format($cetakNominalTotal, 0, ',', '.') }}</td>
                     <td></td>
                     <td></td>
                 </tr>

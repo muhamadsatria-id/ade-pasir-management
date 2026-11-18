@@ -17,10 +17,29 @@
         </div>
         
         <div class="flex items-center gap-2">
-            <a href="{{ route('data-tagihan.print', $tagihan->id) }}" target="_blank" class="flex items-center gap-1.5 border border-outline-variant bg-surface-container-lowest px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low text-xs font-bold transition-colors">
+            <a href="{{ route('data-tagihan.print', ['id' => $tagihan->id, 'sort' => $sortOrder]) }}" target="_blank" class="flex items-center gap-1.5 border border-outline-variant bg-surface-container-lowest px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low text-xs font-bold transition-colors">
                 <span class="material-symbols-outlined text-md">print</span>
-                <span>Cetak Lembaran</span>
+                <span>Cetak Lembaran Sales</span>
             </a>
+            <form method="GET" action="{{ route('data-tagihan.print', $tagihan->id) }}" target="_blank" class="flex items-center gap-1.5">
+                <input type="hidden" name="sort" value="{{ $sortOrder }}">
+                <select name="toko"
+                    class="h-9 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-xs font-semibold text-on-surface outline-none focus:border-primary"
+                    aria-label="Pilih toko untuk dicetak">
+                    <option value="" disabled selected>-- Pilih Toko --</option>
+                    @foreach($detailGroups as $namaToko => $details)
+                        @php
+                            $namaTokoDisplay = $details->first()?->nama_toko ?: $namaToko;
+                        @endphp
+                        <option value="{{ $namaTokoDisplay }}">{{ $namaTokoDisplay }}</option>
+                    @endforeach
+                </select>
+                <button type="submit"
+                    class="flex h-9 items-center gap-1.5 rounded-lg border border-primary/30 bg-primary/5 px-3 text-xs font-bold text-primary hover:bg-primary/10">
+                    <span class="material-symbols-outlined text-md">print</span>
+                    <span>Cetak Toko</span>
+                </button>
+            </form>
             @if($tagihan->status === 'DIBAWA')
                 <a href="{{ route('data-tagihan.settle', $tagihan->id) }}" class="flex items-center gap-1.5 bg-emerald-600 text-white px-4 py-2 rounded-lg text-xs font-bold hover:bg-emerald-700 shadow-sm transition-all">
                     <span class="material-symbols-outlined text-md">payments</span>
@@ -70,8 +89,14 @@
 
     <!-- Panel Tabel Details -->
     <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
-        <div class="px-4 py-3 border-b border-outline-variant bg-surface-container-low/40">
+        <div class="px-4 py-3 border-b border-outline-variant bg-surface-container-low/40 flex items-center justify-between gap-3">
             <h4 class="text-sm font-black text-on-surface tracking-tight">Daftar Piutang Toko Yang Dibawa</h4>
+            <select
+                onchange="window.location.href='{{ route('data-tagihan.show', $tagihan->id) }}?sort='+this.value"
+                class="h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-on-surface outline-none focus:border-primary">
+                <option value="lama_ke_baru" @selected($sortOrder === 'lama_ke_baru')>Invoice: Lama → Baru</option>
+                <option value="baru_ke_lama" @selected($sortOrder === 'baru_ke_lama')>Invoice: Baru → Lama</option>
+            </select>
         </div>
 
         <div class="overflow-x-auto">
@@ -89,9 +114,22 @@
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-outline-variant/60">
-                    @foreach($tagihan->details as $index => $detail)
+                    @php $detailNumber = 0; @endphp
+                    @foreach($detailGroups as $group)
+                        @php $groupFirst = $group->first(); @endphp
+                        <tr class="bg-primary/5 border-y border-outline-variant">
+                            <td colspan="8" class="px-4 py-2 font-black text-primary uppercase">
+                                {{ $groupFirst->nama_toko }}
+                                <span class="ml-2 text-[10px] font-bold text-on-surface-variant normal-case">
+                                    {{ $group->count() }} invoice
+                                    &middot; Subtotal Rp {{ number_format($group->sum('nominal_tagihan'), 0, ',', '.') }}
+                                </span>
+                            </td>
+                        </tr>
+                        @foreach($group as $detail)
+                        @php $detailNumber++; @endphp
                         <tr class="hover:bg-surface-container-low/30 transition-colors">
-                            <td class="px-4 py-3.5 text-center font-bold text-on-surface-variant/80">{{ $index + 1 }}</td>
+                            <td class="px-4 py-3.5 text-center font-bold text-on-surface-variant/80">{{ $detailNumber }}</td>
                             <td class="px-4 py-3.5 font-mono font-bold text-primary tracking-wide">{{ $detail->no_invoice }}</td>
                             <td class="px-4 py-3.5 text-on-surface-variant">{{ optional($detail->tgl_inv)->translatedFormat('d M Y') ?? '-' }}</td>
                             <td class="px-4 py-3.5 text-on-surface-variant">{{ optional($detail->tgl_jatuh_tempo)->translatedFormat('d M Y') ?? '-' }}</td>
@@ -116,6 +154,7 @@
                                 @endif
                             </td>
                         </tr>
+                        @endforeach
                     @endforeach
                 </tbody>
                 <tfoot>

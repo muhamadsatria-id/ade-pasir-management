@@ -98,6 +98,7 @@
                     ['label' => 'Pembelian / Restock', 'icon' => 'shopping_cart', 'url' => '/purchase', 'patterns' => ['purchase*']],
                     ['label' => 'Piutang', 'icon' => 'account_balance_wallet', 'url' => '/receivables', 'patterns' => ['receivables*']],
                     ['label' => 'Data Tagihan Sales', 'icon' => 'local_shipping', 'url' => '/data-tagihan', 'patterns' => ['data-tagihan*']],
+                    ['label' => 'History Print', 'icon' => 'print', 'url' => '/sales/print-history', 'patterns' => ['sales/print-history']],
                 ],
             ],
             [

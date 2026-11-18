@@ -185,7 +185,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" class="px-lg py-xl text-center text-on-surface-variant">
+                    <td colspan="9" class="px-lg py-xl text-center text-on-surface-variant">
                         Tidak ada transaksi pada periode yang dipilih.
                     </td>
                 </tr>
