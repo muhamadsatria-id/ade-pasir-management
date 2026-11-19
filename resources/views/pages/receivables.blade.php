@@ -4,7 +4,7 @@
 
 @section('content')
 <!-- Wrapper Halaman Internal -->
-<div class="p-lg space-y-lg flex-1">
+<div class="space-y-lg flex-1">
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md border-b border-outline-variant/60 pb-md">
         <div>

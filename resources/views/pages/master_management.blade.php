@@ -14,7 +14,7 @@
     body.modal-open { overflow: hidden; }
 </style>
 
-<div class="w-full space-y-lg px-1 text-on-surface">
+<div class="w-full space-y-lg text-on-surface">
     <div class="flex flex-col gap-4">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>

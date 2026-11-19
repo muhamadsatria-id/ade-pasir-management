@@ -12,7 +12,7 @@
     $sumLaba = 0;
 @endphp
 
-<div class="p-lg space-y-lg flex-1">
+<div class="space-y-lg flex-1">
     <div class="flex flex-col md:flex-row md:items-end justify-between gap-md shrink-0">
         <div>
             <!-- <nav class="flex text-[10px] font-bold text-on-surface-variant mb-1 gap-1.5 uppercase tracking-wider opacity-70">

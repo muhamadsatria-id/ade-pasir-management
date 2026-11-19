@@ -28,12 +28,12 @@
 </style>
 
 <div class="min-h-full bg-surface text-on-surface font-body-md selection:bg-primary-container selection:text-on-primary-container">
-    <div class="max-w-7xl mx-auto space-y-lg">
-        <div class="flex flex-col lg:flex-row lg:items-end justify-between mb-8 gap-6">
+    <div class="space-y-lg">
+        <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-md">
             <div>
                 <h2 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary" id="pageTitle">
                     Manajemen Harga Jual</h2>
-                <p class="text-body-md text-on-surface-variant mt-2">Kelola harga normal retail dan harga khusus untuk
+                <p class="text-body-md text-on-surface-variant mt-1">Kelola harga normal retail dan harga khusus untuk
                     toko atau sales.</p>
             </div>
 
@@ -58,7 +58,7 @@
     </div>
 
 
-        <div class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant shadow-sm mb-8">
+        <div class="bg-surface-container-lowest p-6 rounded-2xl border border-outline-variant shadow-sm">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
                 <div class="space-y-2">
                     <label class="block font-label-md text-on-surface-variant">Kategori</label>

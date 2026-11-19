@@ -6,7 +6,7 @@
 @php
     $salesRefundColumnReady = \Illuminate\Support\Facades\Schema::hasColumn('tbl_penjualan', 'refund_at');
 @endphp
-<div class="mb-lg flex flex-col gap-md lg:flex-row lg:items-center lg:justify-between">
+<div class="flex flex-col gap-md lg:flex-row lg:items-center lg:justify-between">
     <div>
         <h2 class="uppercase font-headline-xl text-headline-xl text-on-surface">
             Riwayat Penjualan

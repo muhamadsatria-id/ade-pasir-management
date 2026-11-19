@@ -4,7 +4,7 @@
 
 @section('content')
 {{-- Page Header --}}
-<div class="flex justify-between items-center gap-md mb-lg">
+<div class="flex justify-between items-center gap-md">
     <div>
         <h2 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary">Master Pelanggan</h2>
         <p class="text-on-surface-variant mt-1">Kelola database toko mitra, pelanggan retail, dan status keagenan sales secara terpusat.</p>

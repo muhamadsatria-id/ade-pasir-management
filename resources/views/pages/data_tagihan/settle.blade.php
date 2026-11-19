@@ -3,7 +3,7 @@
 @section('title', 'Input Setoran Data Tagihan | Toko Bangunan 39')
 
 @section('content')
-<div class="p-lg space-y-lg flex-1 max-w-6xl mx-auto">
+<div class="space-y-lg flex-1">
 
     <!-- Header Halaman -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md border-b border-outline-variant/60 pb-md">
