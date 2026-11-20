@@ -55,7 +55,7 @@
     <div class="lg:col-span-2 zenith-card p-lg flex flex-col min-h-[450px]">
         <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-md mb-lg">
             <div>
-                <h3 class="font-headline-md text-headline-md text-on-surface">Tren Penjualan</h3>
+                <h3 class="tb-section-title">Tren Penjualan</h3>
                 <!-- <p class="text-body-md text-on-surface-variant">Omset dan jumlah nota dari <code class="text-primary">tbl_penjualan</code></p> -->
             </div>
             <div class="flex bg-surface-container-low p-1 rounded-lg border border-outline-variant w-fit">
@@ -69,7 +69,7 @@
     <div class="space-y-gutter">
         <div class="zenith-card overflow-hidden">
             <div class="p-lg border-b border-outline-variant flex justify-between items-center">
-                <h3 class="font-headline-md text-headline-md text-on-surface">Stok Kritis</h3>
+                <h3 class="tb-section-title">Stok Kritis</h3>
                 <span class="bg-red-100 text-red-600 text-[10px] font-bold uppercase px-2 py-0.5 rounded">Peringatan</span>
             </div>
             <div class="p-lg space-y-md">
@@ -98,7 +98,7 @@
         </div>
 
         <div class="zenith-card p-lg">
-            <h3 class="font-headline-md text-headline-md text-on-surface mb-lg">Transaksi Terbaru</h3>
+            <h3 class="tb-section-title mb-lg">Transaksi Terbaru</h3>
             <div class="space-y-4">
                 @forelse(($transaksi_terbaru ?? []) as $trx)
                     @php

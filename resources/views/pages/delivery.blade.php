@@ -21,7 +21,7 @@
                 <span class="material-symbols-outlined text-[14px]">chevron_right</span>
                 <span class="text-primary font-bold">Surat Jalan</span>
             </nav>
-            <h2 class="font-headline-xl text-headline-xl text-on-surface">Surat Jalan &amp; Logistik</h2>
+            <h2 class="tb-page-title">Surat Jalan &amp; Logistik</h2>
             <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Kelola split-shipment tanpa melampaui saldo barang pada invoice.</p>
         </div>
         <button class="bg-primary text-on-primary px-lg py-3 rounded-xl font-bold flex items-center gap-sm shadow-lg shadow-primary/20" type="button" onclick="openCreateDeliveryModal()">

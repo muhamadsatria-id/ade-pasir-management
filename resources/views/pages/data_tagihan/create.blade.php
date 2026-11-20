@@ -13,7 +13,7 @@
                 <span>/</span>
                 <span class="text-on-surface font-bold">Buat Baru</span>
             </div>
-            <h2 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary font-bold tracking-tight">Buat Lembar Data Tagihan</h2>
+            <h2 class="tb-page-title">Buat Lembar Data Tagihan</h2>
         </div>
         
         <div class="flex justify-end gap-2">
@@ -113,7 +113,7 @@
                 </div>
                 <div class="text-right">
                     <span class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider block">Total Nominal Tagihan</span>
-                    <span id="selectedTotalText" class="text-xl font-black text-primary">Rp 0</span>
+                    <span id="selectedTotalText" class="tb-kpi text-primary">Rp 0</span>
                 </div>
             </div>
         </div>

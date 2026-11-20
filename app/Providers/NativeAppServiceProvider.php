@@ -18,6 +18,13 @@ class NativeAppServiceProvider implements ProvidesPhpIni
     public function boot(): void
     {
         $this->seedInitialDatabase();
+        try {
+            Artisan::call('backup:email');
+        } catch (Throwable $exception) {
+            Log::warning('Pemeriksaan backup otomatis NativePHP gagal.', [
+                'message' => $exception->getMessage(),
+            ]);
+        }
 
         Window::open()
             ->title('Toko Bangunan')

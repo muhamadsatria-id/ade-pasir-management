@@ -20,11 +20,9 @@ use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use RuntimeException;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReceivablesController extends Controller
 {
-
     private function withoutRefundedSales($query, string $alias = '')
     {
         // Refund sebagian tetap boleh muncul sebagai piutang netto. Full refund otomatis sisa_piutang = 0.
@@ -112,11 +110,11 @@ class ReceivablesController extends Controller
                     ->withErrors(['export_excel' => 'Tabel penjualan belum tersedia.']);
             }
 
-            $search       = trim((string) $request->query('search', ''));
+            $search = trim((string) $request->query('search', ''));
             $statusFilter = trim((string) $request->query('status', 'belum_lunas'));
-            $debts        = $this->allDebts($search, $statusFilter);
-            $filename     = 'Detail_Piutang_' . now()->format('Ymd_His') . '.xls';
-            $html         = $this->buildReceivablesExcelHtmlNoXml($debts, $search);
+            $debts = $this->allDebts($search, $statusFilter);
+            $filename = 'Detail_Piutang_'.now()->format('Ymd_His').'.xls';
+            $html = $this->buildReceivablesExcelHtmlNoXml($debts, $search);
 
             return $this->saveOrDownloadReceivableHtmlExcel(
                 $request,
@@ -131,7 +129,7 @@ class ReceivablesController extends Controller
 
             return redirect()
                 ->route('receivables.index', $request->query())
-                ->withErrors(['export_excel' => 'Gagal menyimpan Excel piutang: ' . $exception->getMessage()]);
+                ->withErrors(['export_excel' => 'Gagal menyimpan Excel piutang: '.$exception->getMessage()]);
         }
     }
 
@@ -144,10 +142,10 @@ class ReceivablesController extends Controller
                     ->withErrors(['export_pdf' => 'Tabel penjualan belum tersedia.']);
             }
 
-            $search       = trim((string) $request->query('search', ''));
+            $search = trim((string) $request->query('search', ''));
             $statusFilter = trim((string) $request->query('status', 'belum_lunas'));
-            $debts        = $this->allDebts($search, $statusFilter);
-            $filename = 'Detail_Piutang_' . now()->format('Ymd_His') . '.pdf';
+            $debts = $this->allDebts($search, $statusFilter);
+            $filename = 'Detail_Piutang_'.now()->format('Ymd_His').'.pdf';
 
             $pdf = Pdf::loadView('pages.receivables_pdf', [
                 'debts' => $debts,
@@ -173,7 +171,7 @@ class ReceivablesController extends Controller
 
                 return redirect()
                     ->route('receivables.index', $request->query())
-                    ->with('success', 'PDF piutang berhasil disimpan: ' . $targetPath);
+                    ->with('success', 'PDF piutang berhasil disimpan: '.$targetPath);
             }
 
             return $pdf->download($filename);
@@ -182,7 +180,7 @@ class ReceivablesController extends Controller
 
             return redirect()
                 ->route('receivables.index', $request->query())
-                ->withErrors(['export_pdf' => 'Gagal menyimpan PDF piutang: ' . $exception->getMessage()]);
+                ->withErrors(['export_pdf' => 'Gagal menyimpan PDF piutang: '.$exception->getMessage()]);
         }
     }
 
@@ -200,7 +198,7 @@ class ReceivablesController extends Controller
                 'tgl_bayar' => optional($payment->tgl_bayar)->format('Y-m-d'),
                 'tgl_bayar_label' => optional($payment->tgl_bayar)->translatedFormat('d M Y'),
                 'nominal' => (int) $payment->nominal,
-                'nominal_label' => 'Rp ' . number_format((int) $payment->nominal, 0, ',', '.'),
+                'nominal_label' => 'Rp '.number_format((int) $payment->nominal, 0, ',', '.'),
                 'penerima_kasir' => $payment->penerima_kasir,
             ];
         })->values();
@@ -215,11 +213,11 @@ class ReceivablesController extends Controller
             'jatuh_tempo' => optional($order->jatuh_tempo)->format('Y-m-d'),
             'jatuh_tempo_label' => optional($order->jatuh_tempo)->translatedFormat('d M Y') ?? '-',
             'total_belanja' => (int) $order->total_belanja,
-            'total_belanja_label' => 'Rp ' . number_format((int) $order->total_belanja, 0, ',', '.'),
+            'total_belanja_label' => 'Rp '.number_format((int) $order->total_belanja, 0, ',', '.'),
             'total_paid' => $totalPaid,
-            'total_paid_label' => 'Rp ' . number_format($totalPaid, 0, ',', '.'),
+            'total_paid_label' => 'Rp '.number_format($totalPaid, 0, ',', '.'),
             'sisa_piutang' => (int) $order->sisa_piutang,
-            'sisa_piutang_label' => 'Rp ' . number_format((int) $order->sisa_piutang, 0, ',', '.'),
+            'sisa_piutang_label' => 'Rp '.number_format((int) $order->sisa_piutang, 0, ',', '.'),
             'status' => $order->status,
             'payments' => $payments,
         ]);
@@ -247,18 +245,18 @@ class ReceivablesController extends Controller
                 ->firstOrFail();
 
             if ($order->metode_bayar !== 'TEMPO') {
-                throw new \RuntimeException('Nota ini bukan nota tempo.');
+                throw new RuntimeException('Nota ini bukan nota tempo.');
             }
 
             $currentBalance = (int) $order->sisa_piutang;
             $nominal = (int) $validated['nominal'];
 
             if ($currentBalance <= 0) {
-                throw new \RuntimeException('Piutang nota ini sudah lunas.');
+                throw new RuntimeException('Piutang nota ini sudah lunas.');
             }
 
             if ($nominal > $currentBalance) {
-                throw new \RuntimeException('Nominal cicilan melebihi sisa piutang berjalan.');
+                throw new RuntimeException('Nominal cicilan melebihi sisa piutang berjalan.');
             }
 
             ReceivablePayment::query()->create([
@@ -293,6 +291,68 @@ class ReceivablesController extends Controller
         }
     }
 
+    public function updateCicilan(Request $request, int $id): RedirectResponse
+    {
+        $validated = $request->validate([
+            'tgl_bayar' => ['required', 'date'],
+            'nominal' => ['required', 'integer', 'min:1'],
+        ], [
+            'tgl_bayar.required' => 'Tanggal bayar wajib diisi.',
+            'nominal.required' => 'Nominal pembayaran wajib diisi.',
+            'nominal.min' => 'Nominal pembayaran harus lebih dari 0.',
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            $payment = ReceivablePayment::query()
+                ->lockForUpdate()
+                ->findOrFail($id);
+
+            $order = SalesOrder::query()
+                ->whereKey($payment->penjualan_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($order->metode_bayar !== 'TEMPO') {
+                throw new RuntimeException('Nota ini bukan nota tempo.');
+            }
+
+            $payment->tgl_bayar = $validated['tgl_bayar'];
+            $payment->nominal = (int) $validated['nominal'];
+            $payment->save();
+
+            $netDebt = max(0, (int) $order->total_belanja - (int) ($order->refund_total ?? 0));
+            $totalPaid = (int) ReceivablePayment::query()
+                ->where('penjualan_id', $order->id)
+                ->sum('nominal');
+
+            if ($totalPaid > $netDebt) {
+                throw new RuntimeException('Jumlah seluruh pembayaran melebihi total piutang.');
+            }
+
+            $order->sisa_piutang = max(0, $netDebt - $totalPaid);
+            $order->status = $order->sisa_piutang === 0 ? 'Lunas' : 'Tempo';
+            $order->save();
+
+            DB::commit();
+
+            return redirect()->route('receivables.index')->with(
+                'success',
+                $order->sisa_piutang === 0
+                    ? 'Pembayaran berhasil diperbarui. Nota sudah lunas.'
+                    : 'Pembayaran berhasil diperbarui dan sisa piutang dihitung ulang.'
+            );
+        } catch (\Throwable $exception) {
+            DB::rollBack();
+
+            return redirect()
+                ->route('receivables.index')
+                ->withInput()
+                ->withErrors(['receivables_error' => $exception->getMessage()]);
+        }
+    }
+
     private function debtsQuery(string $search, string $statusFilter = 'belum_lunas')
     {
         $status = strtolower(trim($statusFilter));
@@ -309,18 +369,18 @@ class ReceivablesController extends Controller
 
         if ($search !== '') {
             $query->where(function ($inner) use ($search): void {
-                $inner->where('no_invoice', 'like', '%' . $search . '%')
-                    ->orWhere('nama_pelanggan', 'like', '%' . $search . '%')
-                    ->orWhere('status', 'like', '%' . $search . '%')
-                    ->orWhere('jatuh_tempo', 'like', '%' . $search . '%')
+                $inner->where('no_invoice', 'like', '%'.$search.'%')
+                    ->orWhere('nama_pelanggan', 'like', '%'.$search.'%')
+                    ->orWhere('status', 'like', '%'.$search.'%')
+                    ->orWhere('jatuh_tempo', 'like', '%'.$search.'%')
                     ->orWhereHas('customer', function ($customerQuery) use ($search): void {
-                        $customerQuery->where('kode_cuts', 'like', '%' . $search . '%')
-                            ->orWhere('nama_pelanggan', 'like', '%' . $search . '%')
-                            ->orWhere('alamat_lengkap', 'like', '%' . $search . '%');
+                        $customerQuery->where('kode_cuts', 'like', '%'.$search.'%')
+                            ->orWhere('nama_pelanggan', 'like', '%'.$search.'%')
+                            ->orWhere('alamat_lengkap', 'like', '%'.$search.'%');
                     })
                     ->orWhereHas('sales', function ($salesQuery) use ($search): void {
-                        $salesQuery->where('kode_sales', 'like', '%' . $search . '%')
-                            ->orWhere('nama_sales', 'like', '%' . $search . '%');
+                        $salesQuery->where('kode_sales', 'like', '%'.$search.'%')
+                            ->orWhere('nama_sales', 'like', '%'.$search.'%');
                     });
             });
         }
@@ -347,7 +407,7 @@ class ReceivablesController extends Controller
 
     private function buildReceivablesSpreadsheet($debts, string $search): Xlsx
     {
-        $spreadsheet = new Spreadsheet();
+        $spreadsheet = new Spreadsheet;
 
         $this->fillDebtSummarySheet($spreadsheet->getActiveSheet(), $debts, $search);
         $this->fillDebtItemSheet($spreadsheet->createSheet(), $debts);
@@ -362,8 +422,8 @@ class ReceivablesController extends Controller
     {
         $sheet->setTitle('Detail Piutang');
         $sheet->setCellValue('A1', 'Detail Piutang per Transaksi');
-        $sheet->setCellValue('A2', 'Tanggal Export: ' . now()->format('Y-m-d H:i:s'));
-        $sheet->setCellValue('A3', 'Filter Search: ' . ($search !== '' ? $search : 'Semua'));
+        $sheet->setCellValue('A2', 'Tanggal Export: '.now()->format('Y-m-d H:i:s'));
+        $sheet->setCellValue('A3', 'Filter Search: '.($search !== '' ? $search : 'Semua'));
 
         $headings = [
             'No',
@@ -406,7 +466,7 @@ class ReceivablesController extends Controller
                 $balance,
                 $balance <= 0 ? 'Lunas' : 'Belum Lunas',
                 $this->dueStatus($item->jatuh_tempo, $balance),
-            ], null, 'A' . $row);
+            ], null, 'A'.$row);
 
             $row++;
         }
@@ -452,7 +512,7 @@ class ReceivablesController extends Controller
                     (int) $detail->subtotal,
                     $balance,
                     $balance <= 0 ? 'Lunas' : 'Belum Lunas',
-                ], null, 'A' . $row);
+                ], null, 'A'.$row);
 
                 $row++;
             }
@@ -492,7 +552,7 @@ class ReceivablesController extends Controller
         foreach ($debts as $item) {
             $runningBalance = (int) $item->total_belanja;
             $payments = $item->receivablePayments->sortBy(function ($payment): string {
-                return (optional($payment->tgl_bayar)->format('Y-m-d') ?? '0000-00-00') . '-' . str_pad((string) $payment->id, 10, '0', STR_PAD_LEFT);
+                return (optional($payment->tgl_bayar)->format('Y-m-d') ?? '0000-00-00').'-'.str_pad((string) $payment->id, 10, '0', STR_PAD_LEFT);
             })->values();
 
             if ($payments->isEmpty()) {
@@ -508,8 +568,9 @@ class ReceivablesController extends Controller
                     (int) $item->sisa_piutang,
                     (int) $item->sisa_piutang <= 0 ? 'Lunas' : 'Belum Lunas',
                     (int) $item->sisa_piutang,
-                ], null, 'A' . $row);
+                ], null, 'A'.$row);
                 $row++;
+
                 continue;
             }
 
@@ -528,7 +589,7 @@ class ReceivablesController extends Controller
                     $runningBalance,
                     $runningBalance <= 0 ? 'Lunas' : 'Belum Lunas',
                     (int) $item->sisa_piutang,
-                ], null, 'A' . $row);
+                ], null, 'A'.$row);
                 $row++;
             }
         }
@@ -544,7 +605,7 @@ class ReceivablesController extends Controller
     private function writeHeader($sheet, array $headings, int $headerRow): void
     {
         foreach ($headings as $i => $heading) {
-            $sheet->setCellValue(Coordinate::stringFromColumnIndex($i + 1) . $headerRow, $heading);
+            $sheet->setCellValue(Coordinate::stringFromColumnIndex($i + 1).$headerRow, $heading);
         }
     }
 
@@ -553,23 +614,23 @@ class ReceivablesController extends Controller
         $lastColumn = Coordinate::stringFromColumnIndex($headingCount);
 
         $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
-        $sheet->getStyle('A' . $headerRow . ':' . $lastColumn . $headerRow)->applyFromArray([
+        $sheet->getStyle('A'.$headerRow.':'.$lastColumn.$headerRow)->applyFromArray([
             'font' => ['bold' => true],
             'alignment' => ['horizontal' => Alignment::HORIZONTAL_CENTER],
             'borders' => ['allBorders' => ['borderStyle' => Border::BORDER_THIN]],
         ]);
-        $sheet->getStyle('A' . $headerRow . ':' . $lastColumn . $lastRow)
+        $sheet->getStyle('A'.$headerRow.':'.$lastColumn.$lastRow)
             ->getBorders()
             ->getAllBorders()
             ->setBorderStyle(Border::BORDER_THIN);
 
         foreach ($numberColumns as $column) {
-            $sheet->getStyle($column . ($headerRow + 1) . ':' . $column . $lastRow)
+            $sheet->getStyle($column.($headerRow + 1).':'.$column.$lastRow)
                 ->getNumberFormat()
                 ->setFormatCode('#,##0');
         }
 
-        $sheet->freezePane('A' . ($headerRow + 1));
+        $sheet->freezePane('A'.($headerRow + 1));
 
         for ($column = 1; $column <= $headingCount; $column++) {
             $sheet->getColumnDimension(Coordinate::stringFromColumnIndex($column))->setAutoSize(true);
@@ -589,14 +650,14 @@ class ReceivablesController extends Controller
         $diff = Carbon::today()->diffInDays(Carbon::parse($date), false);
 
         if ($diff < 0) {
-            return abs($diff) . ' hari lewat jatuh tempo';
+            return abs($diff).' hari lewat jatuh tempo';
         }
 
         if ($diff === 0) {
             return 'Jatuh tempo hari ini';
         }
 
-        return $diff . ' hari lagi';
+        return $diff.' hari lagi';
     }
 
     private function desktopExportPath(DesktopBridge $desktop, string $title, string $filename, string $extension): ?string
@@ -610,10 +671,10 @@ class ReceivablesController extends Controller
 
         $folder = rtrim($folder, DIRECTORY_SEPARATOR);
         if (! is_dir($folder) && ! mkdir($folder, 0775, true) && ! is_dir($folder)) {
-            throw new RuntimeException('Folder export tidak dapat dibuat: ' . $folder);
+            throw new RuntimeException('Folder export tidak dapat dibuat: '.$folder);
         }
 
-        return $this->ensureExtension($folder . DIRECTORY_SEPARATOR . $filename, $extension);
+        return $this->ensureExtension($folder.DIRECTORY_SEPARATOR.$filename, $extension);
     }
 
     private function exportPath(string $filename): string
@@ -624,14 +685,14 @@ class ReceivablesController extends Controller
             throw new RuntimeException('Folder export tidak dapat dibuat.');
         }
 
-        return $directory . DIRECTORY_SEPARATOR . $filename;
+        return $directory.DIRECTORY_SEPARATOR.$filename;
     }
 
     private function ensureExtension(string $path, string $extension): string
     {
         return strtolower(pathinfo($path, PATHINFO_EXTENSION)) === strtolower($extension)
             ? $path
-            : $path . '.' . $extension;
+            : $path.'.'.$extension;
     }
 
     private function settingsMap(): array
@@ -660,13 +721,14 @@ class ReceivablesController extends Controller
             ]
         );
     }
-// PATCH XMLWRITER FREE RECEIVABLE EXPORT START
+
+    // PATCH XMLWRITER FREE RECEIVABLE EXPORT START
     private function buildReceivablesExcelHtmlNoXml($debts, string $search): string
     {
         $html = $this->receivableExcelHtmlStart('Detail Piutang');
         $html .= '<h2>Detail Piutang per Transaksi</h2>';
-        $html .= '<p>Tanggal Export: ' . $this->receivableExcelEscape(now()->format('Y-m-d H:i:s')) . '</p>';
-        $html .= '<p>Filter Search: ' . $this->receivableExcelEscape($search !== '' ? $search : 'Semua') . '</p>';
+        $html .= '<p>Tanggal Export: '.$this->receivableExcelEscape(now()->format('Y-m-d H:i:s')).'</p>';
+        $html .= '<p>Filter Search: '.$this->receivableExcelEscape($search !== '' ? $search : 'Semua').'</p>';
 
         $html .= $this->receivableTableHtml([
             'No',
@@ -710,7 +772,7 @@ class ReceivablesController extends Controller
             'Sisa Piutang Saat Ini',
         ], $this->receivablePaymentRows($debts));
 
-        return $html . $this->receivableExcelHtmlEnd();
+        return $html.$this->receivableExcelHtmlEnd();
     }
 
     private function receivableDebtRows($debts): array
@@ -798,7 +860,7 @@ class ReceivablesController extends Controller
         $html = '<table border="1"><thead><tr>';
 
         foreach ($headings as $heading) {
-            $html .= '<th>' . $this->receivableExcelEscape($heading) . '</th>';
+            $html .= '<th>'.$this->receivableExcelEscape($heading).'</th>';
         }
 
         $html .= '</tr></thead><tbody>';
@@ -806,12 +868,12 @@ class ReceivablesController extends Controller
         foreach ($rows as $row) {
             $html .= '<tr>';
             foreach ($row as $cell) {
-                $html .= '<td>' . $this->receivableExcelEscape($cell) . '</td>';
+                $html .= '<td>'.$this->receivableExcelEscape($cell).'</td>';
             }
             $html .= '</tr>';
         }
 
-        return $html . '</tbody></table>';
+        return $html.'</tbody></table>';
     }
 
     private function saveOrDownloadReceivableHtmlExcel(Request $request, DesktopBridge $desktop, string $html, string $filename, string $message, string $dialogTitle)
@@ -828,12 +890,12 @@ class ReceivablesController extends Controller
 
             return redirect()
                 ->route('receivables.index', $request->query())
-                ->with('success', $message . ': ' . $targetPath);
+                ->with('success', $message.': '.$targetPath);
         }
 
         return response($html, 200, [
             'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
             'Cache-Control' => 'max-age=0, no-cache, no-store, must-revalidate',
         ]);
     }
@@ -857,12 +919,12 @@ class ReceivablesController extends Controller
                 ->withErrors(['export' => 'Folder penyimpanan export tidak dapat dibuat.']);
         }
 
-        return $this->ensureExtension(rtrim($targetDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename, $extension);
+        return $this->ensureExtension(rtrim($targetDirectory, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.$filename, $extension);
     }
 
     private function receivableExcelHtmlStart(string $title): string
     {
-        return "\xEF\xBB\xBF" . '<!doctype html><html><head><meta charset="UTF-8"><title>' . $this->receivableExcelEscape($title) . '</title><style>body{font-family:Arial,sans-serif;font-size:12px;color:#000;background:#fff}table{border-collapse:collapse;margin-bottom:12px}th,td{border:1px solid #000;padding:5px;vertical-align:top}th{font-weight:bold;background:#fff;color:#000}h2,p{margin:0 0 8px 0}</style></head><body>';
+        return "\xEF\xBB\xBF".'<!doctype html><html><head><meta charset="UTF-8"><title>'.$this->receivableExcelEscape($title).'</title><style>body{font-family:Arial,sans-serif;font-size:12px;color:#000;background:#fff}table{border-collapse:collapse;margin-bottom:12px}th,td{border:1px solid #000;padding:5px;vertical-align:top}th{font-weight:bold;background:#fff;color:#000}h2,p{margin:0 0 8px 0}</style></head><body>';
     }
 
     private function receivableExcelHtmlEnd(): string
@@ -875,6 +937,5 @@ class ReceivablesController extends Controller
         return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
     }
     // PATCH XMLWRITER FREE RECEIVABLE EXPORT END
-
 
 }

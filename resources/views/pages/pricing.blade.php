@@ -31,7 +31,7 @@
     <div class="space-y-lg">
         <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-md">
             <div>
-                <h2 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary" id="pageTitle">
+                <h2 class="tb-page-title" id="pageTitle">
                     Manajemen Harga Jual</h2>
                 <p class="text-body-md text-on-surface-variant mt-1">Kelola harga normal retail dan harga khusus untuk
                     toko atau sales.</p>
@@ -227,7 +227,7 @@
         
         <div class="px-6 py-4 border-b border-outline-variant/30 bg-surface-container-low flex items-center justify-between gap-4">
             <div>
-                <h4 class="text-lg font-black text-primary tracking-tight uppercase flex items-center gap-2">
+                <h4 class="tb-section-title text-primary uppercase flex items-center gap-2">
                     <span class="material-symbols-outlined text-[22px]">upload_file</span>
                     Import Harga Khusus
                 </h4>

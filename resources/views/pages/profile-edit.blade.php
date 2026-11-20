@@ -9,9 +9,9 @@
     <div
         class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between border-b border-outline-variant/60 pb-md">
         <div>
-            <h2 class="font-headline-xl text-headline-xl uppercase text-primary font-bold tracking-tight">Edit Profil
+            <h2 class="tb-page-title">Edit Profil
                 User</h2>
-            <p class="mt-0.5 text-xs text-on-surface-variant">Ubah nama lengkap, username login, dan pengaturan
+                <p class="tb-page-subtitle mt-1">Ubah nama lengkap, username login, dan pengaturan
                 kredensial password akun aktif Anda.</p>
         </div>
 

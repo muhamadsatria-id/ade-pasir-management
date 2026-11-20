@@ -102,7 +102,6 @@
     </script>
     
     <style>
-        body { font-family: 'Inter', sans-serif; }
         .glass-overlay {
             background: rgba(255, 255, 255, 0.8);
             backdrop-filter: blur(12px);

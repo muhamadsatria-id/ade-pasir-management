@@ -3,10 +3,11 @@
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\CustomerController;
-use App\Http\Controllers\DataTagihanController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DataTagihanController;
 use App\Http\Controllers\InventoryReportController;
 use App\Http\Controllers\MasterManagementController;
+use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
@@ -55,14 +56,13 @@ Route::middleware('auth')->group(function (): void {
     Route::put('/master-management/sales/{id}', [MasterManagementController::class, 'updateSales'])->whereNumber('id')->name('master-management.sales.update');
     Route::delete('/master-management/sales/{id}', [MasterManagementController::class, 'destroySales'])->whereNumber('id')->name('master-management.sales.destroy');
 
-    Route::get('/pricing', [\App\Http\Controllers\PricingController::class, 'index'])->name('pricing.index');
-    Route::get('/pricing/data', [\App\Http\Controllers\PricingController::class, 'filterData'])->name('pricing.data');
-    Route::get('/pricing/modal-products', [\App\Http\Controllers\PricingController::class, 'getModalProducts'])->name('pricing.modal_products');
-    Route::post('/pricing/save', [\App\Http\Controllers\PricingController::class, 'store'])->name('pricing.store');
-    Route::get('/pricing/import-template', [\App\Http\Controllers\PricingController::class, 'downloadImportTemplate'])->name('pricing.import_template');
-    Route::post('/pricing/import-preview', [\App\Http\Controllers\PricingController::class, 'importPreview'])->name('pricing.import_preview');
-    Route::post('/pricing/import-execute', [\App\Http\Controllers\PricingController::class, 'importExecute'])->name('pricing.import_execute');
-
+    Route::get('/pricing', [PricingController::class, 'index'])->name('pricing.index');
+    Route::get('/pricing/data', [PricingController::class, 'filterData'])->name('pricing.data');
+    Route::get('/pricing/modal-products', [PricingController::class, 'getModalProducts'])->name('pricing.modal_products');
+    Route::post('/pricing/save', [PricingController::class, 'store'])->name('pricing.store');
+    Route::get('/pricing/import-template', [PricingController::class, 'downloadImportTemplate'])->name('pricing.import_template');
+    Route::post('/pricing/import-preview', [PricingController::class, 'importPreview'])->name('pricing.import_preview');
+    Route::post('/pricing/import-execute', [PricingController::class, 'importExecute'])->name('pricing.import_execute');
 
     Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
     Route::get('/sales/search-products', [SalesController::class, 'searchProducts'])->name('sales.search_products');
@@ -77,9 +77,9 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/sales/{id}/refund', [SalesController::class, 'refund'])->whereNumber('id')->name('sales.refund');
     Route::get('/sales/refunds/{refund}/print', [SalesController::class, 'printRefund'])->whereNumber('refund')->name('sales.refund.print');
     Route::get('/sales/{id}', [SalesController::class, 'show'])->whereNumber('id')->name('sales.show');
-	Route::get('/sales/{id}/print-escp', [SalesController::class, 'printInvoiceEscp']);
+    Route::get('/sales/{id}/print-escp', [SalesController::class, 'printInvoiceEscp']);
     Route::get('/sales/{id}/test', function ($id) {
-        return redirect('/sales/' . $id . '/print-escp?type=khusus&preview=1');
+        return redirect('/sales/'.$id.'/print-escp?type=khusus&preview=1');
     })->whereNumber('id');
 
     Route::get('/purchase', [PurchaseController::class, 'index'])->name('purchase.index');
@@ -100,6 +100,7 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/receivables/export-pdf', [ReceivablesController::class, 'exportPdf'])->name('receivables.export_pdf');
     Route::get('/receivables/{id}', [ReceivablesController::class, 'showPiutang'])->whereNumber('id')->name('receivables.show');
     Route::post('/receivables/pay', [ReceivablesController::class, 'storeCicilan'])->name('receivables.store_payment');
+    Route::put('/receivables/payments/{id}', [ReceivablesController::class, 'updateCicilan'])->whereNumber('id')->name('receivables.update_payment');
 
     Route::get('/data-tagihan', [DataTagihanController::class, 'index'])->name('data-tagihan.index');
     Route::get('/data-tagihan/create', [DataTagihanController::class, 'create'])->name('data-tagihan.create');
@@ -125,6 +126,10 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/settings/printers', [SettingsController::class, 'savePrinterMapping'])->name('settings.save_printers');
     Route::post('/settings/data-directory', [SettingsController::class, 'chooseDataDirectory'])->name('settings.choose_directory');
     Route::post('/settings/test-printer', [SettingsController::class, 'testPrinter'])->name('settings.test_printer');
+    Route::post('/settings/backup-email', [SettingsController::class, 'saveBackupEmailSettings'])->name('settings.save_backup_email');
+    Route::post('/settings/backup-email/send', [SettingsController::class, 'triggerBackupEmail'])->name('settings.send_backup_email');
+    Route::post('/settings/gmail', [SettingsController::class, 'saveGmailSettings'])->name('settings.save_gmail');
+    Route::post('/settings/gmail/test', [SettingsController::class, 'testGmailConnection'])->name('settings.test_gmail');
     Route::post('/settings/backup', [SettingsController::class, 'triggerBackup'])->name('settings.backup');
     Route::post('/settings/restore', [SettingsController::class, 'triggerRestore'])->name('settings.restore');
 });

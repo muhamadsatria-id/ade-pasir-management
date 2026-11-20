@@ -9,8 +9,8 @@
     <!-- Header Halaman -->
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md border-b border-outline-variant/60 pb-md">
         <div>
-            <h2 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary font-bold tracking-tight">Data Tagihan Sales</h2>
-            <p class="text-xs text-on-surface-variant mt-0.5">Kelola penugasan penagihan sales, cetak surat jalan tagihan harian, dan proses setoran pelunasan invoice.</p>
+            <h2 class="tb-page-title">Data Tagihan Sales</h2>
+            <p class="tb-page-subtitle mt-1">Kelola penugasan penagihan sales, cetak surat jalan tagihan harian, dan proses setoran pelunasan invoice.</p>
         </div>
         
         <div class="flex justify-end gap-2">
@@ -27,17 +27,17 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-md">
         <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm space-y-1">
             <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">Total Lembaran Tagihan</p>
-            <h3 class="text-xl font-black text-primary">{{ number_format($totalSheets, 0, ',', '.') }} Dokumen</h3>
+            <h3 class="tb-kpi text-primary">{{ number_format($totalSheets, 0, ',', '.') }} Dokumen</h3>
         </div>
 
         <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm space-y-1">
             <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">Nominal Tagihan Dibawa</p>
-            <h3 class="text-xl font-black text-amber-600">Rp {{ number_format($totalNominalDibawa, 0, ',', '.') }}</h3>
+            <h3 class="tb-kpi text-amber-600">Rp {{ number_format($totalNominalDibawa, 0, ',', '.') }}</h3>
         </div>
 
         <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm space-y-1">
             <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">Total Setoran Terkumpul</p>
-            <h3 class="text-xl font-black text-emerald-600">Rp {{ number_format($totalNominalSelesai, 0, ',', '.') }}</h3>
+            <h3 class="tb-kpi text-emerald-600">Rp {{ number_format($totalNominalSelesai, 0, ',', '.') }}</h3>
         </div>
     </div>
 

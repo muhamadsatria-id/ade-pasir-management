@@ -216,7 +216,7 @@
         text-align: right !important;
         font-size: 18px !important;
         font-weight: 900 !important;
-        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace !important;
+        font-family: "Inter", ui-sans-serif, system-ui, sans-serif !important;
     }
     #paymentModal .purchase-payment-footer {
         display: flex !important;
@@ -268,7 +268,7 @@
 <div class="w-full space-y-md text-on-surface">
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md border-b border-outline-variant/60 pb-md">
         <div>
-            <h2 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary-emerald font-bold tracking-tight">Pembelian / Restock Barang</h2>
+            <h2 class="tb-page-title">Pembelian / Restock Barang</h2>
             <p class="text-xs text-on-surface-variant mt-0.5">Catat nota pembelian, stok masuk, status pembayaran supplier, hutang, dan invoice pembelian.</p>
         </div>
         <div class="flex flex-wrap items-center justify-end gap-2 self-end sm:self-auto">
@@ -295,19 +295,19 @@
     <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
         <div class="rounded-xl border border-outline-variant bg-white p-4 shadow-sm">
             <p class="text-[11px] font-black uppercase tracking-wider text-on-surface-variant">Total Pembelian</p>
-            <p class="mt-1 text-lg font-black text-on-surface">Rp {{ number_format((int) $purchaseSummary['total_harga'], 0, ',', '.') }}</p>
+            <p class="tb-kpi mt-1">Rp {{ number_format((int) $purchaseSummary['total_harga'], 0, ',', '.') }}</p>
         </div>
         <div class="rounded-xl border border-outline-variant bg-white p-4 shadow-sm">
             <p class="text-[11px] font-black uppercase tracking-wider text-on-surface-variant">Sudah Dibayar</p>
-            <p class="mt-1 text-lg font-black text-primary-emerald">Rp {{ number_format((int) $purchaseSummary['total_dibayar'], 0, ',', '.') }}</p>
+            <p class="tb-kpi mt-1 text-primary-emerald">Rp {{ number_format((int) $purchaseSummary['total_dibayar'], 0, ',', '.') }}</p>
         </div>
         <div class="rounded-xl border border-outline-variant bg-white p-4 shadow-sm">
             <p class="text-[11px] font-black uppercase tracking-wider text-on-surface-variant">Sisa Hutang Supplier</p>
-            <p class="mt-1 text-lg font-black text-amber-700">Rp {{ number_format((int) $purchaseSummary['total_sisa'], 0, ',', '.') }}</p>
+            <p class="tb-kpi mt-1 text-amber-700">Rp {{ number_format((int) $purchaseSummary['total_sisa'], 0, ',', '.') }}</p>
         </div>
         <div class="rounded-xl border border-outline-variant bg-white p-4 shadow-sm">
             <p class="text-[11px] font-black uppercase tracking-wider text-on-surface-variant">Nota / Qty</p>
-            <p class="mt-1 text-lg font-black text-on-surface">{{ number_format((int) $purchaseSummary['total_nota'], 0, ',', '.') }} Nota / {{ format_qty($purchaseSummary['total_qty']) }} Qty</p>
+            <p class="tb-kpi mt-1">{{ number_format((int) $purchaseSummary['total_nota'], 0, ',', '.') }} Nota / {{ format_qty($purchaseSummary['total_qty']) }} Qty</p>
         </div>
     </div>
 

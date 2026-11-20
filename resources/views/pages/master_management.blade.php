@@ -18,8 +18,8 @@
     <div class="flex flex-col gap-4">
         <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
             <div>
-                <h1 class="uppercase text-primary font-headline-xl text-headline-xl text-on-surface">Master Management</h1>
-                <p class="font-body-md text-body-md text-on-surface-variant mt-1">Kelola direktori supplier material dan data sales lapangan dalam satu pusat data.</p>
+                <h1 class="tb-page-title">Master Management</h1>
+                <p class="tb-page-subtitle mt-1">Kelola direktori supplier material dan data sales lapangan dalam satu pusat data.</p>
             </div>
         </div>
         <!-- CONTAINER UTAMA TABS & KONTROL (Sejajar & Rata Kanan pada Desktop) -->

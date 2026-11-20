@@ -6,8 +6,8 @@
 <div class="space-y-lg flex-1">
     <div class="flex flex-col gap-md border-b border-outline-variant/60 pb-md sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h2 class="font-headline-xl text-headline-xl font-bold uppercase text-primary">History Print</h2>
-            <p class="mt-1 text-xs text-on-surface-variant">Riwayat seluruh dokumen transaksi yang pernah dicetak.</p>
+            <h2 class="tb-page-title">History Print</h2>
+            <p class="tb-page-subtitle mt-1">Riwayat seluruh dokumen transaksi yang pernah dicetak.</p>
         </div>
     </div>
 

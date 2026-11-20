@@ -6,8 +6,8 @@
 <div class="space-y-lg">
     <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center gap-4">
         <div>
-            <h3 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary font-bold">Master Produk</h3>
-            <p class="text-body-md text-on-surface-variant mt-1">Kelola material bangunan, stok aktif, harga modal, dan batas minimum restock.</p>
+            <h3 class="tb-page-title">Master Produk</h3>
+            <p class="tb-page-subtitle mt-1">Kelola material bangunan, stok aktif, harga modal, dan batas minimum restock.</p>
         </div>
         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-sm w-full xl:w-auto">
             {{-- FORM IMPORT DENGAN ID EXPLICIT --}}
@@ -335,7 +335,6 @@
         animation: none !important;
         pointer-events: auto !important;
         box-sizing: border-box !important;
-        font-family: Inter, Arial, sans-serif !important;
     }
 
     #productSummaryModal .tb-product-summary-header {

@@ -13,7 +13,7 @@
                 <span>/</span>
                 <span class="text-on-surface font-bold">{{ $tagihan->no_do }}</span>
             </div>
-            <h2 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary font-bold tracking-tight">Detail Dokumen Tagihan</h2>
+            <h2 class="tb-page-title">Detail Dokumen Tagihan</h2>
         </div>
         
         <div class="flex items-center gap-2">

@@ -6,8 +6,8 @@
 <div class="space-y-lg">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-            <h2 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary">Stock Adjustment</h2>
-            <p class="font-body-md text-body-md text-on-surface-variant mt-1">Audit dan sinkronisasi stok sistem dengan stok fisik gudang.</p>
+            <h2 class="tb-page-title">Stock Adjustment</h2>
+            <p class="tb-page-subtitle mt-1">Audit dan sinkronisasi stok sistem dengan stok fisik gudang.</p>
         </div>
         
         <div class="flex flex-wrap items-center gap-md">
@@ -32,19 +32,19 @@
     <div class="grid grid-cols-1 md:grid-cols-4 gap-gutter">
         <div class="bg-surface border border-outline-variant p-md rounded-xl space-y-2">
             <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Total Opname (MoM)</p>
-            <p class="font-headline-md text-headline-md text-on-surface">{{ number_format($totalOpname, 0, ',', '.') }} Records</p>
+            <p class="tb-kpi">{{ number_format($totalOpname, 0, ',', '.') }} Records</p>
         </div>
         <div class="bg-surface border border-outline-variant p-md rounded-xl space-y-2">
             <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Pending Sync</p>
-            <p class="font-headline-md text-headline-md text-error">{{ number_format($pendingSync, 0, ',', '.') }} Items</p>
+            <p class="tb-kpi text-error">{{ number_format($pendingSync, 0, ',', '.') }} Items</p>
         </div>
         <div class="bg-surface border border-outline-variant p-md rounded-xl space-y-2">
             <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Stock Shrinkage</p>
-            <p class="font-headline-md text-headline-md text-error">Rp {{ number_format($stockShrinkage, 0, ',', '.') }}</p>
+            <p class="tb-kpi text-error">Rp {{ number_format($stockShrinkage, 0, ',', '.') }}</p>
         </div>
         <div class="bg-surface border border-outline-variant p-md rounded-xl space-y-2">
             <p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Accuracy Rate</p>
-            <p class="font-headline-md text-headline-md text-primary">{{ number_format($accuracyRate, 1, ',', '.') }}%</p>
+            <p class="tb-kpi text-primary">{{ number_format($accuracyRate, 1, ',', '.') }}%</p>
         </div>
     </div>
 

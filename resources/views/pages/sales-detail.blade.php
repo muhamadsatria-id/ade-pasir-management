@@ -69,7 +69,7 @@
     <div class="flex flex-col gap-md md:flex-row md:items-center md:justify-between">
         <div>
             <div class="flex flex-wrap items-center gap-sm">
-                <h2 class="font-headline-lg text-headline-lg text-on-surface">
+                <h2 class="tb-page-title">
                     Detail Penjualan Toko
                 </h2>
 
@@ -320,7 +320,7 @@
 
         <div class="rounded-xl border border-outline-variant bg-surface-container-lowest p-md shadow-sm">
             <p class="text-label-md uppercase text-on-surface-variant">Grand Total</p>
-            <p class="mt-xs text-xl font-black text-primary">
+            <p class="tb-kpi mt-xs text-primary">
                 Rp {{ number_format((int) $sale->total_belanja, 0, ',', '.') }}
             </p>
         </div>

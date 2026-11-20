@@ -8,8 +8,8 @@
 
     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-md border-b border-outline-variant/60 pb-md">
         <div>
-            <h2 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary font-bold tracking-tight">Piutang Pelanggan / Penjualan</h2>
-            <p class="text-xs text-on-surface-variant mt-0.5">Pantau tagihan penjualan, sisa piutang pelanggan, status pembayaran tempo, dan riwayat pelunasan invoice.</p>
+            <h2 class="tb-page-title">Piutang Pelanggan / Penjualan</h2>
+            <p class="tb-page-subtitle mt-1">Pantau tagihan penjualan, sisa piutang pelanggan, status pembayaran tempo, dan riwayat pelunasan invoice.</p>
         </div>
         
         <div id="receivables-export-actions-patched" class="flex justify-end gap-2">
@@ -27,7 +27,7 @@
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
         <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm space-y-1">
             <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">Total Outstanding</p>
-            <h3 class="text-xl font-black text-primary">Rp {{ number_format($totalOutstanding ?? 0, 0, ',', '.') }}
+            <h3 class="tb-kpi text-primary">Rp {{ number_format($totalOutstanding ?? 0, 0, ',', '.') }}
             </h3>
             <div class="flex items-center gap-1 text-emerald-600 pt-1 text-xs font-medium">
                 <span class="material-symbols-outlined text-sm">trending_up</span>
@@ -36,18 +36,18 @@
         </div>
         <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm space-y-1">
             <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">Active Debtors</p>
-            <h3 class="text-xl font-black text-on-surface">{{ number_format($activeDebtors ?? 0, 0, ',', '.') }}
+            <h3 class="tb-kpi">{{ number_format($activeDebtors ?? 0, 0, ',', '.') }}
             </h3>
             <p class="text-on-surface-variant text-xs pt-1">Pelanggan tempo aktif</p>
         </div>
         <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm space-y-1">
             <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">Overdue (30d+)</p>
-            <h3 class="text-xl font-black text-error">Rp {{ number_format($overdueTotal ?? 0, 0, ',', '.') }}</h3>
+            <h3 class="tb-kpi text-error">Rp {{ number_format($overdueTotal ?? 0, 0, ',', '.') }}</h3>
             <p class="text-error/80 text-xs pt-1 font-medium">Butuh tindak lanjut</p>
         </div>
         <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm space-y-1">
             <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">Recovery Rate</p>
-            <h3 class="text-xl font-black text-emerald-600">{{ number_format($recoveryRate ?? 0, 1, ',', '.') }}%
+            <h3 class="tb-kpi text-emerald-600">{{ number_format($recoveryRate ?? 0, 1, ',', '.') }}%
             </h3>
             <p class="text-on-surface-variant text-xs pt-1">Rasio cicilan masuk</p>
         </div>
@@ -266,11 +266,12 @@
                                     <th class="px-3 py-2">Tgl Bayar</th>
                                     <th class="px-3 py-2 text-right">Nominal</th>
                                     <th class="px-3 py-2 pl-4">Kasir</th>
+                                            <th class="px-3 py-2 text-center">Aksi</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-outline-variant/40" id="payment-history-body">
                                 <tr>
-                                    <td class="px-3 py-8 text-center text-on-surface-variant opacity-60" colspan="4">
+                                            <td class="px-3 py-8 text-center text-on-surface-variant opacity-60" colspan="5">
                                         Pilih nota untuk melihat riwayat.</td>
                                 </tr>
                             </tbody>
@@ -365,6 +366,44 @@
     </div>
     
 </div>
+
+<div id="edit-payment-modal" class="edit-payment-modal" aria-hidden="true">
+    <div class="edit-payment-backdrop" onclick="closeEditPaymentModal()"></div>
+    <div class="edit-payment-panel" role="dialog" aria-modal="true" aria-labelledby="edit-payment-title">
+        <div class="edit-payment-header">
+            <div>
+                <h3 id="edit-payment-title">Edit Pembayaran Cicilan</h3>
+                <p>Perbaiki nominal atau tanggal pembayaran.</p>
+            </div>
+            <button type="button" class="edit-payment-close" onclick="closeEditPaymentModal()" aria-label="Tutup">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <form id="edit-payment-form" method="POST">
+            @csrf
+            @method('PUT')
+            <div class="edit-payment-body">
+                <div class="edit-payment-field">
+                    <label for="edit-payment-date">Tanggal Bayar</label>
+                    <input id="edit-payment-date" name="tgl_bayar" type="date" required>
+                </div>
+                <div class="edit-payment-field">
+                    <label for="edit-payment-amount">Nominal Pembayaran</label>
+                    <input id="edit-payment-amount" name="nominal" type="number" min="1" step="1" required>
+                </div>
+            </div>
+            <div class="edit-payment-actions">
+                <button type="button" class="edit-payment-cancel" onclick="closeEditPaymentModal()">
+                    Batal
+                </button>
+                <button type="submit" class="edit-payment-submit">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
 @endpush
 
     @push('scripts')
@@ -415,7 +454,7 @@
         document.getElementById('modal-remaining-balance').textContent = 'Rp 0';
         document.getElementById('modal-due-date').textContent = '-';
         document.getElementById('payment-history-body').innerHTML =
-            '<tr><td class="px-3 py-8 text-center text-on-surface-variant opacity-60" colspan="4">Memuat riwayat pembayaran...</td></tr>';
+            '<tr><td class="px-3 py-8 text-center text-on-surface-variant opacity-60" colspan="5">Memuat riwayat pembayaran...</td></tr>';
         document.getElementById('payment-penjualan-id').value = id;
         document.getElementById('new-payment-amount').value = '';
         if (unformattedInput) unformattedInput.value = '';
@@ -447,7 +486,7 @@
                 const body = document.getElementById('payment-history-body');
                 if (!data.payments || data.payments.length === 0) {
                     body.innerHTML =
-                        '<tr><td class="px-3 py-8 text-center text-on-surface-variant opacity-60" colspan="4">Belum ada cicilan masuk.</td></tr>';
+                        '<tr><td class="px-3 py-8 text-center text-on-surface-variant opacity-60" colspan="5">Belum ada cicilan masuk.</td></tr>';
                     return;
                 }
 
@@ -457,14 +496,46 @@
                         <td class="px-3 py-2 text-on-surface font-medium">${escapeHtml(payment.tgl_bayar_label)}</td>
                         <td class="px-3 py-2 text-right font-bold text-emerald-600">${escapeHtml(payment.nominal_label)}</td>
                         <td class="px-3 py-2 pl-4 text-on-surface-variant">${escapeHtml(payment.penerima_kasir)}</td>
+                        <td class="px-3 py-2 text-center">
+                            <button type="button"
+                                class="inline-flex h-7 w-7 items-center justify-center rounded-lg text-on-surface-variant hover:bg-primary/10 hover:text-primary"
+                                title="Edit pembayaran"
+                                data-payment-id="${payment.id}"
+                                data-payment-date="${escapeHtml(payment.tgl_bayar)}"
+                                data-payment-nominal="${Number(payment.nominal)}"
+                                onclick="editReceivablePayment(this)">
+                                <span class="material-symbols-outlined text-base">edit</span>
+                            </button>
+                        </td>
                     </tr>
                 `).join('');
             })
             .catch(error => {
                 document.getElementById('payment-history-body').innerHTML =
-                    '<tr><td class="px-3 py-8 text-center text-error font-medium" colspan="4">' + escapeHtml(error
+                    '<tr><td class="px-3 py-8 text-center text-error font-medium" colspan="5">' + escapeHtml(error
                         .message) + '</td></tr>';
             });
+    }
+
+    function editReceivablePayment(button) {
+        const modal = document.getElementById('edit-payment-modal');
+        const form = document.getElementById('edit-payment-form');
+
+        form.action = '/receivables/payments/' + button.dataset.paymentId;
+        document.getElementById('edit-payment-date').value = button.dataset.paymentDate || '';
+        document.getElementById('edit-payment-amount').value = Number(button.dataset.paymentNominal || 0);
+
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.classList.add('tb-modal-lock');
+        document.getElementById('edit-payment-amount').focus();
+    }
+
+    function closeEditPaymentModal() {
+        const modal = document.getElementById('edit-payment-modal');
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.classList.remove('tb-modal-lock');
     }
 
     function closeReceivableModal() {

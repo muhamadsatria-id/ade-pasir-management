@@ -2,11 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\DatabaseBackupEmailService;
 use App\Services\DesktopBridge;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 use RuntimeException;
@@ -29,7 +32,117 @@ class SettingsController extends Controller
             'lastBackupPath' => $settings['last_backup_path'] ?? '-',
             'lastRestoreTime' => $settings['last_restore_time'] ?? '-',
             'lastRestorePath' => $settings['last_restore_path'] ?? '-',
+            'backupAutoEnabled' => ($settings['backup_auto_enabled'] ?? '0') === '1',
+            'backupScheduleDays' => (int) ($settings['backup_schedule_days'] ?? 14),
+            'backupEmailRecipient' => $settings['backup_email_recipient'] ?? 'documenle@gmail.com',
+            'backupEmailSender' => env('MAIL_FROM_ADDRESS', 'muhamadsatria.smi@gmail.com'),
+            'backupEmailPasswordConfigured' => filled(env('MAIL_PASSWORD')),
+            'backupNextRunAt' => $settings['backup_next_run_at'] ?? '-',
+            'lastBackupEmailTime' => $settings['last_backup_email_time'] ?? '-',
+            'lastBackupEmailStatus' => $settings['last_backup_email_status'] ?? '-',
+            'lastBackupEmailError' => $settings['last_backup_email_error'] ?? '',
         ]);
+    }
+
+    public function saveGmailSettings(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'gmail_sender' => ['required', 'email', 'max:255'],
+            'gmail_app_password' => ['nullable', 'string', 'max:255'],
+            'backup_email_recipient' => ['required', 'email', 'max:255'],
+        ], [
+            'gmail_sender.required' => 'Email Gmail pengirim wajib diisi.',
+            'gmail_sender.email' => 'Format email Gmail pengirim tidak valid.',
+            'backup_email_recipient.required' => 'Email penerima backup wajib diisi.',
+            'backup_email_recipient.email' => 'Format email penerima tidak valid.',
+        ]);
+
+        $sender = $validated['gmail_sender'];
+        $recipient = $validated['backup_email_recipient'];
+        $password = trim((string) ($validated['gmail_app_password'] ?? ''));
+
+        $this->updateEnvValues([
+            'MAIL_MAILER' => 'smtp',
+            'MAIL_SCHEME' => 'smtps',
+            'MAIL_HOST' => 'smtp.gmail.com',
+            'MAIL_PORT' => '465',
+            'MAIL_USERNAME' => $sender,
+            'MAIL_FROM_ADDRESS' => $sender,
+            'MAIL_FROM_NAME' => 'Toko Bangunan 39',
+        ]);
+
+        if ($password !== '') {
+            $this->updateEnvValues(['MAIL_PASSWORD' => $password]);
+        }
+
+        $this->saveSetting('backup_email_recipient', $recipient);
+        Artisan::call('config:clear');
+
+        return back()->with('success', $password !== ''
+            ? 'Pengaturan Gmail berhasil disimpan.'
+            : 'Email pengirim dan penerima berhasil disimpan. App Password lama tetap digunakan.');
+    }
+
+    public function testGmailConnection(Request $request): RedirectResponse
+    {
+        $recipient = trim((string) $request->input('backup_email_recipient', ''));
+        if (! filter_var($recipient, FILTER_VALIDATE_EMAIL)) {
+            return back()->withErrors(['backup_email' => 'Email penerima untuk uji koneksi tidak valid.']);
+        }
+
+        try {
+            Mail::raw(
+                "Ini adalah email uji koneksi Gmail untuk aplikasi Toko Bangunan 39.\n\nWaktu uji: ".now()->format('d M Y H:i:s'),
+                function ($message) use ($recipient): void {
+                    $message->to($recipient)->subject('Uji Koneksi Email Backup TB39');
+                }
+            );
+        } catch (Throwable $exception) {
+            Log::warning('Uji koneksi Gmail gagal.', ['message' => $exception->getMessage()]);
+
+            return back()->withErrors(['backup_email' => 'Uji koneksi Gmail gagal: '.$exception->getMessage()]);
+        }
+
+        return back()->with('success', 'Email uji berhasil dikirim ke '.$recipient.'.');
+    }
+
+    public function saveBackupEmailSettings(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'backup_auto_enabled' => ['nullable', 'boolean'],
+            'backup_schedule_days' => ['required', 'integer', 'in:7,14,30'],
+            'backup_email_recipient' => ['required', 'email', 'max:255'],
+        ], [
+            'backup_email_recipient.required' => 'Email penerima wajib diisi.',
+            'backup_email_recipient.email' => 'Format email penerima tidak valid.',
+        ]);
+
+        $enabled = ($validated['backup_auto_enabled'] ?? false) ? '1' : '0';
+        $this->saveSetting('backup_auto_enabled', $enabled);
+        $this->saveSetting('backup_schedule_days', (string) $validated['backup_schedule_days']);
+        $this->saveSetting('backup_email_recipient', $validated['backup_email_recipient']);
+        $this->saveSetting('backup_next_run_at', now()->addDays((int) $validated['backup_schedule_days'])->format('d M Y H:i:s'));
+
+        return back()->with('success', 'Pengaturan backup email berhasil disimpan.');
+    }
+
+    public function triggerBackupEmail(DatabaseBackupEmailService $backupEmail): RedirectResponse
+    {
+        set_time_limit(0);
+
+        try {
+            $result = $backupEmail->createAndSend();
+            $interval = (int) ($this->settingsMap()['backup_schedule_days'] ?? 14);
+            $this->saveSetting('backup_next_run_at', now()->addDays(max(1, $interval))->format('d M Y H:i:s'));
+
+            return back()->with('success', 'Backup berhasil dibuat dan dikirim ke '.$result['recipient'].' pada '.$result['time'].'.');
+        } catch (Throwable $exception) {
+            $this->saveSetting('last_backup_email_status', 'Gagal');
+            $this->saveSetting('last_backup_email_error', $exception->getMessage());
+            Log::error('Backup database email gagal.', ['message' => $exception->getMessage()]);
+
+            return back()->withErrors(['backup_email' => 'Backup email gagal: '.$exception->getMessage()]);
+        }
     }
 
     public function savePrinterMapping(Request $request): RedirectResponse
@@ -125,8 +238,8 @@ class SettingsController extends Controller
 
             $driver = $this->databaseDriver();
             $extension = $driver === 'sqlite' ? 'sqlite' : 'sql';
-            $fileName = 'tb39_backup_' . now()->format('Ymd_His') . '.' . $extension;
-            $filePath = rtrim($folder, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $fileName;
+            $fileName = 'tb39_backup_'.now()->format('Ymd_His').'.'.$extension;
+            $filePath = rtrim($folder, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR.$fileName;
 
             if ($driver === 'sqlite') {
                 $this->backupSqlite($filePath);
@@ -148,7 +261,8 @@ class SettingsController extends Controller
             return back()->with('success', "Backup berhasil dibuat: {$filePath}");
         } catch (Throwable $exception) {
             Log::error('Backup database gagal.', ['message' => $exception->getMessage()]);
-            return back()->withErrors(['backup' => 'Backup gagal: ' . $exception->getMessage()]);
+
+            return back()->withErrors(['backup' => 'Backup gagal: '.$exception->getMessage()]);
         }
     }
 
@@ -187,7 +301,8 @@ class SettingsController extends Controller
             return back()->with('success', 'Restore berhasil. Tutup dan buka kembali aplikasi.');
         } catch (Throwable $exception) {
             Log::error('Restore database gagal.', ['message' => $exception->getMessage()]);
-            return back()->withErrors(['restore' => 'Restore gagal: ' . $exception->getMessage()]);
+
+            return back()->withErrors(['restore' => 'Restore gagal: '.$exception->getMessage()]);
         }
     }
 
@@ -197,7 +312,8 @@ class SettingsController extends Controller
             return (string) DB::connection()->getDriverName();
         } catch (Throwable) {
             $connection = (string) config('database.default');
-            return (string) config('database.connections.' . $connection . '.driver', $connection);
+
+            return (string) config('database.connections.'.$connection.'.driver', $connection);
         }
     }
 
@@ -207,7 +323,7 @@ class SettingsController extends Controller
             $database = (string) DB::connection()->getDatabaseName();
         } catch (Throwable) {
             $connection = (string) config('database.default');
-            $database = (string) config('database.connections.' . $connection . '.database', '');
+            $database = (string) config('database.connections.'.$connection.'.database', '');
         }
 
         if ($database === '' || $database === ':memory:') {
@@ -240,7 +356,7 @@ class SettingsController extends Controller
 
         return $path[0] === '/'
             || (strlen($path) >= 3 && ctype_alpha($path[0]) && $path[1] === ':' && in_array($path[2], ['/', chr(92)], true))
-            || str_starts_with($path, chr(92) . chr(92));
+            || str_starts_with($path, chr(92).chr(92));
     }
 
     private function backupSqlite(string $target): void
@@ -248,7 +364,7 @@ class SettingsController extends Controller
         $database = $this->sqliteDatabasePath();
 
         if (! is_file($database)) {
-            throw new RuntimeException('File database SQLite aktif tidak ditemukan: ' . $database);
+            throw new RuntimeException('File database SQLite aktif tidak ditemukan: '.$database);
         }
 
         $targetDirectory = dirname($target);
@@ -295,8 +411,8 @@ class SettingsController extends Controller
             throw new RuntimeException('File SQLite tidak dapat dipulihkan.');
         }
 
-        @unlink($database . '-wal');
-        @unlink($database . '-shm');
+        @unlink($database.'-wal');
+        @unlink($database.'-shm');
 
         DB::reconnect();
     }
@@ -346,14 +462,14 @@ class SettingsController extends Controller
 
         $parts = [
             escapeshellcmd((string) $binary),
-            '--host=' . escapeshellarg((string) config('database.connections.' . $connection . '.host', '127.0.0.1')),
-            '--port=' . escapeshellarg((string) config('database.connections.' . $connection . '.port', '3306')),
-            '--user=' . escapeshellarg((string) config('database.connections.' . $connection . '.username', 'root')),
+            '--host='.escapeshellarg((string) config('database.connections.'.$connection.'.host', '127.0.0.1')),
+            '--port='.escapeshellarg((string) config('database.connections.'.$connection.'.port', '3306')),
+            '--user='.escapeshellarg((string) config('database.connections.'.$connection.'.username', 'root')),
         ];
 
-        $password = (string) config('database.connections.' . $connection . '.password', '');
+        $password = (string) config('database.connections.'.$connection.'.password', '');
         if ($password !== '') {
-            $parts[] = '--password=' . escapeshellarg($password);
+            $parts[] = '--password='.escapeshellarg($password);
         }
 
         if ($dump) {
@@ -362,13 +478,13 @@ class SettingsController extends Controller
 
         $parts[] = escapeshellarg($database);
 
-        return implode(' ', $parts) . ($dump ? ' > ' : ' < ') . escapeshellarg($file) . ' 2>&1';
+        return implode(' ', $parts).($dump ? ' > ' : ' < ').escapeshellarg($file).' 2>&1';
     }
 
     private function databaseName(): string
     {
         $connection = (string) config('database.default');
-        $database = (string) config('database.connections.' . $connection . '.database', '');
+        $database = (string) config('database.connections.'.$connection.'.database', '');
 
         if ($database === '') {
             try {
@@ -406,12 +522,12 @@ class SettingsController extends Controller
             }
 
             $quotedTable = $this->quoteIdentifier($table);
-            $createRow = $connection->selectOne('SHOW CREATE TABLE ' . $quotedTable);
+            $createRow = $connection->selectOne('SHOW CREATE TABLE '.$quotedTable);
             $createData = array_values((array) $createRow);
             $createSql = (string) ($createData[1] ?? '');
 
             fwrite($handle, "DROP TABLE IF EXISTS {$quotedTable};\n");
-            fwrite($handle, $createSql . ";\n\n");
+            fwrite($handle, $createSql.";\n\n");
 
             foreach ($connection->table($table)->cursor() as $row) {
                 $rowData = (array) $row;
@@ -430,7 +546,7 @@ class SettingsController extends Controller
 
                 fwrite(
                     $handle,
-                    'INSERT INTO ' . $quotedTable . ' (' . implode(', ', $columns) . ') VALUES (' . implode(', ', $values) . ");\n"
+                    'INSERT INTO '.$quotedTable.' ('.implode(', ', $columns).') VALUES ('.implode(', ', $values).");\n"
                 );
             }
 
@@ -477,6 +593,7 @@ class SettingsController extends Controller
                 while ($i < $length && $sql[$i] !== "\n") {
                     $i++;
                 }
+
                 continue;
             }
 
@@ -486,6 +603,7 @@ class SettingsController extends Controller
                     $i++;
                 }
                 $i++;
+
                 continue;
             }
 
@@ -496,6 +614,7 @@ class SettingsController extends Controller
             if ($char === ';' && $quote === null) {
                 $statements[] = $buffer;
                 $buffer = '';
+
                 continue;
             }
 
@@ -511,7 +630,35 @@ class SettingsController extends Controller
 
     private function quoteIdentifier(string $identifier): string
     {
-        return '`' . str_replace('`', '``', $identifier) . '`';
+        return '`'.str_replace('`', '``', $identifier).'`';
+    }
+
+    private function updateEnvValues(array $values): void
+    {
+        $envPath = base_path('.env');
+        if (! is_file($envPath)) {
+            throw new RuntimeException('File .env tidak ditemukan.');
+        }
+
+        $content = file_get_contents($envPath);
+        if ($content === false) {
+            throw new RuntimeException('File .env tidak dapat dibaca.');
+        }
+
+        foreach ($values as $key => $value) {
+            $escaped = str_replace(['\\', '"'], ['\\\\', '\\"'], (string) $value);
+            $line = $key.'="'.$escaped.'"';
+
+            if (preg_match('/^'.preg_quote($key, '/').'=.*/m', $content)) {
+                $content = preg_replace('/^'.preg_quote($key, '/').'=.*/m', $line, $content, 1);
+            } else {
+                $content = rtrim($content).PHP_EOL.$line.PHP_EOL;
+            }
+        }
+
+        if (file_put_contents($envPath, $content) === false) {
+            throw new RuntimeException('File .env tidak dapat diperbarui.');
+        }
     }
 
     private function settingsMap(): array
@@ -546,11 +693,11 @@ class SettingsController extends Controller
     {
         foreach (['B', 'KB', 'MB', 'GB'] as $unit) {
             if ($bytes < 1024 || $unit === 'GB') {
-                return number_format($bytes, $unit === 'B' ? 0 : 2, ',', '.') . ' ' . $unit;
+                return number_format($bytes, $unit === 'B' ? 0 : 2, ',', '.').' '.$unit;
             }
             $bytes = (int) round($bytes / 1024);
         }
 
-        return $bytes . ' B';
+        return $bytes.' B';
     }
 }

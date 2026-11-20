@@ -8,11 +8,11 @@
 @endphp
 <div class="flex flex-col gap-md lg:flex-row lg:items-center lg:justify-between">
     <div>
-        <h2 class="uppercase font-headline-xl text-headline-xl text-on-surface">
+        <h2 class="tb-page-title">
             Riwayat Penjualan
         </h2>
 
-        <p class="mt-1 text-on-surface-variant">
+        <p class="tb-page-subtitle mt-1">
             Kelola transaksi material harian, harga segmen, pembayaran, dan stok secara terintegrasi.
         </p>
     </div>
@@ -114,6 +114,8 @@
                         Total Amount</th>
                     <th class="px-lg py-3 text-label-md font-label-md uppercase text-on-surface-variant">Status</th>
                     <th class="px-lg py-3 text-center text-label-md font-label-md uppercase text-on-surface-variant">
+                        Jml Print</th>
+                    <th class="px-lg py-3 text-center text-label-md font-label-md uppercase text-on-surface-variant">
                         Actions</th>
                 </tr>
             </thead>
@@ -168,6 +170,12 @@
                     </td>
 
                     <td class="px-lg py-4 text-center">
+                        <span class="inline-flex min-w-9 justify-center rounded-lg bg-surface-container-high px-2 py-1 text-[11px] font-bold text-on-surface">
+                            {{ (int) ($history->print_count ?? 0) }}
+                        </span>
+                    </td>
+
+                    <td class="px-lg py-4 text-center">
                         <div class="flex items-center justify-center gap-2">
                             <a href="{{ route('sales.show', $history->id) }}"
                                 class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-on-surface-variant transition-colors hover:bg-primary/10 hover:text-primary"
@@ -185,7 +193,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="px-lg py-xl text-center text-on-surface-variant">
+                    <td colspan="10" class="px-lg py-xl text-center text-on-surface-variant">
                         Tidak ada transaksi pada periode yang dipilih.
                     </td>
                 </tr>

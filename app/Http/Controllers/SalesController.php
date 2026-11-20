@@ -10,6 +10,8 @@ use App\Models\SalesOrderDetail;
 use App\Models\SalesRefund;
 use App\Models\SalesRefundDetail;
 use App\Services\DesktopBridge;
+use App\Services\EpsonEscpService;
+use App\Services\WindowsRawPrinterService;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -17,14 +19,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
-use Illuminate\View\View;
 use Illuminate\Validation\ValidationException;
-use App\Services\EpsonEscpService;
-use App\Services\WindowsRawPrinterService;
+use Illuminate\View\View;
 
 class SalesController extends Controller
 {
-
     /**
      * Menampilkan detail transaksi yang dapat diedit.
      */
@@ -73,78 +72,78 @@ class SalesController extends Controller
         return view('pages.sales-invoice', compact('sale', 'autoPrint', 'type'));
     }
 
-public function printInvoiceEscp(
-    int $id,
-    EpsonEscpService $escp,
-    WindowsRawPrinterService $rawPrinter,
-    DesktopBridge $desktop
-) {
-    try {
-        // Tambahkan relasi customer dan sales agar data di template bisa dipanggil
-        $sale = SalesOrder::query()
-            ->with([
-                'details.product:kode_barang,nama_barang,satuan',
-                'customer',
-                'sales'
-            ])
-            ->findOrFail($id);
+    public function printInvoiceEscp(
+        int $id,
+        EpsonEscpService $escp,
+        WindowsRawPrinterService $rawPrinter,
+        DesktopBridge $desktop
+    ) {
+        try {
+            // Tambahkan relasi customer dan sales agar data di template bisa dipanggil
+            $sale = SalesOrder::query()
+                ->with([
+                    'details.product:kode_barang,nama_barang,satuan',
+                    'customer',
+                    'sales',
+                ])
+                ->findOrFail($id);
 
-        $type = request()->query('type');
-        $invoiceData = [
-            'no_invoice' => $sale->no_invoice,
-            'tgl_transaksi' => $sale->tgl_transaksi,
-            'nama_pelanggan' => $sale->nama_pelanggan,
-            'cashier_name' => $sale->cashier_name,
-            'total_belanja' => $sale->total_belanja,
-            'refund_total' => $sale->refund_total ?? 0,
-            'alamat_pelanggan' => $sale->alamat_pelanggan ?: $sale->customer?->alamat_lengkap ?: '-',
-            'nama_sales' => $sale->sales?->nama_sales ?: '-',
-            'metode_bayar' => $sale->metode_bayar ?: '-',
-            'status' => $sale->status ?: '-',
-        ];
-
-        if ($type === 'khusus') {
-            $raw = $escp->generateInvoiceKhusus($invoiceData, $sale->details);
-        } else {
-            $raw = $escp->generateInvoice($invoiceData, $sale->details);
-        }
-
-        // Jika request meminta preview atau test layar
-        if (request()->query('preview') || request()->query('tes')) {
-            $placeholders = [
-                "\x1B\x45\x1B\x47\x1B\x57\x01\x1B\x77\x01" => '[[BIG_ON]]',
-                "\x1B\x48\x1B\x57\x00\x1B\x77\x00" => '[[BIG_OFF]]',
-                "\x0F" => '[[CONDENSED_ON]]',
-                "\x12" => '[[CONDENSED_OFF]]',
-                "\x1B\x45" => '',
-                "\x1B\x30" => '',
-                "\x1B\x32" => '',
+            $type = request()->query('type');
+            $invoiceData = [
+                'no_invoice' => $sale->no_invoice,
+                'tgl_transaksi' => $sale->tgl_transaksi,
+                'nama_pelanggan' => $sale->nama_pelanggan,
+                'cashier_name' => $sale->cashier_name,
+                'total_belanja' => $sale->total_belanja,
+                'refund_total' => $sale->refund_total ?? 0,
+                'alamat_pelanggan' => $sale->alamat_pelanggan ?: $sale->customer?->alamat_lengkap ?: '-',
+                'nama_sales' => $sale->sales?->nama_sales ?: '-',
+                'metode_bayar' => $sale->metode_bayar ?: '-',
+                'status' => $sale->status ?: '-',
             ];
 
-            $processed = str_replace(array_keys($placeholders), array_values($placeholders), $raw);
-            $escaped = htmlspecialchars($processed, ENT_QUOTES, 'UTF-8');
+            if ($type === 'khusus') {
+                $raw = $escp->generateInvoiceKhusus($invoiceData, $sale->details);
+            } else {
+                $raw = $escp->generateInvoice($invoiceData, $sale->details);
+            }
 
-            $htmlPreview = str_replace(
-                [
-                    '[[BIG_ON]]',
-                    '[[BIG_OFF]]',
-                    '[[CONDENSED_ON]]',
-                    '[[CONDENSED_OFF]]'
-                ],
-                [
-                    '<span style="font-size: 22px; font-weight: bold; color: #fbc02d; letter-spacing: -0.4px; display: inline-block;">',
-                    '</span>',
-                    '<span style="font-size: 11px; letter-spacing: -0.2px; opacity: 0.85;">',
-                    '</span>'
-                ],
-                $escaped
-            );
+            // Jika request meminta preview atau test layar
+            if (request()->query('preview') || request()->query('tes')) {
+                $placeholders = [
+                    "\x1B\x45\x1B\x47\x1B\x57\x01\x1B\x77\x01" => '[[BIG_ON]]',
+                    "\x1B\x48\x1B\x57\x00\x1B\x77\x00" => '[[BIG_OFF]]',
+                    "\x0F" => '[[CONDENSED_ON]]',
+                    "\x12" => '[[CONDENSED_OFF]]',
+                    "\x1B\x45" => '',
+                    "\x1B\x30" => '',
+                    "\x1B\x32" => '',
+                ];
 
-            return response()->make('
+                $processed = str_replace(array_keys($placeholders), array_values($placeholders), $raw);
+                $escaped = htmlspecialchars($processed, ENT_QUOTES, 'UTF-8');
+
+                $htmlPreview = str_replace(
+                    [
+                        '[[BIG_ON]]',
+                        '[[BIG_OFF]]',
+                        '[[CONDENSED_ON]]',
+                        '[[CONDENSED_OFF]]',
+                    ],
+                    [
+                        '<span style="font-size: 22px; font-weight: bold; color: #fbc02d; letter-spacing: -0.4px; display: inline-block;">',
+                        '</span>',
+                        '<span style="font-size: 11px; letter-spacing: -0.2px; opacity: 0.85;">',
+                        '</span>',
+                    ],
+                    $escaped
+                );
+
+                return response()->make('
             <!DOCTYPE html>
             <html>
             <head>
-                <title>Preview Struk ESC/P - ' . htmlspecialchars($sale->no_invoice, ENT_QUOTES, 'UTF-8') . '</title>
+                <title>Preview Struk ESC/P - '.htmlspecialchars($sale->no_invoice, ENT_QUOTES, 'UTF-8').'</title>
                 <style>
                     body {
                         background: #111111;
@@ -217,7 +216,7 @@ public function printInvoiceEscp(
                         <span>ESC/P Dot-Matrix Preview (79 Columns)</span>
                         <span class="badge">Epson LQ Simulator</span>
                     </div>
-                    <pre>' . $htmlPreview . '</pre>
+                    <pre>'.$htmlPreview.'</pre>
                     <div class="footer-action">
                         <a href="javascript:window.close();" class="btn-back">Tutup Preview</a>
                     </div>
@@ -225,54 +224,57 @@ public function printInvoiceEscp(
             </body>
             </html>
             ');
-        }
+            }
 
-        $printerName = $this->settingValue('printer_kantor');
+            $printerName = $this->settingValue('printer_kantor');
 
-        // Jalur utama Epson LQ: kirim teks RAW langsung ke Windows spooler.
-        // Tidak ada form-feed sehingga kertas berhenti setelah baris terakhir.
-        if ($rawPrinter->print($printerName, $raw, 'Faktur ' . $sale->no_invoice)) {
+            // Jalur utama Epson LQ: kirim teks RAW langsung ke Windows spooler.
+            // Tidak ada form-feed sehingga kertas berhenti setelah baris terakhir.
+            if ($rawPrinter->print($printerName, $raw, 'Faktur '.$sale->no_invoice)) {
+                $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printerName);
+
+                return back()->with('success', 'Faktur berhasil dicetak ke Epson dalam mode RAW tanpa kertas kosong panjang.');
+            }
+
+            // Fallback kompatibel: Render view HTML yang baru saja kita buat
+            $html = view('pages.sales-invoice', [
+                'sale' => $sale,
+                'copies' => 1,
+                'autoPrint' => false,
+                'nativeDirectPrint' => true, // Set true agar auto-print script di HTML tidak konflik dengan desktop bridge
+                'type' => $type,
+            ])->render();
+
+            $success = $desktop->printHtml(
+                $html,
+                $printerName,
+                [
+                    // Gunakan A4 atau sesuaikan dengan driver jika ukuran custom dot matrix ditolak
+                    'pageSize' => 'A4',
+                    'landscape' => false,
+                    'silent' => true,
+                    'printBackground' => true,
+                ]
+            );
+
+            if (! $success) {
+                return back()->withErrors([
+                    'print' => 'Printer tidak tersedia, offline, atau jalur RAW/NativePHP belum aktif.',
+                ]);
+            }
+
             $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printerName);
-            return back()->with('success', 'Faktur berhasil dicetak ke Epson dalam mode RAW tanpa kertas kosong panjang.');
-        }
 
-        // Fallback kompatibel: Render view HTML yang baru saja kita buat
-        $html = view('pages.sales-invoice', [
-            'sale' => $sale,
-            'copies' => 1,
-            'autoPrint' => false,
-            'nativeDirectPrint' => true, // Set true agar auto-print script di HTML tidak konflik dengan desktop bridge
-            'type' => $type
-        ])->render();
+            return back()->with('success', 'Faktur dicetak melalui fallback HTML standar.');
+        } catch (\Throwable $exception) {
+            report($exception);
 
-        $success = $desktop->printHtml(
-            $html,
-            $printerName,
-            [
-                // Gunakan A4 atau sesuaikan dengan driver jika ukuran custom dot matrix ditolak
-                'pageSize' => 'A4', 
-                'landscape' => false,
-                'silent' => true,
-                'printBackground' => true,
-            ]
-        );
-
-        if (! $success) {
             return back()->withErrors([
-                'print' => 'Printer tidak tersedia, offline, atau jalur RAW/NativePHP belum aktif.',
+                'print' => 'Terjadi error saat mencetak faktur: '.$exception->getMessage(),
             ]);
         }
-
-        $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printerName);
-        return back()->with('success', 'Faktur dicetak melalui fallback HTML standar.');
-    } catch (\Throwable $exception) {
-        report($exception);
-
-        return back()->withErrors([
-            'print' => 'Terjadi error saat mencetak faktur: ' . $exception->getMessage(),
-        ]);
     }
-}
+
     /**
      * Memperbarui item transaksi, kuantitas terkirim, total, piutang, dan stok.
      */
@@ -280,13 +282,13 @@ public function printInvoiceEscp(
     {
         $validated = $request->validate([
             // Header transaksi
-            'tipe_pelanggan'         => ['nullable', 'in:USER,TOKO,SALES'],
-            'nama_pelanggan_manual'  => ['nullable', 'string', 'max:255'],
-            'alamat_pelanggan_manual'=> ['nullable', 'string', 'max:1000'],
-            'customer_id'            => ['nullable', 'integer'],
-            'sales_id'               => ['nullable', 'integer'],
-            'metode_bayar'           => ['nullable', 'in:CASH,TEMPO'],
-            'jatuh_tempo'            => ['nullable', 'date'],
+            'tipe_pelanggan' => ['nullable', 'in:USER,TOKO,SALES'],
+            'nama_pelanggan_manual' => ['nullable', 'string', 'max:255'],
+            'alamat_pelanggan_manual' => ['nullable', 'string', 'max:1000'],
+            'customer_id' => ['nullable', 'integer'],
+            'sales_id' => ['nullable', 'integer'],
+            'metode_bayar' => ['nullable', 'in:CASH,TEMPO'],
+            'jatuh_tempo' => ['nullable', 'date'],
             // Item transaksi
             'kode_barang' => ['required', 'array', 'min:1'],
             'kode_barang.*' => [
@@ -312,16 +314,16 @@ public function printInvoiceEscp(
         // Resolve header fields — hanya sentuh tbl_penjualan, bukan master
         $headerUpdate = [];
         $newTipePelanggan = $validated['tipe_pelanggan'] ?? null;
-        $newMetodeBayar   = $validated['metode_bayar'] ?? null;
+        $newMetodeBayar = $validated['metode_bayar'] ?? null;
 
         if ($newTipePelanggan !== null) {
             $newCustomerId = null;
-            $newSalesId    = null;
-            $newNama       = null;
-            $newAlamat     = null;
+            $newSalesId = null;
+            $newNama = null;
+            $newAlamat = null;
 
             if ($newTipePelanggan === 'USER') {
-                $newNama   = trim((string) ($validated['nama_pelanggan_manual'] ?? '')) ?: 'User Umum';
+                $newNama = trim((string) ($validated['nama_pelanggan_manual'] ?? '')) ?: 'User Umum';
                 $newAlamat = trim((string) ($validated['alamat_pelanggan_manual'] ?? '')) ?: null;
             }
 
@@ -335,40 +337,40 @@ public function printInvoiceEscp(
                     return back()->withErrors(['customer_id' => 'Data toko tidak ditemukan.'])->withInput();
                 }
                 $newCustomerId = $customerId;
-                $newNama       = (string) $customer->nama_pelanggan;
-                $newAlamat     = $customer->alamat_lengkap;
+                $newNama = (string) $customer->nama_pelanggan;
+                $newAlamat = $customer->alamat_lengkap;
             }
 
             if ($newTipePelanggan === 'SALES') {
                 $customerId = (int) ($validated['customer_id'] ?? 0);
-                $salesId    = (int) ($validated['sales_id'] ?? 0);
+                $salesId = (int) ($validated['sales_id'] ?? 0);
                 if ($customerId <= 0) {
                     return back()->withErrors(['customer_id' => 'Pilih toko tujuan transaksi sales.'])->withInput();
                 }
                 if ($salesId <= 0) {
                     return back()->withErrors(['sales_id' => 'Pilih salesperson terlebih dahulu.'])->withInput();
                 }
-                $customer   = Customer::query()->find($customerId);
+                $customer = Customer::query()->find($customerId);
                 $salesPerson = SalesPerson::query()->find($salesId);
                 if (! $customer || ! $salesPerson) {
                     return back()->withErrors(['sales_id' => 'Data toko atau sales tidak ditemukan.'])->withInput();
                 }
                 $newCustomerId = $customerId;
-                $newSalesId    = $salesId;
-                $newNama       = (string) $customer->nama_pelanggan;
-                $newAlamat     = $customer->alamat_lengkap;
+                $newSalesId = $salesId;
+                $newNama = (string) $customer->nama_pelanggan;
+                $newAlamat = $customer->alamat_lengkap;
             }
 
-            $headerUpdate['tipe_pelanggan']  = $newTipePelanggan;
-            $headerUpdate['customer_id']     = $newCustomerId;
-            $headerUpdate['sales_id']        = $newSalesId;
-            $headerUpdate['nama_pelanggan']  = $newNama;
-            $headerUpdate['alamat_pelanggan']= $newAlamat;
+            $headerUpdate['tipe_pelanggan'] = $newTipePelanggan;
+            $headerUpdate['customer_id'] = $newCustomerId;
+            $headerUpdate['sales_id'] = $newSalesId;
+            $headerUpdate['nama_pelanggan'] = $newNama;
+            $headerUpdate['alamat_pelanggan'] = $newAlamat;
         }
 
         if ($newMetodeBayar !== null) {
             $headerUpdate['metode_bayar'] = $newMetodeBayar;
-            $headerUpdate['jatuh_tempo']  = $newMetodeBayar === 'TEMPO' ? ($validated['jatuh_tempo'] ?? null) : null;
+            $headerUpdate['jatuh_tempo'] = $newMetodeBayar === 'TEMPO' ? ($validated['jatuh_tempo'] ?? null) : null;
         }
 
         $itemCount = count($validated['kode_barang']);
@@ -457,9 +459,9 @@ public function printInvoiceEscp(
                 $product = $products->get($code);
                 $oldRows = $existingByCode->get($code, collect());
 
-                $oldQty       = (float) $oldRows->sum('qty');
+                $oldQty = (float) $oldRows->sum('qty');
                 $oldDelivered = (float) $oldRows->sum('qty_terkirim');
-                $newQty       = (float) ($requestedItems[$code]['qty'] ?? 0);
+                $newQty = (float) ($requestedItems[$code]['qty'] ?? 0);
                 $rawDelivered = $requestedItems[$code]['qty_terkirim'] ?? null;
                 // Qty terkirim mengikuti input manual dari form edit (dibatasi 0 s.d. newQty, default terkirim penuh)
                 $newDelivered = $rawDelivered !== null ? (float) $rawDelivered : $newQty;
@@ -534,8 +536,7 @@ public function printInvoiceEscp(
 
                     $oldRows
                         ->filter(
-                            fn (SalesOrderDetail $detail): bool =>
-                                $detail->id !== $mainDetail->id
+                            fn (SalesOrderDetail $detail): bool => $detail->id !== $mainDetail->id
                         )
                         ->each
                         ->delete();
@@ -573,7 +574,7 @@ public function printInvoiceEscp(
                             ->sum('nominal');
                     } else {
                         // Fallback: hitung dari selisih total lama - sisa lama
-                        $oldTotal      = (int) $order->total_belanja;
+                        $oldTotal = (int) $order->total_belanja;
                         $oldReceivable = (int) $order->sisa_piutang;
                         $totalSudahDibayar = max(0, $oldTotal - $oldReceivable);
                     }
@@ -582,11 +583,11 @@ public function printInvoiceEscp(
                 if ($effectiveMetode === 'TEMPO') {
                     $newReceivable = max(0, $newTotal - $totalSudahDibayar);
                     $updateData['sisa_piutang'] = $newReceivable;
-                    $updateData['status']       = $newReceivable > 0 ? 'Tempo' : 'Lunas';
+                    $updateData['status'] = $newReceivable > 0 ? 'Tempo' : 'Lunas';
                 } else {
                     // CASH: lunaskan piutang dan hapus histori cicilannya
                     $updateData['sisa_piutang'] = 0;
-                    $updateData['status']       = 'Lunas';
+                    $updateData['status'] = 'Lunas';
 
                     if (Schema::hasTable('tbl_receivable_payments')) {
                         DB::table('tbl_receivable_payments')
@@ -629,64 +630,64 @@ public function printInvoiceEscp(
     }
 
     public function index(Request $request): View
-{
-    $search = trim((string) $request->query('search', ''));
-    $today = now()->toDateString();
+    {
+        $search = trim((string) $request->query('search', ''));
+        $today = now()->toDateString();
 
-    $dateFrom = $request->filled('date_from')
-        ? Carbon::parse((string) $request->query('date_from'))->toDateString()
-        : $today;
+        $dateFrom = $request->filled('date_from')
+            ? Carbon::parse((string) $request->query('date_from'))->toDateString()
+            : $today;
 
-    $dateTo = $request->filled('date_to')
-        ? Carbon::parse((string) $request->query('date_to'))->toDateString()
-        : $today;
+        $dateTo = $request->filled('date_to')
+            ? Carbon::parse((string) $request->query('date_to'))->toDateString()
+            : $today;
 
-    // Jika tanggal terbalik, sistem menukarnya secara otomatis.
-    if ($dateFrom > $dateTo) {
-        [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
+        // Jika tanggal terbalik, sistem menukarnya secara otomatis.
+        if ($dateFrom > $dateTo) {
+            [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
+        }
+
+        $query = SalesOrder::query()
+            ->whereDate('tgl_transaksi', '>=', $dateFrom)
+            ->whereDate('tgl_transaksi', '<=', $dateTo)
+            ->orderByDesc('tgl_transaksi')
+            ->orderByDesc('id');
+
+        if ($search !== '') {
+            $query->where(function ($subQuery) use ($search): void {
+                $subQuery
+                    ->where('no_invoice', 'like', '%'.$search.'%')
+                    ->orWhere('nama_pelanggan', 'like', '%'.$search.'%')
+                    ->orWhere('cashier_name', 'like', '%'.$search.'%');
+            });
+        }
+
+        $salesHistory = $query
+            ->paginate(10)
+            ->withQueryString();
+
+        $customers = Schema::hasTable('tbl_customer')
+            ? Customer::query()
+                ->orderBy('nama_pelanggan')
+                ->get()
+            : collect();
+
+        $salesPeople = Schema::hasTable('tbl_sales')
+            ? SalesPerson::query()
+                ->where('status', 'Aktif')
+                ->orderBy('nama_sales')
+                ->get()
+            : collect();
+
+        return view('pages.sales', compact(
+            'salesHistory',
+            'customers',
+            'salesPeople',
+            'search',
+            'dateFrom',
+            'dateTo'
+        ));
     }
-
-    $query = SalesOrder::query()
-        ->whereDate('tgl_transaksi', '>=', $dateFrom)
-        ->whereDate('tgl_transaksi', '<=', $dateTo)
-        ->orderByDesc('tgl_transaksi')
-        ->orderByDesc('id');
-
-    if ($search !== '') {
-        $query->where(function ($subQuery) use ($search): void {
-            $subQuery
-                ->where('no_invoice', 'like', '%' . $search . '%')
-                ->orWhere('nama_pelanggan', 'like', '%' . $search . '%')
-                ->orWhere('cashier_name', 'like', '%' . $search . '%');
-        });
-    }
-
-    $salesHistory = $query
-        ->paginate(10)
-        ->withQueryString();
-
-    $customers = Schema::hasTable('tbl_customer')
-        ? Customer::query()
-            ->orderBy('nama_pelanggan')
-            ->get()
-        : collect();
-
-    $salesPeople = Schema::hasTable('tbl_sales')
-        ? SalesPerson::query()
-            ->where('status', 'Aktif')
-            ->orderBy('nama_sales')
-            ->get()
-        : collect();
-
-    return view('pages.sales', compact(
-        'salesHistory',
-        'customers',
-        'salesPeople',
-        'search',
-        'dateFrom',
-        'dateTo'
-    ));
-}
 
     public function print(Request $request, int $id): View|RedirectResponse
     {
@@ -708,17 +709,20 @@ public function printInvoiceEscp(
         $details = $sale->details->map(function (SalesOrderDetail $detail): SalesOrderDetail {
             $detail->setAttribute(
                 'nama_barang',
-                $detail->product?->nama_barang ?? 'Barang (' . $detail->kode_barang . ')'
+                $detail->product?->nama_barang ?? 'Barang ('.$detail->kode_barang.')'
             );
 
             return $detail;
         });
 
         $autoPrint = $request->boolean('auto_print');
-        $this->recordPrint($sale, 'NOTA');
+        if ($autoPrint) {
+            $this->recordPrint($sale, 'NOTA');
+        }
 
         return view('pages.sales-print', compact('sale', 'details', 'autoPrint'));
     }
+
     public function printReceiptDirect(
         int $id,
         DesktopBridge $desktop
@@ -736,7 +740,7 @@ public function printInvoiceEscp(
         $details = $sale->details->map(function (SalesOrderDetail $detail): SalesOrderDetail {
             $detail->setAttribute(
                 'nama_barang',
-                $detail->product?->nama_barang ?? 'Barang (' . $detail->kode_barang . ')'
+                $detail->product?->nama_barang ?? 'Barang ('.$detail->kode_barang.')'
             );
 
             return $detail;
@@ -799,7 +803,7 @@ public function printInvoiceEscp(
             $raw = $escp->generateInvoice($invoiceData, $sale->details);
         }
 
-        if ($rawPrinter->print($printer, $raw, 'Faktur ' . $sale->no_invoice)) {
+        if ($rawPrinter->print($printer, $raw, 'Faktur '.$sale->no_invoice)) {
             $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printer);
 
             return back()->with('success', 'Faktur / surat jalan berhasil dikirim dalam mode RAW.');
@@ -879,9 +883,11 @@ public function printInvoiceEscp(
             'created_at' => now(),
             'updated_at' => now(),
         ]);
+
+        $sale->increment('print_count');
+        $sale->last_printed_at = now();
+        $sale->save();
     }
-
-
 
     /**
      * Refund transaksi penjualan, mendukung full refund dan partial refund per barang.
@@ -1038,14 +1044,14 @@ public function printInvoiceEscp(
                 $newRefundTotal = min((int) $order->total_belanja, $oldRefundTotal + $refundTotalThisProcess);
                 $netTotalAfterRefund = max(0, (int) $order->total_belanja - $newRefundTotal);
 
-                $appendReason = '[' . now()->format('Y-m-d H:i') . '] ' . $processedBy . ': ' . $reason . ' | ' . $refundNumber . ' | Total refund: Rp ' . number_format($refundTotalThisProcess, 0, ',', '.');
+                $appendReason = '['.now()->format('Y-m-d H:i').'] '.$processedBy.': '.$reason.' | '.$refundNumber.' | Total refund: Rp '.number_format($refundTotalThisProcess, 0, ',', '.');
                 $previousReason = trim((string) ($order->refund_reason ?? ''));
 
                 $orderData = [
                     'refund_total' => $newRefundTotal,
                     'refund_at' => now(),
                     'refunded_by' => $processedBy,
-                    'refund_reason' => $previousReason !== '' ? $previousReason . "\n" . $appendReason : $appendReason,
+                    'refund_reason' => $previousReason !== '' ? $previousReason."\n".$appendReason : $appendReason,
                 ];
 
                 if (Schema::hasColumn('tbl_penjualan', 'sisa_piutang')) {
@@ -1070,13 +1076,13 @@ public function printInvoiceEscp(
             report($exception);
 
             return back()->withErrors([
-                'refund' => 'Refund gagal diproses: ' . $exception->getMessage(),
+                'refund' => 'Refund gagal diproses: '.$exception->getMessage(),
             ]);
         }
 
         return redirect()
             ->route('sales.show', $id)
-            ->with('success', 'Refund berhasil diproses. Nota refund ' . ($refundNumber ?: '-') . ' dibuat dan stok kembali hanya sesuai barang yang diretur.');
+            ->with('success', 'Refund berhasil diproses. Nota refund '.($refundNumber ?: '-').' dibuat dan stok kembali hanya sesuai barang yang diretur.');
     }
 
     public function printRefund(Request $request, int $refund): View
@@ -1160,7 +1166,6 @@ public function printInvoiceEscp(
         return $totalQty > 0 && $totalRefund >= $totalQty;
     }
 
-
     private function settingValue(string $key): ?string
     {
         if (! Schema::hasTable('tbl_pengaturan')) {
@@ -1193,8 +1198,8 @@ public function printInvoiceEscp(
             ])
             ->when($keyword !== '', function ($query) use ($keyword): void {
                 $query->where(function ($subQuery) use ($keyword): void {
-                    $subQuery->where('nama_barang', 'like', '%' . $keyword . '%')
-                        ->orWhere('kode_barang', 'like', '%' . $keyword . '%');
+                    $subQuery->where('nama_barang', 'like', '%'.$keyword.'%')
+                        ->orWhere('kode_barang', 'like', '%'.$keyword.'%');
                 });
             })
             ->orderBy('nama_barang')
@@ -1366,7 +1371,9 @@ public function printInvoiceEscp(
                 foreach ($kodeBarangList as $index => $kodeBarang) {
                     $kodeBarang = trim((string) $kodeBarang);
                     $qty = (float) ($qtyList[$index] ?? 0);
-                    if ($kodeBarang === '' || $qty <= 0) continue;
+                    if ($kodeBarang === '' || $qty <= 0) {
+                        continue;
+                    }
 
                     /** @var Product|null $product */
                     $product = $products->get($kodeBarang);
@@ -1416,7 +1423,9 @@ public function printInvoiceEscp(
                     'jatuh_tempo' => $jatuhTempo,
                     'cashier_name' => $cashierName,
                 ];
-                if ($schema['penjualan_sisa_piutang']) $orderData['sisa_piutang'] = $sisaPiutang;
+                if ($schema['penjualan_sisa_piutang']) {
+                    $orderData['sisa_piutang'] = $sisaPiutang;
+                }
 
                 $order = SalesOrder::query()->create($orderData);
                 $now = now();
@@ -1435,11 +1444,17 @@ public function printInvoiceEscp(
                 if ($savePriceToMaster && $schema['harga_khusus'] && in_array($tipePelanggan, ['TOKO', 'SALES'], true) && $targetIdForPricing > 0) {
                     $typeHarga = $tipePelanggan === 'TOKO' ? 'Toko' : 'Sales';
                     foreach ($preparedItems as $item) {
-                        if (! (bool) ($item['is_manual_price'] ?? false) || (int) $item['harga_jual'] <= 0) continue;
+                        if (! (bool) ($item['is_manual_price'] ?? false) || (int) $item['harga_jual'] <= 0) {
+                            continue;
+                        }
                         $match = ['type_harga' => $typeHarga, 'id_target' => $targetIdForPricing, 'kode_barang' => $item['kode_barang']];
                         $values = ['harga_khusus' => (int) $item['harga_jual']];
-                        if ($schema['harga_khusus_updated_at']) $values['updated_at'] = $now;
-                        if ($schema['harga_khusus_created_at'] && ! DB::table('tbl_harga_khusus')->where($match)->exists()) $values['created_at'] = $now;
+                        if ($schema['harga_khusus_updated_at']) {
+                            $values['updated_at'] = $now;
+                        }
+                        if ($schema['harga_khusus_created_at'] && ! DB::table('tbl_harga_khusus')->where($match)->exists()) {
+                            $values['created_at'] = $now;
+                        }
                         DB::table('tbl_harga_khusus')->updateOrInsert($match, $values);
                     }
                 }
@@ -1457,17 +1472,17 @@ public function printInvoiceEscp(
             throw $exception;
         } catch (\Throwable $exception) {
             report($exception);
-            return back()->withInput()->withErrors(['sales_error' => 'Transaksi gagal disimpan: ' . $exception->getMessage()]);
+
+            return back()->withInput()->withErrors(['sales_error' => 'Transaksi gagal disimpan: '.$exception->getMessage()]);
         }
 
         $successMessage = 'Transaksi berhasil disimpan dan stok berhasil dipotong.';
         if ($savePriceToMaster && in_array($tipePelanggan, ['TOKO', 'SALES'], true)) {
             $successMessage .= ' Harga manual yang dipilih juga tersimpan ke Master Harga.';
         }
+
         return redirect()->route('sales.show', $order->id)->with('success', $successMessage);
     }
-
-
 
     private function cleanSubmittedCurrency(mixed $value): int
     {
@@ -1506,11 +1521,12 @@ public function printInvoiceEscp(
 
             if ($hargaKhususRaw !== null && (int) $hargaKhususRaw > 0) {
                 $hargaKhusus = (int) $hargaKhususRaw;
+
                 return [
                     'harga_jual' => $hargaKhusus,
                     'harga_jual_normal' => $normalPrice,
                     'harga_khusus' => $hargaKhusus,
-                    'sumber_harga' => 'harga_khusus_' . strtolower($typeHarga),
+                    'sumber_harga' => 'harga_khusus_'.strtolower($typeHarga),
                 ];
             }
         }

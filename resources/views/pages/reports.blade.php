@@ -22,7 +22,7 @@
             </nav> -->
             <!-- <h2 class="text-lg font-black text-primary uppercase tracking-wider">Laporan Profitabilitas & Margin</h2> -->
         
-                <h1 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary">Laporan Profitabilitas & Margin</h1>
+                <h1 class="tb-page-title">Laporan Profitabilitas & Margin</h1>
             <p class="text-xs text-on-surface-variant mt-0.5">Analisis historis read-only dari penjualan, modal, laba kotor, dan margin.</p>
         </div>
         <div class="flex items-center gap-2 self-start md:self-auto">
@@ -166,7 +166,7 @@
         <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm flex items-center justify-between gap-3">
             <div class="space-y-1">
                 <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">Total Omset</p>
-                <h3 class="text-xl font-black text-primary">Rp {{ number_format((float) ($totalOmset ?? 0), 0, ',', '.') }}</h3>
+                <h3 class="tb-kpi text-primary">Rp {{ number_format((float) ($totalOmset ?? 0), 0, ',', '.') }}</h3>
             </div>
             <div class="w-10 h-10 bg-primary/10 text-primary rounded-xl flex items-center justify-center shrink-0 border border-primary/20">
                 <span class="material-symbols-outlined text-xl">payments</span>
@@ -175,7 +175,7 @@
         <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm flex items-center justify-between gap-3">
             <div class="space-y-1">
                 <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">Total Laba Kotor</p>
-                <h3 class="text-xl font-black text-emerald-600">Rp {{ number_format((float) ($totalLabaKotor ?? 0), 0, ',', '.') }}</h3>
+                <h3 class="tb-kpi text-emerald-600">Rp {{ number_format((float) ($totalLabaKotor ?? 0), 0, ',', '.') }}</h3>
             </div>
             <div class="w-10 h-10 bg-emerald-50 text-emerald-600 rounded-xl flex items-center justify-center shrink-0 border border-emerald-200">
                 <span class="material-symbols-outlined text-xl">account_balance_wallet</span>
@@ -184,7 +184,7 @@
         <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm flex items-center justify-between gap-3">
             <div class="space-y-1">
                 <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">Average Margin %</p>
-                <h3 class="text-xl font-black text-on-surface">{{ number_format((float) ($averageMarginPercent ?? 0), 2, ',', '.') }}%</h3>
+                <h3 class="tb-kpi">{{ number_format((float) ($averageMarginPercent ?? 0), 2, ',', '.') }}%</h3>
             </div>
             <div class="w-10 h-10 bg-surface-container-high text-on-surface-variant rounded-xl flex items-center justify-center shrink-0 border border-outline-variant">
                 <span class="material-symbols-outlined text-xl">percent</span>

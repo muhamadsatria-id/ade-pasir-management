@@ -6,8 +6,8 @@
 {{-- Page Header --}}
 <div class="flex justify-between items-center gap-md">
     <div>
-        <h2 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary">Master Pelanggan</h2>
-        <p class="text-on-surface-variant mt-1">Kelola database toko mitra, pelanggan retail, dan status keagenan sales secara terpusat.</p>
+        <h2 class="tb-page-title">Master Pelanggan</h2>
+        <p class="tb-page-subtitle mt-1">Kelola database toko mitra, pelanggan retail, dan status keagenan sales secara terpusat.</p>
     </div>
     <button
         type="button"

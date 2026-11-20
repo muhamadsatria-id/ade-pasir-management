@@ -25,10 +25,10 @@ tr.hidden-row {
 <div class="space-y-lg">
     <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-md">
         <div>
-            <h2 class="uppercase text-primary text-headline-xl font-headline-xl text-on-surface tracking-tight">
+            <h2 class="tb-page-title">
                 Laporan Stok Barang Real-time
             </h2>
-            <p class="text-body-md font-body-md text-outline mt-1">
+            <p class="tb-page-subtitle mt-1">
                 Data inventaris gudang diperbarui dari tabel produk dan stok berjalan.
             </p>
         </div>
@@ -51,28 +51,28 @@ tr.hidden-row {
     <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-gutter">
         <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg shadow-sm">
             <p class="text-label-md font-label-md text-outline mb-1">Total Jenis Barang</p>
-            <h3 class="text-headline-lg font-headline-lg text-on-surface">
+            <h3 class="tb-kpi">
                 {{ number_format((int) $totalJenisBarang, 0, ',', '.') }} SKU
             </h3>
         </div>
 
         <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg shadow-sm">
             <p class="text-label-md font-label-md text-outline mb-1">Stok Tersedia</p>
-            <h3 class="text-headline-lg font-headline-lg text-on-surface">
+            <h3 class="tb-kpi">
                 {{ format_qty($totalStokTersedia) }} Unit
             </h3>
         </div>
 
         <div class="bg-tertiary-container/10 border border-tertiary-container/30 rounded-xl p-lg shadow-sm">
             <p class="text-label-md font-label-md text-tertiary mb-1">Stok Habis / Kritis</p>
-            <h3 class="text-headline-lg font-headline-lg text-on-tertiary-container">
+            <h3 class="tb-kpi text-tertiary">
                 {{ number_format((int) $totalStokKritis, 0, ',', '.') }} Item
             </h3>
         </div>
 
         <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg shadow-sm">
             <p class="text-label-md font-label-md text-outline mb-1">Update Terakhir</p>
-            <h3 class="text-headline-lg font-headline-lg text-on-surface" id="clock-display">
+            <h3 class="tb-kpi" id="clock-display">
                 {{ $lastUpdate->format('H:i:s') }}
             </h3>
         </div>

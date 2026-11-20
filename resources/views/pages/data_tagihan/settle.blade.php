@@ -15,7 +15,7 @@
                 <span>/</span>
                 <span class="text-on-surface font-bold">Input Setoran</span>
             </div>
-            <h2 class="font-headline-xl text-headline-xl text-on-surface uppercase text-primary font-bold tracking-tight">Input Hasil Setoran Penagihan</h2>
+            <h2 class="tb-page-title">Input Hasil Setoran Penagihan</h2>
         </div>
 
         <div class="flex justify-end gap-2">
@@ -39,13 +39,13 @@
         <div class="bg-surface-container-lowest border border-outline-variant p-md rounded-xl shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-md">
             <div>
                 <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider">Dokumen & Salesman</p>
-                <h3 class="text-lg font-black text-on-surface mt-0.5">{{ $tagihan->no_do }} — {{ $tagihan->salesman_name }}</h3>
+                <h3 class="tb-section-title tb-code mt-1">{{ $tagihan->no_do }} — {{ $tagihan->salesman_name }}</h3>
                 <p class="text-xs text-on-surface-variant mt-1">Tanggal Tagihan: {{ optional($tagihan->tgl_dt)->translatedFormat('d F Y') }}</p>
             </div>
 
             <div class="text-right bg-surface-container-low/60 p-md rounded-xl border border-outline-variant">
                 <p class="text-on-surface-variant font-bold text-[11px] uppercase tracking-wider block">Total Tagihan Yang Dibawa</p>
-                <span class="text-xl font-black text-primary">Rp {{ number_format($tagihan->total_tagihan, 0, ',', '.') }}</span>
+                <span class="tb-kpi text-primary tb-amount">Rp {{ number_format($tagihan->total_tagihan, 0, ',', '.') }}</span>
             </div>
         </div>
 
@@ -120,7 +120,7 @@
             <!-- Total Collected -->
             <div class="p-md bg-emerald-50/60 border-t border-emerald-200 flex items-center justify-between">
                 <span class="text-xs font-bold text-emerald-900 uppercase tracking-wider">Total Setoran Diterima Kali Ini:</span>
-                <span id="totalSetoranText" class="text-xl font-black text-emerald-700">Rp 0</span>
+                <span id="totalSetoranText" class="tb-kpi text-emerald-700 tb-amount">Rp 0</span>
             </div>
         </div>
 
