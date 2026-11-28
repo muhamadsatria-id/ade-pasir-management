@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ReceivablePayment;
 use Carbon\Carbon;
 use Carbon\CarbonPeriod;
 use Illuminate\Http\Request;
@@ -135,6 +136,13 @@ class DashboardController extends Controller
                 ->get();
         }
 
+        $pembayaranTerbaru = ReceivablePayment::query()
+            ->with('salesOrder.sales')
+            ->orderByDesc('tgl_bayar')
+            ->orderByDesc('id')
+            ->limit(7)
+            ->get();
+
         $userAktif = optional(Auth::user())->nama_lengkap ?? optional(Auth::user())->username ?? 'Admin';
 
         return view('dashboard', [
@@ -145,6 +153,7 @@ class DashboardController extends Controller
             'user_aktif' => $userAktif,
             'stok_kritis' => $stokKritis,
             'transaksi_terbaru' => $transaksiTerbaru,
+            'pembayaranTerbaru' => $pembayaranTerbaru,
             'chartDataLabels' => $chartDataLabels,
             'chartDataValues' => $chartDataValues,
             'chartNotaValues' => $chartNotaValues,

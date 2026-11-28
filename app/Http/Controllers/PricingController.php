@@ -26,7 +26,7 @@ class PricingController extends Controller
             $initialRows = $normalRows->concat($specialRows)->values()->toArray();
         }
 
-        return view('pages.pricing', [
+        return view('pages.pricing.index', [
             'tokoTargets' => $tokoTargets,
             'salesTargets' => $salesTargets,
             'initialRows' => $initialRows,

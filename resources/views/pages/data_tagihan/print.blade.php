@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -82,7 +83,8 @@
             background-color: #f2f2f2;
             font-weight: bold;
             text-transform: uppercase;
-            text-align: center !important; /* Judul Header Rata Tengah */
+            text-align: center !important;
+            /* Judul Header Rata Tengah */
         }
 
         table.data-table td {
@@ -91,12 +93,21 @@
             font-size: 9px;
             line-height: 1.15;
             overflow-wrap: anywhere;
-            text-align: left; /* Isi Data Rata Kiri */
+            text-align: left;
+            /* Isi Data Rata Kiri */
         }
 
-        .text-center { text-align: center !important; }
-        .text-right { text-align: right !important; }
-        .text-left { text-align: left !important; }
+        .text-center {
+            text-align: center !important;
+        }
+
+        .text-right {
+            text-align: right !important;
+        }
+
+        .text-left {
+            text-align: left !important;
+        }
 
         .total-row {
             font-weight: bold;
@@ -131,9 +142,11 @@
             body {
                 padding: 0;
             }
+
             .no-print {
                 display: none !important;
             }
+
             table.data-table th {
                 background-color: #f2f2f2 !important;
                 -webkit-print-color-adjust: exact;
@@ -152,30 +165,32 @@
             font-weight: bold;
             border-radius: 8px;
             cursor: pointer;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
             transition: background 0.2s ease;
         }
+
         .btn-print-action:hover {
             background: #0077ED;
         }
     </style>
 </head>
+
 <body>
 
     <button onclick="window.print()" class="btn-print-action no-print">Cetak Dokumen</button>
 
     <div class="container">
         @php
-            $cetakNominalTotal = $detailGroups->flatten(1)->sum(fn ($detail) => (int) $detail->nominal_tagihan);
+        $cetakNominalTotal = $detailGroups->flatten(1)->sum(fn ($detail) => (int) $detail->nominal_tagihan);
         @endphp
 
         <!-- Header Atas (Hanya DATA TAGIHAN di Tengah) -->
         <div class="page-title-header">
             <h1>DATA TAGIHAN</h1>
             @if($namaTokoCetak !== '')
-                <div style="margin-top:4px; font-weight:bold;">TOKO: {{ strtoupper($namaTokoCetak) }}</div>
+            <div style="margin-top:4px; font-weight:bold;">TOKO: {{ strtoupper($namaTokoCetak) }}</div>
             @else
-                <div style="margin-top:4px; font-weight:bold;">LEMBARAN SALES: {{ strtoupper($tagihan->salesman_name) }}</div>
+            <div style="margin-top:4px; font-weight:bold;">LEMBARAN SALES: {{ strtoupper($tagihan->salesman_name) }}</div>
             @endif
         </div>
 
@@ -183,18 +198,18 @@
         <div class="header-info">
             <table>
                 <tr>
-                    <td class="label">NO. TAGIHAN</td>
-                    <td class="colon">:</td>
+                    <td class="label font-body text-body-md font-normal text-on-surface">NO. TAGIHAN</td>
+                    <td class="colon font-body text-body-md font-normal text-on-surface">:</td>
                     <td style="font-weight: bold;">{{ $tagihan->no_do }}</td>
                 </tr>
                 <tr>
-                    <td class="label">TANGGAL</td>
-                    <td class="colon">:</td>
+                    <td class="label font-body text-body-md font-normal text-on-surface">TANGGAL</td>
+                    <td class="colon font-body text-body-md font-normal text-on-surface">:</td>
                     <td>{{ optional($tagihan->tgl_dt)->translatedFormat('d M Y') }}</td>
                 </tr>
                 <tr>
-                    <td class="label">SALES</td>
-                    <td class="colon">:</td>
+                    <td class="label font-body text-body-md font-normal text-on-surface">SALES</td>
+                    <td class="colon font-body text-body-md font-normal text-on-surface">:</td>
                     <td style="font-weight: bold;">{{ $tagihan->salesman_name }}</td>
                 </tr>
             </table>
@@ -205,56 +220,53 @@
             <thead>
                 <tr>
                     <th style="width: 4%;">NO</th>
-                    <th style="width: 14%;">NO INVOICE</th>
-                    <th style="width: 10%;">TGL INV</th>
-                    <th style="width: 11%;">JATUH TEMPO</th>
-                    <th style="width: 19%;">NAMA TOKO</th>
-                    <th style="width: 15%;">NOMINAL TAGIHAN</th>
+                    <th style="width: 18%;">NO INVOICE</th>
+                    <th style="width: 12%;">TGL INV</th>
+                    <th style="width: 13%;">JATUH TEMPO</th>
+                    <th style="width: 28%;">NAMA TOKO</th>
                     <th style="width: 15%;">BAYAR</th>
-                    <th style="width: 12%;">METODE</th>
+                    <th style="width: 10%;">METODE</th>
                 </tr>
             </thead>
+
             <tbody>
                 @php $detailNumber = 0; @endphp
+
                 @foreach($detailGroups as $group)
-                    @php $groupFirst = $group->first(); @endphp
-                    <tr>
-                        <td colspan="8" style="font-weight:bold; background:#eaf2ff; text-transform:uppercase;">
-                            {{ $groupFirst->nama_toko }}
-                            <span style="font-size:8px; margin-left:6px;">
-                                {{ $group->count() }} INVOICE
-                                &middot; SUBTOTAL RP {{ number_format($group->sum('nominal_tagihan'), 0, ',', '.') }}
-                            </span>
-                        </td>
-                    </tr>
-                    @foreach($group as $detail)
-                    @php $detailNumber++; @endphp
-                    <tr>
-                        <td class="text-left">{{ $detailNumber }}</td>
-                        <td class="text-left">{{ $detail->no_invoice }}</td>
-                        <td class="text-left">{{ optional($detail->tgl_inv)->translatedFormat('d M Y') ?? '-' }}</td>
-                        <td class="text-left">{{ optional($detail->tgl_jatuh_tempo)->translatedFormat('d M Y') ?? '-' }}</td>
-                        <td class="text-left" style="text-transform: uppercase;">{{ $detail->nama_toko }}</td>
-                        <td class="text-left">Rp {{ number_format($detail->nominal_tagihan, 0, ',', '.') }}</td>
-                        <td class="text-left">
-                            @if($tagihan->status === 'SELESAI' && $detail->bayar > 0)
-                                Rp {{ number_format($detail->bayar, 0, ',', '.') }}
-                            @endif
-                        </td>
-                        <td class="text-left">
-                            @if($tagihan->status === 'SELESAI' && $detail->metode_bayar)
-                                {{ $detail->metode_bayar }}
-                            @endif
-                        </td>
-                    </tr>
-                    @endforeach
+                @foreach($group as $detail)
+                @php $detailNumber++; @endphp
+
+                <tr>
+                    <td class="text-left font-body text-body-md font-normal text-on-surface">{{ $detailNumber }}</td>
+                    <td class="text-left font-body text-body-md font-normal text-on-surface">{{ $detail->no_invoice }}</td>
+                    <td class="text-left font-body text-body-md font-normal text-on-surface">
+                        {{ optional($detail->tgl_inv)->translatedFormat('d M Y') ?? '-' }}
+                    </td>
+                    <td class="text-left font-body text-body-md font-normal text-on-surface">
+                        {{ optional($detail->tgl_jatuh_tempo)->translatedFormat('d M Y') ?? '-' }}
+                    </td>
+                    <td class="text-left font-body text-body-md font-normal text-on-surface" style="text-transform: uppercase;">
+                        {{ $detail->nama_toko }}
+                    </td>
+                    <td class="text-left font-body text-body-md font-normal text-on-surface">
+                        @if($tagihan->status === 'SELESAI' && $detail->bayar > 0)
+                        Rp {{ number_format($detail->bayar, 0, ',', '.') }}
+                        @endif
+                    </td>
+                    <td class="text-left font-body text-body-md font-normal text-on-surface">
+                        @if($tagihan->status === 'SELESAI' && $detail->metode_bayar)
+                        {{ $detail->metode_bayar }}
+                        @endif
+                    </td>
+                </tr>
+                @endforeach
                 @endforeach
             </tbody>
+
             <tfoot>
                 <tr class="total-row">
-                    <td colspan="5" class="text-center" style="padding: 9px; text-transform: uppercase;">TOTAL TAGIHAN</td>
-                    <td class="text-left" style="padding: 9px; font-size: 12px;">Rp {{ number_format($cetakNominalTotal, 0, ',', '.') }}</td>
-                    <td></td>
+                    <td colspan="5" class="text-center font-body text-body-md font-normal text-on-surface" style="padding: 9px; text-transform: uppercase;">TOTAL TAGIHAN</td>
+                    <td class="text-left font-body text-body-md font-normal text-on-surface" style="padding: 9px; font-size: 12px;">Rp {{ number_format($cetakNominalTotal, 0, ',', '.') }}</td>
                     <td></td>
                 </tr>
             </tfoot>
@@ -278,4 +290,5 @@
     </div>
 
 </body>
+
 </html>

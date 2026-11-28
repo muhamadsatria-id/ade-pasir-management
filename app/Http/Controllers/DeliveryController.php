@@ -63,7 +63,7 @@ class DeliveryController extends Controller
 
         $invoices = $this->availableInvoices();
 
-        return view('pages.delivery', compact(
+        return view('pages.delivery.index', compact(
             'deliveries',
             'invoices',
             'search',

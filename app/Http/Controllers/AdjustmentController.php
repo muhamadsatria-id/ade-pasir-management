@@ -66,7 +66,7 @@ $keyword = trim((string) $request->query('search', ''));
         $canSyncAdjustment = $this->currentUserCanSyncAdjustment();
         $nextPendingSync = $pendingSync;
 
-        return view('pages.adjustment', compact(
+        return view('pages.adjustment.index', compact(
             'adjustments',
             'products',
             'totalOpname',

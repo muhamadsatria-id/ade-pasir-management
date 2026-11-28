@@ -17,41 +17,38 @@
         </div>
         
         <div class="flex justify-end gap-2">
-            <a href="{{ route('data-tagihan.index') }}" class="flex items-center gap-1 border border-outline-variant bg-white px-4 py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-low text-xs font-bold transition-colors">
+            <a href="{{ route('data-tagihan.index') }}" class="flex items-center gap-1 border border-outline-variant bg-white px-4 py-2 rounded text-on-surface-variant hover:bg-surface-container-low text-xs font-bold transition-colors">
                 <span>Batal</span>
             </a>
         </div>
     </div>
 
     @if($errors->any())
-        <div class="p-4 rounded-xl bg-error/10 border border-error/30 text-error text-xs font-semibold flex items-center gap-2">
-            <span class="material-symbols-outlined text-sm text-error">error</span>
-            <span>{{ $errors->first() }}</span>
-        </div>
+        <x-ui.alert type="error">{{ $errors->first() }}</x-ui.alert>
     @endif
 
     <form action="{{ route('data-tagihan.store') }}" method="POST" id="formCreateTagihan" class="space-y-lg">
         @csrf
 
         <!-- Card Informasi Penugasan -->
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md shadow-sm space-y-md">
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md p-md shadow-sm space-y-md">
             <h4 class="text-sm font-black text-on-surface tracking-tight border-b border-outline-variant pb-2">Informasi Penugasan Salesman</h4>
             
             <div class="grid grid-cols-1 md:grid-cols-3 gap-md">
                 <div>
                     <label class="block text-on-surface-variant font-bold text-[11px] uppercase tracking-wider mb-1.5">No. DO Tagihan</label>
-                    <input type="text" value="{{ $nextNoDo }}" readonly class="h-10 w-full rounded-xl border border-outline-variant bg-surface-container-low px-3 text-xs font-mono font-bold text-primary outline-none cursor-not-allowed">
+                    <input type="text" value="{{ $nextNoDo }}" readonly class="h-10 w-full rounded border border-outline-variant bg-surface-container-low px-3 text-xs font-mono font-bold text-primary outline-none cursor-not-allowed">
                     <p class="text-[10px] text-on-surface-variant/80 mt-1">Nomor otomatis ter-generate</p>
                 </div>
 
                 <div>
                     <label class="block text-on-surface-variant font-bold text-[11px] uppercase tracking-wider mb-1.5">Tanggal Penagihan <span class="text-error">*</span></label>
-                    <input type="date" name="tgl_dt" value="{{ old('tgl_dt', $todayDate) }}" required class="h-10 w-full rounded-xl border border-outline-variant bg-white px-3 text-xs font-bold text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/10">
+                    <input type="date" name="tgl_dt" value="{{ old('tgl_dt', $todayDate) }}" required class="h-10 w-full rounded border border-outline-variant bg-white px-3 text-xs font-bold text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/10">
                 </div>
 
                 <div>
                     <label class="block text-on-surface-variant font-bold text-[11px] uppercase tracking-wider mb-1.5">Pilih Salesman <span class="text-error">*</span></label>
-                    <select name="sales_id" id="salesSelect" required class="h-10 w-full rounded-xl border border-outline-variant bg-white px-3 text-xs font-bold text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/10">
+                    <select name="sales_id" id="salesSelect" required class="h-10 w-full rounded border border-outline-variant bg-white px-3 text-xs font-bold text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/10">
                         <option value="">-- Pilih Salesman --</option>
                         @foreach($salesmen as $s)
                             <option value="{{ $s->id }}" {{ old('sales_id') == $s->id ? 'selected' : '' }}>{{ $s->nama_sales }} ({{ $s->kode_sales }})</option>
@@ -62,12 +59,12 @@
 
             <div>
                 <label class="block text-on-surface-variant font-bold text-[11px] uppercase tracking-wider mb-1.5">Catatan Tambahan (Opsional)</label>
-                <input type="text" name="catatan" value="{{ old('catatan') }}" placeholder="Catatan untuk sales..." class="h-10 w-full rounded-xl border border-outline-variant bg-white px-3 text-xs text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/10">
+                <input type="text" name="catatan" value="{{ old('catatan') }}" placeholder="Catatan untuk sales..." class="h-10 w-full rounded border border-outline-variant bg-white px-3 text-xs text-on-surface outline-none focus:border-primary focus:ring-2 focus:ring-primary/10">
             </div>
         </div>
 
         <!-- Panel Tabel Piutang Toko -->
-        <div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+        <div class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden shadow-sm">
             <div class="px-4 py-3 border-b border-outline-variant flex flex-col sm:flex-row justify-between sm:items-center gap-2 bg-surface-container-low/40">
                 <div>
                     <h4 class="text-sm font-black text-on-surface tracking-tight">Pilih Nota Piutang Yang Dibawa</h4>
@@ -76,7 +73,7 @@
 
                 <div class="relative min-w-0 sm:w-72">
                     <span class="material-symbols-outlined pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-lg text-on-surface-variant">search</span>
-                    <input type="text" id="invoiceSearchInput" placeholder="Cari invoice atau nama toko..." class="h-10 w-full rounded-full border border-outline-variant bg-white pl-9 pr-4 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" autocomplete="off">
+                    <input type="text" id="invoiceSearchInput" placeholder="Cari invoice atau nama toko..." class="h-10 w-full rounded border border-outline-variant bg-white pl-9 pr-4 text-xs outline-none focus:border-primary focus:ring-2 focus:ring-primary/10" autocomplete="off">
                 </div>
             </div>
 
@@ -84,20 +81,20 @@
                 <table class="w-full text-left border-collapse text-xs">
                     <thead>
                         <tr class="bg-surface-container-low border-b border-outline-variant text-on-surface-variant font-bold">
-                            <th class="px-4 py-3 w-12 text-center">
+                            <th class="px-4 py-3 w-12 text-center font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">
                                 <input type="checkbox" id="checkAllInvoices" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer">
                             </th>
-                            <th class="px-4 py-3">No. Invoice</th>
-                            <th class="px-4 py-3">Tgl Transaksi</th>
-                            <th class="px-4 py-3">Jatuh Tempo</th>
-                            <th class="px-4 py-3">Nama Toko</th>
-                            <th class="px-4 py-3">Sales Terkait</th>
-                            <th class="px-4 py-3 text-right">Sisa Piutang</th>
+                            <th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">No. Invoice</th>
+                            <th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Tgl Transaksi</th>
+                            <th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Jatuh Tempo</th>
+                            <th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Nama Toko</th>
+                            <th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Sales Terkait</th>
+                            <th class="px-4 py-3 text-right font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Sisa Piutang</th>
                         </tr>
                     </thead>
                     <tbody id="invoiceTableBody" class="divide-y divide-outline-variant/60">
                         <tr>
-                            <td colspan="7" class="px-4 py-8 text-center text-on-surface-variant font-medium">
+                            <td colspan="7" class="px-4 py-8 text-center font-body text-body-md font-normal text-on-surface-variant">
                                 Pilih Salesman di atas terlebih dahulu untuk memuat daftar piutang.
                             </td>
                         </tr>
@@ -120,10 +117,10 @@
 
         <!-- Submit Button -->
         <div class="flex items-center justify-end gap-2">
-            <a href="{{ route('data-tagihan.index') }}" class="flex items-center gap-1 border border-outline-variant bg-white px-4 py-2.5 rounded-lg text-on-surface-variant hover:bg-surface-container-low text-xs font-bold transition-colors">
+            <a href="{{ route('data-tagihan.index') }}" class="flex items-center gap-1 border border-outline-variant bg-white px-4 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low text-xs font-bold transition-colors">
                 <span>Batal</span>
             </a>
-            <button type="submit" id="btnSubmitForm" disabled class="flex items-center gap-1.5 bg-primary text-on-primary px-5 py-2.5 rounded-lg text-xs font-bold hover:brightness-110 shadow-sm transition-all opacity-50 cursor-not-allowed">
+            <button type="submit" id="btnSubmitForm" disabled class="flex items-center gap-1.5 bg-primary text-on-primary px-5 py-2.5 rounded text-xs font-bold hover:brightness-110 shadow-sm transition-all opacity-50 cursor-not-allowed">
                 <span class="material-symbols-outlined text-base">check</span>
                 <span>Simpan & Buat Dokumen Tagihan</span>
             </button>
@@ -155,7 +152,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
         tableBody.innerHTML = `
             <tr>
-                <td colspan="7" class="px-4 py-8 text-center text-on-surface-variant font-medium">
+                <td colspan="7" class="px-4 py-8 text-center font-body text-body-md font-normal text-on-surface-variant">
                     <span class="material-symbols-outlined animate-spin text-xl mb-1 text-primary block">sync</span>
                     Memuat data piutang...
                 </td>
@@ -171,12 +168,12 @@ document.addEventListener('DOMContentLoaded', function() {
                     loadedInvoices = res.data;
                     renderInvoices();
                 } else {
-                    tableBody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-error font-medium">Gagal memuat data.</td></tr>`;
+                    tableBody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center font-body text-body-md font-normal text-on-surface">Gagal memuat data.</td></tr>`;
                 }
             })
             .catch(err => {
                 console.error(err);
-                tableBody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center text-error font-medium">Terjadi kesalahan koneksi.</td></tr>`;
+                tableBody.innerHTML = `<tr><td colspan="7" class="px-4 py-8 text-center font-body text-body-md font-normal text-on-surface">Terjadi kesalahan koneksi.</td></tr>`;
             });
     }
 
@@ -184,7 +181,7 @@ document.addEventListener('DOMContentLoaded', function() {
         if (loadedInvoices.length === 0) {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="px-4 py-8 text-center text-on-surface-variant font-medium">
+                    <td colspan="7" class="px-4 py-8 text-center font-body text-body-md font-normal text-on-surface-variant">
                         Tidak ada nota piutang tempo yang belum lunas.
                     </td>
                 </tr>
@@ -199,15 +196,15 @@ document.addEventListener('DOMContentLoaded', function() {
             const isChecked = selectedInvoices.has(invoiceId) ? 'checked' : '';
             html += `
                 <tr class="hover:bg-surface-container-low/30 transition-colors">
-                    <td class="px-4 py-3.5 text-center">
+                    <td class="px-4 py-3.5 text-center font-body text-body-md font-normal text-on-surface">
                         <input type="checkbox" value="${item.id}" data-amount="${item.sisa_piutang}" ${isChecked} class="invoice-checkbox w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer">
                     </td>
-                    <td class="px-4 py-3.5 font-mono font-bold text-primary tracking-wide">${item.no_invoice}</td>
-                    <td class="px-4 py-3.5 text-on-surface-variant">${item.tgl_transaksi_formatted}</td>
-                    <td class="px-4 py-3.5 text-on-surface-variant">${item.jatuh_tempo_formatted}</td>
-                    <td class="px-4 py-3.5 font-semibold text-on-surface">${item.nama_toko}</td>
-                    <td class="px-4 py-3.5 text-on-surface-variant">${item.sales_name}</td>
-                    <td class="px-4 py-3.5 text-right font-black text-on-surface">${item.sisa_piutang_formatted}</td>
+                    <td class="px-4 py-3.5 font-mono text-mono-sm font-medium tabular-nums">${item.no_invoice}</td>
+                    <td class="px-4 py-3.5 font-body text-body-md font-normal text-on-surface-variant">${item.tgl_transaksi_formatted}</td>
+                    <td class="px-4 py-3.5 font-body text-body-md font-normal text-on-surface-variant">${item.jatuh_tempo_formatted}</td>
+                    <td class="px-4 py-3.5 font-body text-body-md font-normal text-on-surface">${item.nama_toko}</td>
+                    <td class="px-4 py-3.5 font-body text-body-md font-normal text-on-surface-variant">${item.sales_name}</td>
+                    <td class="px-4 py-3.5 text-right font-body text-body-md font-normal text-on-surface">${item.sisa_piutang_formatted}</td>
                 </tr>
             `;
         });

@@ -65,7 +65,7 @@ class PurchaseController extends Controller
         $products = Schema::hasTable('tbl_barang') ? DB::table('tbl_barang')->orderBy('nama_barang')->get(['kode_barang', 'nama_barang', 'satuan', 'harga_beli_terakhir', 'sisa_stok']) : collect();
         $nextInvoice = Purchase::generateNextInvoice();
 
-        return view('pages.purchase', compact('purchases', 'suppliers', 'products', 'nextInvoice', 'search', 'purchaseSummary'));
+        return view('pages.purchase.index', compact('purchases', 'suppliers', 'products', 'nextInvoice', 'search', 'purchaseSummary'));
     }
 
     private function buildPurchaseIndexSummary($query): array
@@ -113,7 +113,7 @@ class PurchaseController extends Controller
             ->with(['supplier', 'details.product:kode_barang,nama_barang,satuan', 'payments'])
             ->findOrFail($id);
 
-        return view('pages.purchase-invoice', compact('purchase'));
+        return view('pages.purchase.invoice', compact('purchase'));
     }
 
     public function exportExcel(Request $request, DesktopBridge $desktop)

@@ -1,7 +1,14 @@
-*.log
-.DS_Storeenv
+# Environment & Secrets
+.env
 .env.backup
 .env.production
+.env.*.local
+/auth.json
+/storage/*.key
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
 .phpactor.json
 .phpunit.result.cache
 /.fleet
@@ -10,17 +17,50 @@
 /.phpunit.cache
 /.vscode
 /.zed
-/auth.json
-/node_modules
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
-/vendor
 Homestead.json
 Homestead.yaml
-Thumbs.db
-.toko-bangunan-TB39-full-fixed.zip
-.tampilan.zip
-.toko-bangunan-restyled-full.zip
-.toko-bangunan.zip
+
+# Dependencies & Build Artifacts
+/node_modules
+/vendor
+/public/build
+/public/hot
+/public/storage
+/nativephp/electron/dist
+/nativephp/electron/node_modules
+
+# Database & Backups
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+/storage/app/backups/*
+/storage/app/restore/*
+!/storage/app/backups/.gitignore
+!/storage/app/restore/.gitignore
+
+# Laravel Cache, Logs & Sessions
+*.log
+/bootstrap/cache/*.php
+/storage/logs/*
+!/storage/logs/.gitignore
+/storage/pail
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/testing/*
+/storage/framework/views/*
+!/storage/framework/cache/data/.gitignore
+!/storage/framework/sessions/.gitignore
+!/storage/framework/testing/.gitignore
+!/storage/framework/views/.gitignore
+
+# File Arsip, Backup Manual & Sisa Test Print
+*.zip
+tailwind.config.backup.js
+public/EPSON LQ-310
+* copy*.php
+
+# Internal Tasks & Design Docs
+/tasks
+AGENTS.md
+RESTYLE_REPORT.md
+tb_39_management_design_system.md

@@ -47,7 +47,7 @@ class MasterManagementController extends Controller
             ->paginate(10, ['*'], 'sales_page')
             ->withQueryString();
 
-        return view('pages.master_management', [
+        return view('pages.master_management.index', [
             'suppliers' => $suppliers,
             'sales' => $sales,
             'search' => $search,

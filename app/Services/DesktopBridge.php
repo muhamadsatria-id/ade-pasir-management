@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Runtime;
 use Throwable;
 
 class DesktopBridge
@@ -19,11 +20,19 @@ class DesktopBridge
 
     public function available(): bool
     {
+        if (Runtime::isWeb()) {
+            return false;
+        }
+
         return $this->systemClass() !== null || $this->dialogClass() !== null;
     }
 
     public function printers(): array
     {
+        if (Runtime::isWeb()) {
+            return [];
+        }
+
         $system = $this->systemClass();
 
         if ($system === null) {
@@ -51,6 +60,10 @@ class DesktopBridge
 
     public function printHtml(string $html, ?string $printerName = null, array $settings = []): bool
     {
+        if (Runtime::isWeb()) {
+            return false;
+        }
+
         $system = $this->systemClass();
 
         if ($system === null) {
@@ -73,6 +86,10 @@ class DesktopBridge
         array $extensions = [],
         ?string $defaultDirectory = null
     ): ?string {
+        if (Runtime::isWeb()) {
+            return null;
+        }
+
         $fallbackDirectory = ($defaultDirectory && is_dir($defaultDirectory))
             ? $defaultDirectory
             : storage_path('app/exports');
@@ -122,6 +139,10 @@ class DesktopBridge
 
     public function selectExportDirectory(?string $defaultDirectory = null, string $title = 'Pilih Folder Penyimpanan Export'): ?string
     {
+        if (Runtime::isWeb()) {
+            return null;
+        }
+
         $dialogClass = $this->dialogClass();
 
         if ($dialogClass === null) {
@@ -152,6 +173,10 @@ class DesktopBridge
 
     public function selectFolder(?string $defaultPath = null): ?string
     {
+        if (Runtime::isWeb()) {
+            return null;
+        }
+
         $dialogClass = $this->dialogClass();
         if ($dialogClass === null) {
             return null;
@@ -181,6 +206,10 @@ class DesktopBridge
 
     public function selectBackupFile(?string $defaultPath = null): ?string
     {
+        if (Runtime::isWeb()) {
+            return null;
+        }
+
         $dialogClass = $this->dialogClass();
         if ($dialogClass === null) {
             return null;
@@ -210,6 +239,10 @@ class DesktopBridge
     // === TB39 SAFE EXPORT DIALOG START ===
     public function shouldUseNativeDialogs(mixed $request = null): bool
     {
+        if (Runtime::isWeb()) {
+            return false;
+        }
+
         if ($this->dialogClass() === null) {
             return false;
         }
@@ -244,6 +277,10 @@ class DesktopBridge
 
     public function selectExportFolder(string $title = 'Pilih Folder Penyimpanan Export', ?string $defaultPath = null): ?string
     {
+        if (Runtime::isWeb()) {
+            return null;
+        }
+
         $dialogClass = $this->dialogClass();
 
         if ($dialogClass === null) {

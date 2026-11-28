@@ -29,7 +29,7 @@ class CustomerController extends Controller
 
         $nextKodeCuts = Customer::generateNextKodeCuts();
 
-        return view('pages.customer', compact('customers', 'search', 'nextKodeCuts'));
+        return view('pages.customer.index', compact('customers', 'search', 'nextKodeCuts'));
     }
 
     public function store(Request $request): RedirectResponse

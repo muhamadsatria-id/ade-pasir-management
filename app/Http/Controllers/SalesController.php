@@ -12,12 +12,14 @@ use App\Models\SalesRefundDetail;
 use App\Services\DesktopBridge;
 use App\Services\EpsonEscpService;
 use App\Services\WindowsRawPrinterService;
+use App\Support\Runtime;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -46,7 +48,7 @@ class SalesController extends Controller
             ? SalesPerson::query()->where('status', 'Aktif')->orderBy('nama_sales')->get(['id', 'kode_sales', 'nama_sales'])
             : collect();
 
-        return view('pages.sales-detail', compact('sale', 'customers', 'salesPeople'));
+        return view('pages.sales.detail', compact('sale', 'customers', 'salesPeople'));
     }
 
     /**
@@ -65,18 +67,14 @@ class SalesController extends Controller
 
         $autoPrint = $request->boolean('auto_print');
         $type = $request->query('type');
-        if ($autoPrint) {
-            $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR');
-        }
 
-        return view('pages.sales-invoice', compact('sale', 'autoPrint', 'type'));
+        return view('pages.sales.invoice', compact('sale', 'autoPrint', 'type'));
     }
 
     public function printInvoiceEscp(
         int $id,
         EpsonEscpService $escp,
-        WindowsRawPrinterService $rawPrinter,
-        DesktopBridge $desktop
+        WindowsRawPrinterService $rawPrinter
     ) {
         try {
             // Tambahkan relasi customer dan sales agar data di template bisa dipanggil
@@ -227,51 +225,36 @@ class SalesController extends Controller
             }
 
             $printerName = $this->settingValue('printer_kantor');
+            $documentType = $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR';
 
-            // Jalur utama Epson LQ: kirim teks RAW langsung ke Windows spooler.
-            // Tidak ada form-feed sehingga kertas berhenti setelah baris terakhir.
-            if ($rawPrinter->print($printerName, $raw, 'Faktur '.$sale->no_invoice)) {
-                $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printerName);
+            // Satu-satunya jalur cetak faktur: ESC/P dari EpsonEscpService
+            // dikirim RAW ke Windows spooler. Tidak ada HTML, tidak ada dialog
+            // NativePHP, dan tidak ada pemilihan folder "Save as PDF".
+            if (! $rawPrinter->print($printerName, $raw, 'Faktur '.$sale->no_invoice)) {
+                $message = Runtime::isDesktop()
+                    ? 'Gagal mengirim '.$documentType.' ke printer "'.$printerName.'". Pastikan printer aktif dan namanya sesuai di Pengaturan.'
+                    : 'Cetak langsung hanya tersedia di aplikasi desktop.';
 
-                return back()->with('success', 'Faktur berhasil dicetak ke Epson dalam mode RAW tanpa kertas kosong panjang.');
+                return response()->json([
+                    'success' => false,
+                    'message' => $message,
+                ], 500);
             }
 
-            // Fallback kompatibel: Render view HTML yang baru saja kita buat
-            $html = view('pages.sales-invoice', [
-                'sale' => $sale,
-                'copies' => 1,
-                'autoPrint' => false,
-                'nativeDirectPrint' => true, // Set true agar auto-print script di HTML tidak konflik dengan desktop bridge
-                'type' => $type,
-            ])->render();
+            $this->recordPrint($sale, $documentType, $printerName);
 
-            $success = $desktop->printHtml(
-                $html,
-                $printerName,
-                [
-                    // Gunakan A4 atau sesuaikan dengan driver jika ukuran custom dot matrix ditolak
-                    'pageSize' => 'A4',
-                    'landscape' => false,
-                    'silent' => true,
-                    'printBackground' => true,
-                ]
-            );
-
-            if (! $success) {
-                return back()->withErrors([
-                    'print' => 'Printer tidak tersedia, offline, atau jalur RAW/NativePHP belum aktif.',
-                ]);
-            }
-
-            $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printerName);
-
-            return back()->with('success', 'Faktur dicetak melalui fallback HTML standar.');
+            return response()->json([
+                'success' => true,
+                'message' => $documentType.' berhasil dikirim langsung ke printer '.$printerName.'.',
+                'no_invoice' => $sale->no_invoice,
+            ]);
         } catch (\Throwable $exception) {
             report($exception);
 
-            return back()->withErrors([
-                'print' => 'Terjadi error saat mencetak faktur: '.$exception->getMessage(),
-            ]);
+            return response()->json([
+                'success' => false,
+                'message' => 'Terjadi error saat mencetak faktur: '.$exception->getMessage(),
+            ], 500);
         }
     }
 
@@ -629,6 +612,24 @@ class SalesController extends Controller
             ->with('success', 'Transaksi berhasil diperbarui.');
     }
 
+    public function create(): View
+    {
+        $customers = Schema::hasTable('tbl_customer')
+            ? Customer::query()
+                ->orderBy('nama_pelanggan')
+                ->get()
+            : collect();
+
+        $salesPeople = Schema::hasTable('tbl_sales')
+            ? SalesPerson::query()
+                ->where('status', 'Aktif')
+                ->orderBy('nama_sales')
+                ->get()
+            : collect();
+
+        return view('pages.sales.create', compact('customers', 'salesPeople'));
+    }
+
     public function index(Request $request): View
     {
         $search = trim((string) $request->query('search', ''));
@@ -679,7 +680,7 @@ class SalesController extends Controller
                 ->get()
             : collect();
 
-        return view('pages.sales', compact(
+        return view('pages.sales.index', compact(
             'salesHistory',
             'customers',
             'salesPeople',
@@ -716,11 +717,8 @@ class SalesController extends Controller
         });
 
         $autoPrint = $request->boolean('auto_print');
-        if ($autoPrint) {
-            $this->recordPrint($sale, 'NOTA');
-        }
 
-        return view('pages.sales-print', compact('sale', 'details', 'autoPrint'));
+        return view('pages.sales.print', compact('sale', 'details', 'autoPrint'));
     }
 
     public function printReceiptDirect(
@@ -746,7 +744,7 @@ class SalesController extends Controller
             return $detail;
         });
 
-        $html = view('pages.sales-print', [
+        $html = view('pages.sales.print', [
             'sale' => $sale,
             'details' => $details,
             'nativeDirectPrint' => true,
@@ -769,7 +767,6 @@ class SalesController extends Controller
 
     public function printInvoiceDirect(
         int $id,
-        DesktopBridge $desktop,
         EpsonEscpService $escp,
         WindowsRawPrinterService $rawPrinter
     ): RedirectResponse {
@@ -784,6 +781,7 @@ class SalesController extends Controller
 
         $printer = $this->settingValue('printer_kantor');
         $type = request()->query('type');
+        $documentType = $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR';
         $invoiceData = [
             'no_invoice' => $sale->no_invoice,
             'tgl_transaksi' => $sale->tgl_transaksi,
@@ -797,37 +795,21 @@ class SalesController extends Controller
             'status' => $sale->status ?: '-',
         ];
 
-        if ($type === 'khusus') {
-            $raw = $escp->generateInvoiceKhusus($invoiceData, $sale->details);
-        } else {
-            $raw = $escp->generateInvoice($invoiceData, $sale->details);
+        $raw = $type === 'khusus'
+            ? $escp->generateInvoiceKhusus($invoiceData, $sale->details)
+            : $escp->generateInvoice($invoiceData, $sale->details);
+
+        if (! $rawPrinter->print($printer, $raw, 'Faktur '.$sale->no_invoice)) {
+            $message = Runtime::isDesktop()
+                ? 'Gagal mengirim '.$documentType.' ke printer "'.$printer.'". Pastikan printer aktif dan namanya sesuai di Pengaturan.'
+                : 'Cetak langsung hanya tersedia di aplikasi desktop.';
+
+            return back()->withErrors(['printer' => $message]);
         }
 
-        if ($rawPrinter->print($printer, $raw, 'Faktur '.$sale->no_invoice)) {
-            $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printer);
+        $this->recordPrint($sale, $documentType, $printer);
 
-            return back()->with('success', 'Faktur / surat jalan berhasil dikirim dalam mode RAW.');
-        }
-
-        $html = view('pages.sales-invoice', [
-            'sale' => $sale,
-            'nativeDirectPrint' => true,
-            'type' => $type,
-        ])->render();
-
-        if (! $desktop->printHtml(
-            $html,
-            $printer,
-            ['pageSize' => 'A4', 'landscape' => false, 'silent' => true, 'printBackground' => true]
-        )) {
-            return redirect()
-                ->route('sales.invoice', $id)
-                ->withErrors(['printer' => 'Cetak RAW dan NativePHP gagal. Pratinjau dibuka pada halaman yang sama.']);
-        }
-
-        $this->recordPrint($sale, $type === 'khusus' ? 'FAKTUR KHUSUS' : 'FAKTUR', $printer);
-
-        return back()->with('success', 'Faktur / surat jalan berhasil dicetak melalui fallback HTML.');
+        return back()->with('success', $documentType.' berhasil dikirim langsung ke printer '.$printer.'.');
     }
 
     public function printHistory(Request $request): View
@@ -861,7 +843,7 @@ class SalesController extends Controller
 
         $printHistory = $query->paginate(15)->withQueryString();
 
-        return view('pages.sales-print-history', [
+        return view('pages.sales.print_history', [
             'printHistory' => $printHistory,
             'search' => $search,
             'dateFrom' => $dateFrom,
@@ -869,24 +851,59 @@ class SalesController extends Controller
         ]);
     }
 
+    public function recordPrintSuccess(Request $request, int $id): JsonResponse
+    {
+        $sale = SalesOrder::query()->findOrFail($id);
+
+        $documentType = (string) $request->input('document_type', 'NOTA');
+        if (! in_array($documentType, ['NOTA', 'FAKTUR', 'FAKTUR KHUSUS', 'NOTA REFUND'], true)) {
+            $documentType = 'NOTA';
+        }
+
+        $this->recordPrint($sale, $documentType);
+
+        return response()->json([
+            'success' => true,
+            'print_count' => (int) $sale->print_count,
+        ]);
+    }
+
     private function recordPrint(SalesOrder $sale, string $documentType, ?string $printerName = null): void
     {
-        DB::table('tbl_penjualan_print_history')->insert([
-            'penjualan_id' => $sale->id,
-            'no_invoice' => $sale->no_invoice,
-            'nama_pelanggan' => $sale->nama_pelanggan,
-            'jenis_dokumen' => $documentType,
-            'printer_name' => $printerName,
-            'printed_by' => Auth::user()->nama_lengkap ?? Auth::user()->username ?? 'Admin',
-            'status' => 'BERHASIL',
-            'keterangan' => null,
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
+        // Riwayat cetak bersifat best-effort: database lama yang belum punya
+        // tabel ini tidak boleh menggagalkan cetak maupun counter.
+        if (Schema::hasTable('tbl_penjualan_print_history')) {
+            try {
+                DB::table('tbl_penjualan_print_history')->insert([
+                    'penjualan_id' => $sale->id,
+                    'no_invoice' => $sale->no_invoice,
+                    'nama_pelanggan' => $sale->nama_pelanggan,
+                    'jenis_dokumen' => $documentType,
+                    'printer_name' => $printerName,
+                    'printed_by' => Auth::user()->nama_lengkap ?? Auth::user()->username ?? 'Admin',
+                    'status' => 'BERHASIL',
+                    'keterangan' => null,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } catch (\Throwable $exception) {
+                Log::warning('Gagal menyimpan riwayat cetak.', [
+                    'no_invoice' => $sale->no_invoice,
+                    'message' => $exception->getMessage(),
+                ]);
+            }
+        }
 
-        $sale->increment('print_count');
-        $sale->last_printed_at = now();
-        $sale->save();
+        try {
+            $sale->increment('print_count');
+            $sale->last_printed_at = now();
+            $sale->save();
+        } catch (\Throwable $exception) {
+            Log::warning('Gagal memperbarui jumlah cetak.', [
+                'no_invoice' => $sale->no_invoice,
+                'message' => $exception->getMessage(),
+            ]);
+        }
     }
 
     /**
@@ -1097,11 +1114,8 @@ class SalesController extends Controller
             ->findOrFail($refund);
 
         $autoPrint = $request->boolean('auto_print');
-        if ($autoPrint && $refundRecord->order) {
-            $this->recordPrint($refundRecord->order, 'NOTA REFUND');
-        }
 
-        return view('pages.sales-refund-print', [
+        return view('pages.sales.refund_print', [
             'refund' => $refundRecord,
             'autoPrint' => $autoPrint,
         ]);
@@ -1481,7 +1495,7 @@ class SalesController extends Controller
             $successMessage .= ' Harga manual yang dipilih juga tersimpan ke Master Harga.';
         }
 
-        return redirect()->route('sales.show', $order->id)->with('success', $successMessage);
+        return redirect()->route('sales.index')->with('success', $successMessage);
     }
 
     private function cleanSubmittedCurrency(mixed $value): int

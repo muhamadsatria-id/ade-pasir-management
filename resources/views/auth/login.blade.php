@@ -14,49 +14,49 @@
                         "on-primary-fixed-variant": "#005236",
                         "error": "#ba1a1a",
                         "outline": "#6c7a71",
-                        "on-surface": "#131b2e",
+                        "on-surface": "#161a14",
                         "on-secondary-container": "#fefcff",
-                        "secondary": "#0058be",
-                        "surface-container": "#eaedff",
-                        "outline-variant": "#bbcabf",
-                        "surface-variant": "#dae2fd",
+                        "secondary": "#3f6212",
+                        "surface-container": "#ebf0e5",
+                        "outline-variant": "#e2e6dc",
+                        "surface-variant": "#e2e6dc",
                         "on-primary-fixed": "#002113",
                         "on-tertiary": "#ffffff",
                         "on-tertiary-fixed-variant": "#842225",
                         "on-error-container": "#93000a",
-                        "primary-fixed-dim": "#4edea3",
+                        "primary-fixed-dim": "#bef264",
                         "on-secondary": "#ffffff",
-                        "tertiary-container": "#fc7c78",
+                        "tertiary-container": "#ffdbce",
                         "on-primary": "#ffffff",
                         "secondary-fixed-dim": "#adc6ff",
-                        "surface-container-low": "#f2f3ff",
-                        "surface-container-highest": "#dae2fd",
-                        "surface-tint": "#006c49",
-                        "surface-bright": "#faf8ff",
-                        "inverse-on-surface": "#eef0ff",
+                        "surface-container-low": "#f2f5ee",
+                        "surface-container-highest": "#e2e6dc",
+                        "surface-tint": "#1b2814",
+                        "surface-bright": "#f7f8f5",
+                        "inverse-on-surface": "#e2e6dc",
                         "error-container": "#ffdad6",
-                        "inverse-surface": "#283044",
-                        "secondary-container": "#2170e4",
-                        "primary-container": "#10b981",
+                        "inverse-surface": "#1b2814",
+                        "secondary-container": "#3f6212",
+                        "primary-container": "#a3e635",
                         "on-error": "#ffffff",
                         "on-surface-variant": "#3c4a42",
                         "secondary-fixed": "#d8e2ff",
                         "on-secondary-fixed-variant": "#004395",
-                        "tertiary": "#a43a3a",
+                        "tertiary": "#611e00",
                         "on-primary-container": "#00422b",
-                        "primary": "#006c49",
-                        "background": "#faf8ff",
+                        "primary": "#1b2814",
+                        "background": "#f7f8f5",
                         "surface-container-lowest": "#ffffff",
                         "on-tertiary-container": "#711419",
-                        "inverse-primary": "#4edea3",
-                        "on-background": "#131b2e",
-                        "surface-dim": "#d2d9f4",
-                        "surface-container-high": "#e2e7ff",
-                        "primary-fixed": "#6ffbbe",
+                        "inverse-primary": "#bef264",
+                        "on-background": "#161a14",
+                        "surface-dim": "#e2e6dc",
+                        "surface-container-high": "#e2e6dc",
+                        "primary-fixed": "#a3e635",
                         "on-tertiary-fixed": "#410005",
                         "tertiary-fixed-dim": "#ffb3af",
                         "tertiary-fixed": "#ffdad7",
-                        "surface": "#faf8ff",
+                        "surface": "#f7f8f5",
                         "on-secondary-fixed": "#001a42"
                     },
                     borderRadius: {
@@ -124,14 +124,9 @@
 
     <div class="flex-1 flex items-center justify-center w-full z-10">
         <main class="w-full max-w-[400px]">
-            <div class="bg-surface-container-lowest border border-outline-variant shadow-lg rounded-xl overflow-hidden animate-in fade-in zoom-in duration-500">
+            <div class="bg-surface-container-lowest border border-outline-variant shadow-lg rounded-md overflow-hidden animate-in fade-in zoom-in duration-500">
                 
                 <div class="p-lg text-center border-b border-outline-variant/30">
-                    <div class="flex items-center justify-center mb-md">
-                        <div class="w-11 h-11 bg-primary rounded-lg flex items-center justify-center text-on-primary">
-                            <span class="material-symbols-outlined text-[28px]">construction</span>
-                        </div>
-                    </div>
                     <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">TB 39 Management</h1>
                     <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Building Materials Sales Portal</p>
                 </div>
@@ -140,13 +135,13 @@
                     @csrf
 
                     @if ($errors->any())
-                        <div id="error-alert" class="relative bg-error/10 border border-error text-error rounded-lg p-md pr-lg flex items-start gap-sm transition-all duration-300">
+                        <div id="error-alert" data-alert data-alert-timeout="5000" class="relative bg-error/10 border border-error text-error rounded-md p-md pr-lg flex items-start gap-sm transition-all duration-300">
                             <span class="material-symbols-outlined text-[22px] leading-none mt-[1px] shrink-0">warning</span>
                             <div class="text-left pr-2">
                                 <p class="font-label-md text-label-md uppercase tracking-wide font-semibold">Login gagal</p>
                                 <p class="font-body-md text-body-md mt-xs">{{ $errors->first() }}</p>
                             </div>
-                            <button id="btn-close-alert" class="absolute top-2 right-2 text-error/60 hover:text-error transition-colors focus:outline-none" type="button" aria-label="Dismiss alert">
+                            <button id="btn-close-alert" data-alert-close class="absolute top-2 right-2 text-error/60 hover:text-error transition-colors focus:outline-none" type="button" aria-label="Dismiss alert">
                                 <span class="material-symbols-outlined text-[18px]">close</span>
                             </button>
                         </div>
@@ -156,7 +151,7 @@
                         <label class="font-label-md text-label-md text-on-surface-variant block" for="username">USERNAME</label>
                         <div class="relative">
                             <span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-outline text-[20px]">person</span>
-                            <input class="w-full pl-xl pr-md py-md bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md focus:outline-none focus:border-primary-container transition-all" id="username" name="username" value="{{ old('username') }}" placeholder="Enter your credentials" required type="text" autocomplete="username" autofocus/>
+                            <input class="w-full pl-xl pr-md py-md bg-surface-container-lowest border border-outline-variant rounded font-body-md text-body-md focus:outline-none focus:border-primary-container transition-all" id="username" name="username" value="{{ old('username') }}" placeholder="Enter your credentials" required type="text" autocomplete="username" autofocus/>
                         </div>
                     </div>
 
@@ -167,7 +162,7 @@
                         </div>
                         <div class="relative">
                             <span class="material-symbols-outlined absolute left-md top-1/2 -translate-y-1/2 text-outline text-[20px]">lock</span>
-                            <input class="w-full pl-xl pr-[48px] py-md bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md focus:outline-none focus:border-primary-container transition-all" id="password" name="password" placeholder="••••••••" required type="password" autocomplete="current-password"/>
+                            <input class="w-full pl-xl pr-[48px] py-md bg-surface-container-lowest border border-outline-variant rounded font-body-md text-body-md focus:outline-none focus:border-primary-container transition-all" id="password" name="password" placeholder="••••••••" required type="password" autocomplete="current-password"/>
                             <button class="absolute right-md top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface transition-colors" type="button">
                                 <span class="material-symbols-outlined text-[20px]">visibility</span>
                             </button>
@@ -179,7 +174,7 @@
                         <label class="font-body-md text-body-md text-on-surface-variant cursor-pointer select-none" for="remember">Stay signed in for 30 days</label>
                     </div>
 
-                    <button class="w-full py-md bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-headline-md text-headline-md rounded-lg shadow-sm active:scale-[0.98] transition-all flex items-center justify-center space-x-sm mt-sm" type="submit">
+                    <button class="w-full py-md bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-headline-md text-headline-md rounded shadow-sm active:scale-[0.98] transition-all flex items-center justify-center space-x-sm mt-sm" type="submit">
                         <span>Login to Dashboard</span>
                         <span class="material-symbols-outlined">arrow_forward</span>
                     </button>
@@ -203,9 +198,7 @@
 
     <div class="fixed bottom-0 left-0 p-margin-desktop opacity-30 select-none pointer-events-none hidden lg:block">
         <div class="flex items-center space-x-sm border-l-4 border-primary pl-md py-sm">
-            <span class="font-headline-xl text-headline-xl text-on-surface-variant/20 font-black">STRENGTH</span>
-            <span class="font-headline-xl text-headline-xl text-on-surface-variant/20 font-black">/</span>
-            <span class="font-headline-xl text-headline-xl text-on-surface-variant/20 font-black">PRECISION</span>
+            <span class="font-headline-xl text-headline-xl text-on-surface-variant/20 font-black">SARDEVSTUDIO.</span>
         </div>
     </div>
 
@@ -235,7 +228,7 @@
         inputs.forEach(input => {
             input.addEventListener('focus', () => {
                 const iconEl = input.parentElement.querySelector('.material-symbols-outlined');
-                if(iconEl) iconEl.style.color = '#10b981';
+                if(iconEl) iconEl.style.color = '#a3e635';
             });
             input.addEventListener('blur', () => {
                 const iconEl = input.parentElement.querySelector('.material-symbols-outlined');

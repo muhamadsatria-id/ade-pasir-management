@@ -26,6 +26,8 @@ class DataTagihanController extends Controller
         $salesFilter = $request->query('sales_id');
         $statusFilter = trim((string) $request->query('status', ''));
         $sortOrder = $request->query('sort') === 'baru_ke_lama' ? 'baru_ke_lama' : 'lama_ke_baru';
+        $tglDari = $this->validDate($request->query('tgl_dari'));
+        $tglSampai = $this->validDate($request->query('tgl_sampai'));
 
         $salesmen = Schema::hasTable('tbl_sales')
             ? Sales::where('status', 'Aktif')->orderBy('nama_sales')->get()
@@ -33,12 +35,14 @@ class DataTagihanController extends Controller
 
         if (! Schema::hasTable('tbl_data_tagihan')) {
             return view('pages.data_tagihan.index', [
-                'tagihans' => new LengthAwarePaginator([], 0, 15),
+                'tagihans' => new LengthAwarePaginator([], 0, 20),
                 'salesmen' => $salesmen,
                 'search' => $search,
                 'salesFilter' => $salesFilter,
                 'statusFilter' => $statusFilter,
-                'groupedTagihanToko' => collect(),
+                'tglDari' => $tglDari,
+                'tglSampai' => $tglSampai,
+                'tagihanRows' => collect(),
                 'totalSheets' => 0,
                 'totalNominalDibawa' => 0,
                 'totalNominalSelesai' => 0,
@@ -67,54 +71,28 @@ class DataTagihanController extends Controller
             $query->where('status', $statusFilter);
         }
 
+        if ($tglDari !== null) {
+            $query->whereDate('tgl_dt', '>=', $tglDari);
+        }
+
+        if ($tglSampai !== null) {
+            $query->whereDate('tgl_dt', '<=', $tglSampai);
+        }
+
         $tagihans = $sortOrder === 'baru_ke_lama'
-            ? $query->orderByDesc('tgl_dt')->orderByDesc('id')->paginate(15)->withQueryString()
-            : $query->orderBy('tgl_dt')->orderBy('id')->paginate(15)->withQueryString();
+            ? $query->orderByDesc('tgl_dt')->orderByDesc('id')->paginate(20)->withQueryString()
+            : $query->orderBy('tgl_dt')->orderBy('id')->paginate(20)->withQueryString();
 
         $totalSheets = DataTagihan::count();
         $totalNominalDibawa = (int) DataTagihan::where('status', 'DIBAWA')->sum('total_tagihan');
         $totalNominalSelesai = (int) DataTagihan::where('status', 'SELESAI')->sum('total_bayar');
 
         $salesmen = Sales::where('status', 'Aktif')->orderBy('nama_sales')->get();
-        $groupedTagihanToko = $query->with(['details.salesOrder'])->get()
-            ->flatMap(function (DataTagihan $tagihan): Collection {
-                return $tagihan->details->map(function (DataTagihanDetail $detail) use ($tagihan): array {
-                    return [
-                        'tagihan' => $tagihan,
-                        'detail' => $detail,
-                    ];
-                });
-            })
-            ->filter(fn (array $row): bool => ! blank($row['detail']->nama_toko))
-            ->groupBy(fn (array $row): string => mb_strtoupper(trim($row['detail']->nama_toko)))
-            ->sortKeys()
-            ->map(function (Collection $rows, string $tokoKey) use ($sortOrder): array {
-                $details = $rows->sort(function (array $a, array $b) use ($sortOrder): int {
-                    $dateA = optional($a['detail']->tgl_inv)->format('Y-m-d') ?? ($sortOrder === 'baru_ke_lama' ? '0000-00-00' : '9999-12-31');
-                    $dateB = optional($b['detail']->tgl_inv)->format('Y-m-d') ?? ($sortOrder === 'baru_ke_lama' ? '0000-00-00' : '9999-12-31');
-                    $comparison = $sortOrder === 'baru_ke_lama'
-                        ? strcmp($dateB, $dateA)
-                        : strcmp($dateA, $dateB);
-
-                    return $comparison !== 0
-                        ? $comparison
-                        : ($sortOrder === 'baru_ke_lama'
-                            ? $b['detail']->id <=> $a['detail']->id
-                            : $a['detail']->id <=> $b['detail']->id);
-                })->values();
-
-                $namaToko = $details->first()['detail']->nama_toko;
-
-                return [
-                    'key' => $tokoKey,
-                    'nama_toko' => $namaToko,
-                    'rows' => $details,
-                    'nominal' => $details->sum(fn (array $row): int => (int) $row['detail']->nominal_tagihan),
-                    'bayar' => $details->sum(fn (array $row): int => (int) $row['detail']->bayar),
-                    'sales' => $details->pluck('tagihan.salesman_name')->filter()->unique()->values(),
-                    'lembar' => $details->pluck('tagihan.no_do')->filter()->unique()->values(),
-                ];
-            })
+        $tagihanRows = $tagihans->getCollection()
+            ->map(fn (DataTagihan $tagihan): array => [
+                'tagihan' => $tagihan,
+                'toko' => $tagihan->details->pluck('nama_toko')->filter()->unique()->implode(', '),
+            ])
             ->values();
 
         return view('pages.data_tagihan.index', [
@@ -123,7 +101,9 @@ class DataTagihanController extends Controller
             'search' => $search,
             'salesFilter' => $salesFilter,
             'statusFilter' => $statusFilter,
-            'groupedTagihanToko' => $groupedTagihanToko,
+            'tglDari' => $tglDari,
+            'tglSampai' => $tglSampai,
+            'tagihanRows' => $tagihanRows,
             'sortOrder' => $sortOrder,
             'totalSheets' => $totalSheets,
             'totalNominalDibawa' => $totalNominalDibawa,
@@ -506,5 +486,20 @@ class DataTagihanController extends Controller
 
         return redirect()->route('data-tagihan.index')
             ->with('success', 'Data Tagihan berhasil dihapus.');
+    }
+
+    private function validDate(mixed $value): ?string
+    {
+        if (! is_string($value) || trim($value) === '') {
+            return null;
+        }
+
+        $date = trim($value);
+
+        if (! preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $date, $parts)) {
+            return null;
+        }
+
+        return checkdate((int) $parts[2], (int) $parts[3], (int) $parts[1]) ? $date : null;
     }
 }

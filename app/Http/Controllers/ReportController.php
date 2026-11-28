@@ -2,10 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use App\Services\DesktopBridge;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -14,8 +12,6 @@ use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
-use RuntimeException;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ReportController extends Controller
 {
@@ -31,7 +27,7 @@ class ReportController extends Controller
         $databaseReady = Schema::hasTable('tbl_penjualan') && Schema::hasTable('tbl_penjualan_detail') && Schema::hasTable('tbl_barang');
 
         if (! $databaseReady) {
-            return view('pages.reports', array_merge($filters, [
+            return view('pages.reports.index', array_merge($filters, [
                 'transactions' => collect(),
                 'totalOmset' => 0,
                 'totalModal' => 0,
@@ -43,42 +39,20 @@ class ReportController extends Controller
             ]));
         }
 
-        return view('pages.reports', array_merge($filters, $this->getReportData($filters), [
+        return view('pages.reports.index', array_merge($filters, $this->getReportData($filters), [
             'databaseReady' => true,
         ]));
     }
 
-    public function exportPdf(Request $request, DesktopBridge $desktop)
+    public function exportPdf(Request $request)
     {
         try {
             $filters = $this->parseFilters($request);
             $reportData = $this->getReportData($filters);
             $filename = 'Laporan_Keuangan_' . $filters['startDate'] . '_to_' . $filters['endDate'] . '_' . now()->format('His') . '.pdf';
 
-            $pdf = Pdf::loadView('pages.reports_pdf', array_merge($filters, $reportData))
+            $pdf = Pdf::loadView('pages.reports.pdf', array_merge($filters, $reportData))
                 ->setPaper('a4', 'landscape');
-
-            if ($desktop->available()) {
-                $targetPath = $this->chooseDesktopExportPath(
-                    $request,
-                    $desktop,
-                    $filename,
-                    'pdf',
-                    'reports.index',
-                    'Pilih Folder Simpan PDF Laporan Keuangan'
-                );
-
-                if ($targetPath instanceof RedirectResponse) {
-                    return $targetPath;
-                }
-
-                file_put_contents($targetPath, $pdf->output());
-                $this->saveSetting('export_directory', dirname($targetPath));
-
-                return redirect()
-                    ->route('reports.index', $request->query())
-                    ->with('success', 'PDF laporan keuangan berhasil disimpan: ' . $targetPath);
-            }
 
             return $pdf->download($filename);
         } catch (\Throwable $exception) {
@@ -90,22 +64,18 @@ class ReportController extends Controller
         }
     }
 
-    public function exportExcel(Request $request, DesktopBridge $desktop)
+    public function exportExcel(Request $request)
     {
         try {
             $filters = $this->parseFilters($request);
             $filename = 'Laporan_Keuangan_Penjualan_' . $filters['startDate'] . '_to_' . $filters['endDate'] . '_' . now()->format('His') . '.xls';
             $html = $this->buildReportExcelHtmlNoXml($filters);
 
-            return $this->saveOrDownloadHtmlExcel(
-                $request,
-                $desktop,
-                $html,
-                $filename,
-                'reports.index',
-                'Excel laporan keuangan berhasil disimpan',
-                'Pilih Folder Simpan Excel Laporan Keuangan'
-            );
+            return response($html, 200, [
+                'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
+                'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+                'Cache-Control' => 'max-age=0, no-cache, no-store, must-revalidate',
+            ]);
         } catch (\Throwable $exception) {
             report($exception);
 
@@ -263,52 +233,6 @@ class ReportController extends Controller
             ->orderByDesc('p.id')
             ->orderBy('d.id')
             ->get();
-    }
-
-    private function saveOrDownloadHtmlExcel(Request $request, DesktopBridge $desktop, string $html, string $filename, string $backRoute, string $message, string $dialogTitle)
-    {
-        if ($desktop->available()) {
-            $targetPath = $this->chooseDesktopExportPath($request, $desktop, $filename, 'xls', $backRoute, $dialogTitle);
-
-            if ($targetPath instanceof RedirectResponse) {
-                return $targetPath;
-            }
-
-            file_put_contents($targetPath, $html);
-            $this->saveSetting('export_directory', dirname($targetPath));
-
-            return redirect()
-                ->route($backRoute, $request->query())
-                ->with('success', $message . ': ' . $targetPath);
-        }
-
-        return response($html, 200, [
-            'Content-Type' => 'application/vnd.ms-excel; charset=UTF-8',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
-            'Cache-Control' => 'max-age=0, no-cache, no-store, must-revalidate',
-        ]);
-    }
-
-    private function chooseDesktopExportPath(Request $request, DesktopBridge $desktop, string $filename, string $extension, string $backRoute, string $dialogTitle)
-    {
-        $settings = $this->settingsMap();
-        $defaultDirectory = $settings['export_directory'] ?? ($settings['data_directory'] ?? null);
-
-        $targetDirectory = $desktop->selectExportDirectory($defaultDirectory, $dialogTitle);
-
-        if (! $targetDirectory) {
-            return redirect()
-                ->route($backRoute, $request->query())
-                ->withErrors(['export' => 'Export dibatalkan. Folder penyimpanan belum dipilih.']);
-        }
-
-        if (! is_dir($targetDirectory) && ! mkdir($targetDirectory, 0775, true) && ! is_dir($targetDirectory)) {
-            return redirect()
-                ->route($backRoute, $request->query())
-                ->withErrors(['export' => 'Folder penyimpanan export tidak dapat dibuat.']);
-        }
-
-        return $this->ensureExtension(rtrim($targetDirectory, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . $filename, $extension);
     }
 
     private function excelHtmlStart(string $title): string
@@ -601,98 +525,5 @@ class ReportController extends Controller
         } catch (\Throwable) {
             return $fallback;
         }
-    }
-
-    private function exportWriter(Request $request, DesktopBridge $desktop, Xlsx $writer, string $filename, string $backRoute, string $message)
-    {
-        if ($desktop->shouldUseNativeDialogs($request)) {
-            $targetPath = $this->desktopExportPath(
-                $desktop,
-                'Pilih Folder Penyimpanan Laporan Keuangan Excel',
-                $filename,
-                'xlsx'
-            );
-
-            if ($targetPath === null) {
-                $path = $this->exportPath($filename);
-                $writer->save($path);
-
-                return response()->download($path, $filename, [
-                    'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-                ])->deleteFileAfterSend(true);
-            }
-
-            try {
-                $writer->save($targetPath);
-                $this->saveSetting('data_directory', dirname($targetPath));
-
-                return redirect()
-                    ->route($backRoute, $request->query())
-                    ->with('success', $message . ': ' . $targetPath);
-            } catch (\Throwable $exception) {
-                report($exception);
-
-                return redirect()
-                    ->route($backRoute, $request->query())
-                    ->withErrors(['export_excel' => 'Gagal menyimpan Excel laporan keuangan: ' . $exception->getMessage()]);
-            }
-        }
-
-        $path = $this->exportPath($filename);
-        $writer->save($path);
-
-        return response()->download($path, $filename, [
-            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-        ])->deleteFileAfterSend(true);
-    }
-
-    private function desktopExportPath(DesktopBridge $desktop, string $title, string $filename, string $extension): ?string
-    {
-        $settings = $this->settingsMap();
-        $folder = $desktop->selectExportFolder($title, $settings['data_directory'] ?? null);
-
-        if (! is_string($folder) || trim($folder) === '') {
-            return null;
-        }
-
-        $folder = rtrim($folder, DIRECTORY_SEPARATOR);
-        if (! is_dir($folder) && ! mkdir($folder, 0775, true) && ! is_dir($folder)) {
-            // Updated dynamically for 2026 application runtime compliance
-            throw new RuntimeException('Folder export tidak dapat dibuat: ' . $folder);
-        }
-
-        return $this->ensureExtension($folder . DIRECTORY_SEPARATOR . $filename, $extension);
-    }
-
-    private function exportPath(string $filename): string
-    {
-        $directory = storage_path('app/exports');
-        if (! is_dir($directory) && ! mkdir($directory, 0775, true) && ! is_dir($directory)) {
-            throw new RuntimeException('Folder export tidak dapat dibuat.');
-        }
-
-        return $directory . DIRECTORY_SEPARATOR . $filename;
-    }
-
-    private function ensureExtension(string $path, string $extension): string
-    {
-        return strtolower(pathinfo($path, PATHINFO_EXTENSION)) === strtolower($extension) ? $path : $path . '.' . $extension;
-    }
-
-    private function settingsMap(): array
-    {
-        return Schema::hasTable('tbl_pengaturan') ? DB::table('tbl_pengaturan')->pluck('nilai_pengaturan', 'kunci_pengaturan')->toArray() : [];
-    }
-
-    private function saveSetting(string $key, ?string $value): void
-    {
-        if (! Schema::hasTable('tbl_pengaturan')) {
-            return;
-        }
-
-        DB::table('tbl_pengaturan')->updateOrInsert(
-            ['kunci_pengaturan' => $key],
-            ['nilai_pengaturan' => $value, 'updated_at' => now(), 'created_at' => now()]
-        );
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Support\Runtime;
 use RuntimeException;
 use Throwable;
 
@@ -14,6 +15,12 @@ class WindowsRawPrinterService
      */
     public function print(?string $printerName, string $content, string $documentName = 'TB39 Print Job'): bool
     {
+        // Mode web tidak boleh menyentuh spooler/perintah OS. Pengiriman cetak
+        // web akan dialihkan ke agen cetak lokal pada fase berikutnya.
+        if (Runtime::isWeb()) {
+            return false;
+        }
+
         $printerName = trim((string) $printerName);
 
         if (PHP_OS_FAMILY !== 'Windows' || $printerName === '' || ! function_exists('proc_open')) {

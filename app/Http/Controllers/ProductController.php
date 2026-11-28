@@ -34,7 +34,7 @@ class ProductController extends Controller
 
         $nextKode = Product::generateNextKodeBarang();
 
-        return view('pages.product', [
+        return view('pages.product.index', [
             'products' => $products,
             'search' => $search,
             'nextKode' => $nextKode,

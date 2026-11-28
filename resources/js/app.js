@@ -1,4 +1,5 @@
 import './bootstrap';
+import './spa-navigator';
 // resources/js/app.js
 
 // --- MANAJEMEN MODAL UTAMA ---
@@ -504,6 +505,11 @@ document.addEventListener('DOMContentLoaded', function() {
         'section.fixed.inset-0[id*="confirm" i]'
     ].join(',');
 
+    const CUSTOM_OVERLAY_SELECTOR = [
+        'div.fixed.inset-0[id*="modal" i]',
+        'section.fixed.inset-0[id*="modal" i]'
+    ].join(',');
+
     const INTERACTIVE_SELECTOR = [
         'input',
         'select',
@@ -551,6 +557,25 @@ document.addEventListener('DOMContentLoaded', function() {
         return !isElementHidden(element);
     }
 
+    // Modal kustom yang hanya memakai class hidden/flex tidak lewat window.openModal().
+    // Segera lepas kunci aria-hidden/pointer-events begitu kelas hidden dibuka.
+    function syncCustomOverlay(element) {
+        if (!(element instanceof Element) || !element.matches(CUSTOM_OVERLAY_SELECTOR)) return false;
+        if (element.classList.contains('hidden')) return false;
+
+        const style = window.getComputedStyle(element);
+        if (style.display === 'none' || style.visibility === 'hidden') return false;
+        if (style.display !== 'flex' && style.display !== 'block' && style.display !== 'grid') return false;
+
+        if (element.getAttribute('aria-hidden') !== 'false') {
+            element.setAttribute('aria-hidden', 'false');
+        }
+        if (element.style) {
+            element.style.removeProperty('pointer-events');
+        }
+        return true;
+    }
+
     function cleanupNow() {
         cleanupTimer = 0;
         lastCleanup = Date.now();
@@ -563,6 +588,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 return;
             }
 
+            syncCustomOverlay(element);
             const visible = isVisibleBlocker(element);
             if (visible) {
                 visibleCount += 1;
@@ -642,7 +668,27 @@ document.addEventListener('DOMContentLoaded', function() {
             'openAdjustmentModal',
             'closeAdjustmentModal',
             'openDetailAdjustmentModal',
-            'closeDetailAdjustmentModal'
+            'closeDetailAdjustmentModal',
+            'toggleModal',
+            'showAdjustmentModalElement',
+            'hideDetailAdjustmentModal',
+            'openReceivableModal',
+            'closeReceivableModal',
+            'showPaymentConfirmModal',
+            'hidePaymentConfirmModal',
+            'editReceivablePayment',
+            'openDeletePaymentModal',
+            'closeDeletePaymentModal',
+            'openCreateSupplierModal',
+            'openEditSupplierModal',
+            'openCreateSalesModal',
+            'openEditSalesModal',
+            'openPricingModal',
+            'closePricingModal',
+            'showConfirmSaveModal',
+            'hideConfirmSaveModal',
+            'openCreateDeliveryModal',
+            'openStatusModal'
         ].forEach(wrapFunction);
     }
 
@@ -679,6 +725,26 @@ document.addEventListener('DOMContentLoaded', function() {
         scheduleCleanup(80);
     });
 
+    try {
+        const overlayObserver = new MutationObserver(function (mutations) {
+            for (const mutation of mutations) {
+                const target = mutation.target;
+                if (target instanceof Element && target.matches(CUSTOM_OVERLAY_SELECTOR)) {
+                    scheduleCleanup(20);
+                    break;
+                }
+            }
+        });
+        overlayObserver.observe(document.documentElement, {
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['class', 'style', 'aria-hidden']
+        });
+        window.__TB39_OVERLAY_UNLOCK_OBSERVER__ = overlayObserver;
+    } catch (error) {
+        // Fallback: event pointerdown/click/focus tetap menyinkronkan overlay.
+    }
+
     if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', function () {
             wrapKnownModalFunctions();
@@ -695,7 +761,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
     window.TB39Interaction = {
         cleanup: cleanupNow,
-        refresh: cleanupNow,
+        refresh: function () {
+            wrapKnownModalFunctions();
+            cleanupNow();
+        },
         wrap: wrapKnownModalFunctions
     };
 })();
@@ -878,7 +947,10 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 
     window.TB39UiStability = {
-        refresh: refreshUiState,
+        refresh: function () {
+            wrapGlobalFunctions();
+            refreshUiState();
+        },
         schedule: scheduleRefresh,
         wrap: wrapGlobalFunctions,
         visibleModals: function () { return getModalRoots().filter(isVisible); }
@@ -1026,3 +1098,118 @@ document.addEventListener('DOMContentLoaded', function() {
     };
 })();
 /* TB39_CONFIRM_MODAL_CLEAN_JS_END */
+
+/* TB39_ALERT_JS_START */
+(() => {
+    const ALERT_SELECTOR = '[data-alert]';
+    const CLOSE_SELECTOR = '[data-alert-close]';
+    const FADE_MS = 300;
+    const states = new WeakMap();
+    let alertObserver = null;
+
+    function dismissAlert(alert) {
+        if (!alert || alert.dataset.alertClosing === '1') return;
+
+        const state = states.get(alert);
+        if (state && state.timer !== null) {
+            window.clearTimeout(state.timer);
+            state.timer = null;
+        }
+
+        alert.dataset.alertClosing = '1';
+        alert.classList.add('opacity-0', 'pointer-events-none');
+        window.setTimeout(() => alert.remove(), FADE_MS);
+    }
+
+    function ensureCloseButton(alert) {
+        if (alert.dataset.alertDismissible === 'false') return;
+        if (alert.querySelector(CLOSE_SELECTOR)) return;
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.setAttribute('data-alert-close', '');
+        button.setAttribute('aria-label', 'Tutup notifikasi');
+        button.className = 'ml-auto -mr-1 -mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-sm text-current opacity-60 transition-opacity hover:opacity-100 focus:outline-none';
+        button.textContent = '×';
+        alert.appendChild(button);
+    }
+
+    function setupAlert(alert) {
+        if (alert.dataset.alertReady === '1') return;
+        alert.dataset.alertReady = '1';
+
+        alert.classList.add('transition-all', 'duration-300');
+        ensureCloseButton(alert);
+
+        const configured = Number(alert.getAttribute('data-alert-timeout'));
+        const timeout = Number.isFinite(configured) && configured > 0 ? configured : 5000;
+        const state = { remaining: timeout, startedAt: 0, timer: null };
+        states.set(alert, state);
+
+        const start = () => {
+            state.startedAt = Date.now();
+            state.timer = window.setTimeout(() => dismissAlert(alert), state.remaining);
+        };
+        const pause = () => {
+            if (state.timer === null) return;
+            window.clearTimeout(state.timer);
+            state.timer = null;
+            state.remaining = Math.max(0, state.remaining - (Date.now() - state.startedAt));
+        };
+        const resume = () => {
+            if (state.timer === null && state.remaining > 0 && alert.dataset.alertClosing !== '1') start();
+        };
+
+        alert.addEventListener('mouseenter', pause);
+        alert.addEventListener('mouseleave', resume);
+        start();
+    }
+
+    function initAlerts(root = document) {
+        const found = [];
+        if (root instanceof Element && root.matches(ALERT_SELECTOR)) found.push(root);
+        if (root && typeof root.querySelectorAll === 'function') {
+            root.querySelectorAll(ALERT_SELECTOR).forEach((alert) => found.push(alert));
+        }
+        found.forEach(setupAlert);
+        return found.length;
+    }
+
+    function observeAlerts() {
+        if (alertObserver) return;
+        const target = document.getElementById('spa-content') || document.body;
+        try {
+            alertObserver = new MutationObserver(() => initAlerts(target));
+            alertObserver.observe(target, { childList: true, subtree: true });
+            window.__TB39_ALERT_OBSERVER__ = alertObserver;
+        } catch (error) {
+            // Fallback: inisialisasi manual tetap tersedia lepas observer gagal.
+        }
+    }
+
+    function initAlertSystem() {
+        initAlerts(document);
+        observeAlerts();
+    }
+
+    document.addEventListener('click', (event) => {
+        const target = event.target instanceof Element ? event.target : null;
+        if (!target) return;
+        const button = target.closest(CLOSE_SELECTOR);
+        if (!button) return;
+        const alert = button.closest(ALERT_SELECTOR);
+        if (!alert) return;
+        event.preventDefault();
+        dismissAlert(alert);
+    });
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initAlertSystem, { once: true });
+    } else {
+        initAlertSystem();
+    }
+
+    window.initAlerts = initAlerts;
+    window.TB39Alerts = { init: initAlerts, dismiss: dismissAlert };
+})();
+/* TB39_ALERT_JS_END */

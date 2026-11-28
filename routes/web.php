@@ -13,6 +13,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReceivablesController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\RiwayatPembayaranController;
 use App\Http\Controllers\SalesController;
 use App\Http\Controllers\SettingsController;
 use Illuminate\Support\Facades\Route;
@@ -65,12 +66,14 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/pricing/import-execute', [PricingController::class, 'importExecute'])->name('pricing.import_execute');
 
     Route::get('/sales', [SalesController::class, 'index'])->name('sales.index');
+    Route::get('/sales/create', [SalesController::class, 'create'])->name('sales.create');
     Route::get('/sales/search-products', [SalesController::class, 'searchProducts'])->name('sales.search_products');
     Route::get('/sales/get-price', [SalesController::class, 'getProductPrice'])->name('sales.get_price');
     Route::get('/sales/print-history', [SalesController::class, 'printHistory'])->name('sales.print_history');
     Route::post('/sales/store', [SalesController::class, 'store'])->name('sales.store');
     Route::get('/sales/{id}/print', [SalesController::class, 'print'])->whereNumber('id')->name('sales.print');
     Route::post('/sales/{id}/print-direct', [SalesController::class, 'printReceiptDirect'])->whereNumber('id')->name('sales.print_direct');
+    Route::post('/sales/{id}/record-print', [SalesController::class, 'recordPrintSuccess'])->whereNumber('id')->name('sales.record_print');
     Route::get('/sales/{id}/invoice', [SalesController::class, 'invoice'])->whereNumber('id')->name('sales.invoice');
     Route::post('/sales/{id}/invoice-direct', [SalesController::class, 'printInvoiceDirect'])->whereNumber('id')->name('sales.invoice_direct');
     Route::put('/sales/{id}', [SalesController::class, 'update'])->whereNumber('id')->name('sales.update');
@@ -101,6 +104,9 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/receivables/{id}', [ReceivablesController::class, 'showPiutang'])->whereNumber('id')->name('receivables.show');
     Route::post('/receivables/pay', [ReceivablesController::class, 'storeCicilan'])->name('receivables.store_payment');
     Route::put('/receivables/payments/{id}', [ReceivablesController::class, 'updateCicilan'])->whereNumber('id')->name('receivables.update_payment');
+    Route::delete('/receivables/payments/{id}', [ReceivablesController::class, 'destroyCicilan'])->whereNumber('id')->name('receivables.destroy_payment');
+
+    Route::get('/riwayat-pembayaran', [RiwayatPembayaranController::class, 'index'])->name('riwayat-pembayaran.index');
 
     Route::get('/data-tagihan', [DataTagihanController::class, 'index'])->name('data-tagihan.index');
     Route::get('/data-tagihan/create', [DataTagihanController::class, 'create'])->name('data-tagihan.create');
@@ -123,13 +129,18 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/inventory-report/{id}', [InventoryReportController::class, 'show'])->whereNumber('id')->name('inventory_report.show');
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
-    Route::post('/settings/printers', [SettingsController::class, 'savePrinterMapping'])->name('settings.save_printers');
-    Route::post('/settings/data-directory', [SettingsController::class, 'chooseDataDirectory'])->name('settings.choose_directory');
-    Route::post('/settings/test-printer', [SettingsController::class, 'testPrinter'])->name('settings.test_printer');
-    Route::post('/settings/backup-email', [SettingsController::class, 'saveBackupEmailSettings'])->name('settings.save_backup_email');
-    Route::post('/settings/backup-email/send', [SettingsController::class, 'triggerBackupEmail'])->name('settings.send_backup_email');
-    Route::post('/settings/gmail', [SettingsController::class, 'saveGmailSettings'])->name('settings.save_gmail');
-    Route::post('/settings/gmail/test', [SettingsController::class, 'testGmailConnection'])->name('settings.test_gmail');
-    Route::post('/settings/backup', [SettingsController::class, 'triggerBackup'])->name('settings.backup');
-    Route::post('/settings/restore', [SettingsController::class, 'triggerRestore'])->name('settings.restore');
+
+    Route::middleware('sensitive.settings')->group(function (): void {
+        Route::post('/settings/choose-directory', [SettingsController::class, 'chooseDirectory'])->name('settings.choose_directory');
+        Route::post('/settings/printers', [SettingsController::class, 'savePrinterMapping'])->name('settings.save_printers');
+        Route::post('/settings/test-printer', [SettingsController::class, 'testPrinter'])->name('settings.test_printer');
+        Route::post('/settings/backup-email', [SettingsController::class, 'saveBackupEmailSettings'])->name('settings.save_backup_email');
+        Route::post('/settings/backup-email/send', [SettingsController::class, 'triggerBackupEmail'])->name('settings.send_backup_email');
+        Route::post('/settings/gmail', [SettingsController::class, 'saveGmailAccount'])->name('settings.save_gmail');
+        Route::post('/settings/gmail/test', [SettingsController::class, 'testGmailConnection'])->name('settings.test_gmail');
+        Route::post('/settings/backup', [SettingsController::class, 'triggerBackup'])->name('settings.backup');
+        Route::post('/settings/restore', [SettingsController::class, 'triggerRestore'])->name('settings.restore');
+    });
 });
+
+Route::fallback(fn () => response()->view('errors.404', [], 404));

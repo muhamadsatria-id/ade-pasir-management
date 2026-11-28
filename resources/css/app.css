@@ -31,6 +31,30 @@
     font-display: block;
 }
 
+@font-face {
+    font-family: "Instrument Sans";
+    src: url("/fonts/InstrumentSans.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Plus Jakarta Sans";
+    src: url("/fonts/PlusJakartaSans.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 600 700;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "Spline Sans Mono";
+    src: url("/fonts/SplineSansMono.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 500;
+    font-display: swap;
+}
+
 /* Font utama aplikasi */
 html,
 body,
@@ -38,7 +62,7 @@ button,
 input,
 select,
 textarea {
-    font-family: "Inter", Arial, sans-serif;
+    font-family: "Instrument Sans", Arial, sans-serif;
 }
 
 /* Material Symbols */
@@ -67,61 +91,71 @@ textarea {
         "opsz" 24;
 }
 
-/* Tema asli aplikasi dalam format Tailwind CSS v4. */
+/* Tema Stitch — Dashboard UI Redesign (TB39), Material 3 hijau/lime. */
 @theme {
   /* Colors */
-  --color-on-error-container: #93000a;
-  --color-inverse-primary: #4edea3;
-  --color-secondary-fixed: #d8e2ff;
-  --color-primary-fixed: #6ffbbe;
-  --color-on-primary-fixed-variant: #005236;
-  --color-surface-tint: #006c49;
-  --color-primary-fixed-dim: #4edea3;
-  --color-on-secondary-container: #fefcff;
-  --color-surface: #faf8ff;
-  --color-primary: #006c49;
-  --color-on-tertiary-container: #711419;
-  --color-surface-container-highest: #dae2fd;
-  --color-primary-container: #10b981;
-  --color-on-error: #ffffff;
-  --color-error: #ba1a1a;
-  --color-surface-dim: #d2d9f4;
-  --color-secondary: #0058be;
-  --color-on-secondary: #ffffff;
-  --color-surface-container-high: #e2e7ff;
-  --color-tertiary-container: #fc7c78;
-  --color-on-primary-container: #00422b;
-  --color-inverse-on-surface: #eef0ff;
-  --color-on-surface: #131b2e;
-  --color-surface-container-lowest: #ffffff;
-  --color-on-tertiary: #ffffff;
-  --color-on-background: #131b2e;
-  --color-inverse-surface: #283044;
-  --color-surface-variant: #dae2fd;
-  --color-surface-container: #eaedff;
-  --color-surface-container-low: #f2f3ff;
-  --color-outline-variant: #bbcabf;
-  --color-on-surface-variant: #3c4a42;
-  --color-secondary-container: #2170e4;
-  --color-error-container: #ffdad6;
-  --color-tertiary-fixed: #ffdad7;
-  --color-tertiary: #a43a3a;
-  --color-secondary-fixed-dim: #adc6ff;
+  --color-primary: #1b2814;
   --color-on-primary: #ffffff;
-  --color-surface-bright: #faf8ff;
-  --color-on-primary-fixed: #002113;
-  --color-on-secondary-fixed-variant: #004395;
-  --color-on-tertiary-fixed-variant: #842225;
-  --color-outline: #6c7a71;
-  --color-on-secondary-fixed: #001a42;
-  --color-background: #faf8ff;
-  --color-on-tertiary-fixed: #410005;
-  --color-tertiary-fixed-dim: #ffb3af;
+  --color-primary-container: #a3e635;
+  --color-on-primary-container: #1b2814;
+  --color-secondary: #3f6212;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #ecfccb;
+  --color-on-secondary-container: #1b2814;
+  --color-tertiary: #611e00;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #ffdbce;
+  --color-on-tertiary-container: #380d00;
+  --color-error: #ba1a1a;
+  --color-on-error: #ffffff;
+  --color-error-container: #ffdad6;
+  --color-on-error-container: #93000a;
+  --color-success: #65a30d;
+  --color-on-success: #1b2814;
+  --color-success-container: #ecfccb;
+  --color-on-success-container: #1b2814;
+  --color-warning: #b45309;
+  --color-on-warning: #ffffff;
+  --color-warning-container: #fef3c7;
+  --color-on-warning-container: #78350f;
+  --color-background: #f7f8f5;
+  --color-on-background: #161a14;
+  --color-surface: #f7f8f5;
+  --color-on-surface: #161a14;
+  --color-surface-dim: #e2e6dc;
+  --color-surface-bright: #ffffff;
+  --color-surface-container-lowest: #ffffff;
+  --color-surface-container-low: #f2f5ee;
+  --color-surface-container: #ebf0e5;
+  --color-surface-container-high: #e2e6dc;
+  --color-surface-container-highest: #d8ddd1;
+  --color-surface-variant: #ecfccb;
+  --color-on-surface-variant: #4a5244;
+  --color-outline: #6e7668;
+  --color-outline-variant: #e2e6dc;
+  --color-inverse-surface: #1b2814;
+  --color-inverse-on-surface: #f7f8f5;
+  --color-inverse-primary: #bef264;
+  --color-surface-tint: #3f6212;
+  --color-primary-fixed: #a3e635;
+  --color-primary-fixed-dim: #bef264;
+  --color-on-primary-fixed: #1b2814;
+  --color-on-primary-fixed-variant: #3f6212;
+  --color-secondary-fixed: #ecfccb;
+  --color-secondary-fixed-dim: #cbe89c;
+  --color-on-secondary-fixed: #1b2814;
+  --color-on-secondary-fixed-variant: #3f6212;
+  --color-tertiary-fixed: #ffdbce;
+  --color-tertiary-fixed-dim: #ffb59e;
+  --color-on-tertiary-fixed: #380d00;
+  --color-on-tertiary-fixed-variant: #611e00;
 
-  /* Radius. Nilai ini mengikuti konfigurasi desain Blade lama. */
-  --radius-sm: 0.125rem;
-  --radius-lg: 0.25rem;
-  --radius-xl: 0.5rem;
+  /* Radius */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 12px;
+  --radius-2xl: 20px;
   --radius-full: 9999px;
 
   /* Custom spacing */
@@ -135,33 +169,51 @@ textarea {
   --spacing-xs: 4px;
   --spacing-lg: 24px;
 
-  /* Custom font-family utilities: font-headline-xl, font-body-md, dan lain-lain. */
-  --font-headline-xl: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-headline-lg-mobile: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-label-md: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-body-md: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-body-lg: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-headline-md: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-headline-lg: "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-label-sm: "Inter", ui-sans-serif, system-ui, sans-serif;
+  /* Font family */
+  --font-display: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-headline: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-title: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+  --font-headline-xl: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-lg-mobile: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label-md: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body-md: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-body-lg: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-md: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-headline-lg: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-label-sm: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 
-  /* Custom font-size utilities: text-headline-xl, text-body-md, dan lain-lain. */
+  /* Typography */
+  --text-display-lg: 36px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--letter-spacing: -0.75px;
+  --text-display-lg--font-weight: 700;
+
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 36px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 700;
+
   --text-headline-xl: 36px;
   --text-headline-xl--line-height: 44px;
-  --text-headline-xl--letter-spacing: -0.02em;
+  --text-headline-xl--letter-spacing: -0.75px;
   --text-headline-xl--font-weight: 700;
 
-  --text-headline-lg-mobile: 20px;
-  --text-headline-lg-mobile--line-height: 28px;
-  --text-headline-lg-mobile--font-weight: 600;
+  --text-headline-lg-mobile: 28px;
+  --text-headline-lg-mobile--line-height: 36px;
+  --text-headline-lg-mobile--letter-spacing: -0.5px;
+  --text-headline-lg-mobile--font-weight: 700;
 
   --text-label-md: 12px;
   --text-label-md--line-height: 16px;
-  --text-label-md--letter-spacing: 0.05em;
+  --text-label-md--letter-spacing: 0.1px;
   --text-label-md--font-weight: 600;
 
   --text-body-md: 14px;
   --text-body-md--line-height: 20px;
+  --text-body-md--letter-spacing: 0px;
   --text-body-md--font-weight: 400;
 
   --text-body-lg: 16px;
@@ -170,33 +222,51 @@ textarea {
 
   --text-headline-md: 18px;
   --text-headline-md--line-height: 24px;
+  --text-headline-md--letter-spacing: -0.2px;
   --text-headline-md--font-weight: 600;
 
   --text-headline-lg: 24px;
   --text-headline-lg--line-height: 32px;
-  --text-headline-lg--letter-spacing: -0.01em;
-  --text-headline-lg--font-weight: 600;
+  --text-headline-lg--letter-spacing: -0.4px;
+  --text-headline-lg--font-weight: 700;
+
+  --text-title-md: 15px;
+  --text-title-md--line-height: 20px;
+  --text-title-md--font-weight: 600;
+
+  --text-body-sm: 13px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-lg: 14px;
+  --text-label-lg--line-height: 20px;
+  --text-label-lg--font-weight: 600;
 
   --text-label-sm: 11px;
   --text-label-sm--line-height: 14px;
-  --text-label-sm--font-weight: 500;
+  --text-label-sm--letter-spacing: 0.3px;
+  --text-label-sm--font-weight: 600;
 
-  /* Apple.com Design Tokens (Sesuai desain.html & dashboard.html) */
-  --color-apple-bg: #f5f5f7;
+  --text-mono-sm: 12px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--font-weight: 500;
+
+  /* Warisan utility Apple (tidak dipakai komponen utama) */
+  --color-apple-bg: #f7f8f5;
   --color-apple-card: #ffffff;
-  --color-apple-text: #1d1d1f;
-  --color-apple-secondary: #86868b;
-  --color-apple-blue: #0071e3;
-  --color-apple-blue-hover: #0077ed;
-  --color-apple-green: #34c759;
-  --color-apple-red: #ff3b30;
-  --color-apple-amber: #ff9500;
-  --color-apple-gray: #e8e8ed;
-  --color-apple-border: rgba(0,0,0,0.08);
+  --color-apple-text: #161a14;
+  --color-apple-secondary: #4a5244;
+  --color-apple-blue: #3f6212;
+  --color-apple-blue-hover: #1b2814;
+  --color-apple-green: #65a30d;
+  --color-apple-red: #ba1a1a;
+  --color-apple-amber: #b45309;
+  --color-apple-gray: #e2e6dc;
+  --color-apple-border: rgba(110, 118, 104, 0.2);
 
-  --shadow-apple-sm: 0 2px 8px rgba(0,0,0,0.04);
-  --shadow-apple-card: 0 4px 20px rgba(0,0,0,0.05);
-  --shadow-apple-modal: 0 20px 40px rgba(0,0,0,0.15);
+  --shadow-apple-sm: 0 1px 2px rgba(27, 40, 20, 0.06);
+  --shadow-apple-card: 0 2px 8px rgba(27, 40, 20, 0.08);
+  --shadow-apple-modal: 0 20px 40px rgba(27, 40, 20, 0.18);
 }
 
 /* Utilities Apple.com dari desain.html & dashboard.html */
@@ -275,7 +345,7 @@ textarea {
     border: 1px solid var(--color-outline-variant) !important;
     border-radius: 9999px !important;
 
-    font-family: "Inter", Arial, sans-serif;
+    font-family: "Instrument Sans", Arial, sans-serif;
     font-size: 14px;
     line-height: 20px;
 
@@ -286,11 +356,11 @@ textarea {
 
 .app-search-input:focus {
     border-color: var(--color-primary) !important;
-    box-shadow: 0 0 0 3px rgba(0, 108, 73, 0.14) !important;
+    box-shadow: 0 0 0 3px rgba(27, 40, 20, 0.14) !important;
 }
 /* Hanya style global yang memang dipakai oleh layout bersama. */
 body {
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 .material-symbols-outlined {
@@ -356,11 +426,11 @@ body.modal-open {
 
 .zenith-card {
   background: #ffffff;
-  border: 1px solid #eef0ff;
+  border: 1px solid #e2e6dc;
   box-shadow:
     0 4px 6px -1px rgba(0, 0, 0, 0.05),
     0 2px 4px -1px rgba(0, 0, 0, 0.03);
-  border-radius: 1rem;
+  border-radius: 0.75rem;
 }
 
 @media (max-width: 767px) {
@@ -423,10 +493,10 @@ body.tb-modal-lock {
     width: 100% !important;
     max-height: calc(100dvh - 32px) !important;
     margin: auto !important;
-    color: var(--color-on-surface, #131b2e);
+    color: var(--color-on-surface, #161a14);
     background: var(--tb-modal-panel-bg) !important;
     border: 1px solid var(--tb-modal-border) !important;
-    border-radius: 18px !important;
+    border-radius: 16px !important;
     box-shadow: var(--tb-modal-shadow) !important;
     overflow: hidden !important;
     transform-origin: center center;
@@ -454,14 +524,14 @@ body.tb-modal-lock {
     min-height: 64px;
     padding: 14px 20px !important;
     background: var(--color-surface-container-lowest, #ffffff) !important;
-    border-bottom: 1px solid var(--color-outline-variant, #bbcabf) !important;
+    border-bottom: 1px solid var(--color-outline-variant, #e2e6dc) !important;
 }
 
 .tb-modal-header h2,
 .tb-modal-header h3,
 .tb-modal-header h4 {
     margin: 0;
-    color: var(--color-on-surface, #131b2e);
+    color: var(--color-on-surface, #161a14);
     font-size: 18px;
     line-height: 24px;
     font-weight: 700;
@@ -474,7 +544,7 @@ body.tb-modal-lock {
     overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color:
-        var(--color-outline-variant, #bbcabf)
+        var(--color-outline-variant, #e2e6dc)
         transparent;
 }
 
@@ -486,7 +556,7 @@ body.tb-modal-lock {
 
 .tb-modal-body::-webkit-scrollbar-thumb,
 .tb-modal-panel [class*="overflow-y-auto"]::-webkit-scrollbar-thumb {
-    background: var(--color-outline-variant, #bbcabf);
+    background: var(--color-outline-variant, #e2e6dc);
     border-radius: 9999px;
 }
 
@@ -496,8 +566,8 @@ body.tb-modal-lock {
     z-index: 2;
     flex: 0 0 auto !important;
     padding: 14px 20px !important;
-    background: var(--color-surface-container-low, #f2f3ff) !important;
-    border-top: 1px solid var(--color-outline-variant, #bbcabf) !important;
+    background: var(--color-surface-container-low, #f2f5ee) !important;
+    border-top: 1px solid var(--color-outline-variant, #e2e6dc) !important;
 }
 
 .tb-modal-actions {
@@ -519,7 +589,7 @@ body.tb-modal-lock {
     align-items: center !important;
     justify-content: center !important;
     border: 0 !important;
-    border-radius: 9999px !important;
+    border-radius: 10px !important;
     color: var(--color-on-surface-variant, #3c4a42) !important;
     background: transparent !important;
     cursor: pointer;
@@ -538,16 +608,16 @@ body.tb-modal-lock {
 .tb-modal-panel input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]),
 .tb-modal-panel select {
     min-height: 42px;
-    border-color: var(--color-outline-variant, #bbcabf) !important;
-    border-radius: 12px !important;
+    border-color: var(--color-outline-variant, #e2e6dc) !important;
+    border-radius: 10px !important;
     font-size: 14px;
     line-height: 20px;
 }
 
 .tb-modal-panel textarea {
     min-height: 88px;
-    border-color: var(--color-outline-variant, #bbcabf) !important;
-    border-radius: 12px !important;
+    border-color: var(--color-outline-variant, #e2e6dc) !important;
+    border-radius: 10px !important;
     font-size: 14px;
     line-height: 20px;
     resize: vertical;
@@ -556,9 +626,9 @@ body.tb-modal-lock {
 .tb-modal-panel input:not([type="hidden"]):not([type="checkbox"]):not([type="radio"]):focus,
 .tb-modal-panel select:focus,
 .tb-modal-panel textarea:focus {
-    border-color: var(--color-primary, #006c49) !important;
+    border-color: var(--color-primary, #1b2814) !important;
     outline: none !important;
-    box-shadow: 0 0 0 3px rgba(0, 108, 73, 0.14) !important;
+    box-shadow: 0 0 0 3px rgba(27, 40, 20, 0.14) !important;
 }
 
 .tb-modal-panel button,
@@ -614,31 +684,31 @@ body.tb-modal-lock {
 }
 /* TB39_MODAL_SYSTEM_END */
 /* TB39 FINAL UI SYSTEM */
+.rounded{border-radius:10px}
 .tb-card{overflow:hidden;border:1px solid var(--color-outline-variant);border-radius:.75rem;background:var(--color-surface-container-lowest);box-shadow:0 1px 2px rgba(19,27,46,.06)}
 .tb-card-header{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;padding:1rem 1.5rem;border-bottom:1px solid var(--color-outline-variant);background:var(--color-surface-container-low)}
 .tb-card-title{font-size:18px;line-height:24px;font-weight:700;color:var(--color-on-surface)}.tb-card-subtitle{margin-top:2px;font-size:14px;line-height:20px;color:var(--color-on-surface-variant)}
 .tb-label{display:block;margin-bottom:6px;font-size:11px;line-height:14px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--color-on-surface-variant)}
-.tb-control{display:block;width:100%;height:44px;padding:0 12px;border:1px solid var(--color-outline-variant);border-radius:.75rem;color:var(--color-on-surface);background:var(--color-surface);outline:none}.tb-control:focus{border-color:var(--color-primary);box-shadow:0 0 0 4px rgba(0,108,73,.10)}
+.tb-control{display:block;width:100%;height:44px;padding:0 12px;border:1px solid var(--color-outline-variant);border-radius:.625rem;color:var(--color-on-surface);background:var(--color-surface);outline:none}.tb-control:focus{border-color:var(--color-primary);box-shadow:0 0 0 4px rgba(27, 40, 20,.10)}
 .tb-btn{display:inline-flex;min-height:40px;align-items:center;justify-content:center;gap:8px;padding:0 16px;border:1px solid transparent;border-radius:.625rem;font-size:14px;font-weight:700;line-height:1;transition:opacity .15s ease,background-color .15s ease,border-color .15s ease,transform .15s ease}.tb-btn:active{transform:scale(.98)}
 .tb-btn-primary{color:var(--color-on-primary);background:var(--color-primary)}.tb-btn-primary:hover{opacity:.9}.tb-btn-secondary{color:var(--color-on-surface-variant);background:var(--color-surface);border-color:var(--color-outline-variant)}.tb-btn-secondary:hover{background:var(--color-surface-container-high)}.tb-btn-danger{color:var(--color-on-error);background:var(--color-error)}.tb-btn-danger:hover{opacity:.9}.tb-btn-icon{width:36px;height:36px;padding:0}
-.tb-alert{display:flex;align-items:flex-start;gap:8px;padding:12px 16px;border-radius:.75rem;font-weight:600}.tb-alert-success{color:var(--color-primary);background:rgba(0,108,73,.08);border:1px solid rgba(0,108,73,.25)}.tb-alert-error{color:var(--color-error);background:rgba(186,26,26,.08);border:1px solid rgba(186,26,26,.25)}
-.tb-status{display:inline-flex;align-items:center;padding:5px 9px;border-radius:9999px;font-size:11px;font-weight:700;text-transform:uppercase}.tb-status-success{color:var(--color-primary);background:rgba(0,108,73,.10)}.tb-status-warning{color:var(--color-on-tertiary-container);background:var(--color-tertiary-container)}
-.tb-table{width:100%;border-collapse:collapse;text-align:left}.tb-table thead{background:var(--color-surface-container-low);color:var(--color-on-surface-variant)}.tb-table th{padding:12px 16px;border-bottom:1px solid var(--color-outline-variant);font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase}.tb-table td{padding:12px 16px;border-bottom:1px solid color-mix(in srgb,var(--color-outline-variant) 55%,transparent);font-size:14px}.tb-table tbody tr:hover{background:var(--color-surface-container-low)}
+.tb-alert{display:flex;align-items:flex-start;gap:8px;padding:12px 16px;border-radius:.75rem;font-weight:600}.tb-alert-success{color:var(--color-primary);background:rgba(27, 40, 20,.08);border:1px solid rgba(27, 40, 20,.25)}.tb-alert-error{color:var(--color-error);background:rgba(186,26,26,.08);border:1px solid rgba(186,26,26,.25)}
+.tb-status{display:inline-flex;align-items:center;padding:5px 9px;border-radius:.375rem;font-size:11px;font-weight:700;text-transform:uppercase}.tb-status-success{color:var(--color-primary);background:rgba(27, 40, 20,.10)}.tb-status-warning{color:var(--color-on-tertiary-container);background:var(--color-tertiary-container)}
+.tb-table{width:100%;border-collapse:collapse;text-align:left}.tb-table thead{background:var(--color-surface-container-low);color:var(--color-on-surface-variant)}.tb-table th{padding:12px 16px;border-bottom:1px solid var(--color-outline-variant)}.tb-table td{padding:12px 16px;border-bottom:1px solid color-mix(in srgb,var(--color-outline-variant) 55%,transparent)}.tb-table tbody tr:hover{background:var(--color-surface-container-low)}
 
 /* TB39_TYPOGRAPHY_STANDARD */
 .tb-page-title {
-  color: var(--color-primary);
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  color: var(--color-on-surface);
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   font-size: 24px;
   line-height: 32px;
   font-weight: 700;
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  letter-spacing: -0.4px;
 }
 
 .tb-page-subtitle {
   color: var(--color-on-surface-variant);
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   font-size: 13px;
   line-height: 20px;
   font-weight: 400;
@@ -646,42 +716,48 @@ body.tb-modal-lock {
 
 .tb-section-title {
   color: var(--color-on-surface);
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
   font-size: 18px;
   line-height: 24px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-weight: 600;
+  letter-spacing: -0.2px;
 }
 
-.tb-table th {
-  color: var(--color-on-surface-variant);
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+.tb-table thead th,
+main table thead th {
+  font-family: var(--font-label);
+  font-size: 0.6875rem;
+  font-weight: 600;
   text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--color-on-surface-variant);
 }
 
-.tb-table td,
-.tb-table tbody td {
-  color: var(--color-on-surface);
-  font-size: 14px;
-  line-height: 20px;
+.tb-table tbody td,
+main table tbody td {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
   font-weight: 400;
+  color: var(--color-on-surface);
 }
 
 .tb-table td.tb-cell-code,
 .tb-code,
-.tb-table td.font-mono {
-  font-family: "Inter", ui-monospace, SFMono-Regular, Consolas, monospace;
+.tb-table td.font-mono,
+.tb-table .tabular-nums,
+main table td.font-mono,
+main table td.font-mono *,
+main table .font-mono,
+main table .tabular-nums {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
-  font-weight: 700;
 }
 
 .tb-label,
 label {
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   font-size: 12px;
   line-height: 16px;
   font-weight: 600;
@@ -694,24 +770,24 @@ select,
 textarea,
 button,
 .tb-btn {
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
   line-height: 20px;
 }
 
 .tb-kpi {
   color: var(--color-on-surface);
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
-  font-size: 20px;
-  line-height: 28px;
-  font-weight: 800;
+  font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.4px;
 }
 
 .tb-amount {
   color: var(--color-on-surface);
-  font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+  font-family: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   font-size: 14px;
   line-height: 20px;
   font-weight: 700;
@@ -720,31 +796,7 @@ button,
   white-space: nowrap;
 }
 
-/* Hierarki otomatis untuk tabel halaman standar. */
-main table thead th {
-  color: var(--color-on-surface-variant);
-  font-size: 11px;
-  line-height: 16px;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  text-transform: uppercase;
-}
-
-main table tbody td {
-  color: var(--color-on-surface);
-  font-size: 14px;
-  line-height: 20px;
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-
-main table td.font-mono,
-main table td.font-mono *,
-main table .font-mono {
-  font-family: "Inter", ui-monospace, SFMono-Regular, Consolas, monospace;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.01em;
-}
+/* Aturan tabel halaman standar disatukan di blok TB39_TYPOGRAPHY_STANDARD di atas. */
 
 /* TB39_DESKTOP_SMOOTH_UI_START
    Mode desktop ringan: hapus efek mahal dan cegah overlay tersembunyi menahan klik. */
@@ -965,7 +1017,7 @@ body {
     max-height: calc(100dvh - 32px) !important;
     margin: auto !important;
     overflow: hidden !important;
-    color: var(--color-on-surface, #131b2e) !important;
+    color: var(--color-on-surface, #161a14) !important;
     background: var(--tb-confirm-bg) !important;
     border: 1px solid var(--tb-confirm-border) !important;
     border-radius: 16px !important;
@@ -1058,10 +1110,10 @@ body {
     max-height: calc(100dvh - 32px);
     overflow: hidden;
     box-sizing: border-box;
-    border: 1px solid #bbcabf;
+    border: 1px solid #e2e6dc;
     border-radius: 16px;
     background: #ffffff;
-    color: #131b2e;
+    color: #161a14;
     box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
 }
 
@@ -1073,7 +1125,7 @@ body {
     min-height: 72px;
     box-sizing: border-box;
     padding: 14px 18px;
-    border-bottom: 1px solid #bbcabf;
+    border-bottom: 1px solid #e2e6dc;
 }
 
 .edit-payment-modal .edit-payment-header h3 {
@@ -1098,7 +1150,7 @@ body {
     align-items: center;
     justify-content: center;
     border: 0;
-    border-radius: 999px;
+    border-radius: 10px;
     background: transparent;
     color: #64748b;
     cursor: pointer;
@@ -1136,18 +1188,37 @@ body {
     width: 100%;
     height: 44px;
     box-sizing: border-box;
-    border: 1px solid #bbcabf;
+    border: 1px solid #e2e6dc;
     border-radius: 10px;
     background: #ffffff;
     padding: 0 12px;
-    color: #131b2e;
+    color: #161a14;
     font-size: 14px;
     outline: none;
 }
 
 .edit-payment-modal .edit-payment-field input:focus {
-    border-color: #006c49;
-    box-shadow: 0 0 0 3px rgba(0, 108, 73, 0.12);
+    border-color: #1b2814;
+    box-shadow: 0 0 0 3px rgba(27, 40, 20, 0.12);
+}
+
+.edit-payment-modal .edit-payment-field .edit-payment-rupiah {
+    position: relative;
+}
+
+.edit-payment-modal .edit-payment-field .edit-payment-rupiah span {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748b;
+    font-size: 13px;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+.edit-payment-modal .edit-payment-field .edit-payment-rupiah input {
+    padding-left: 38px;
 }
 
 .edit-payment-modal .edit-payment-actions {
@@ -1163,7 +1234,7 @@ body {
 .edit-payment-modal .edit-payment-actions button {
     height: 38px;
     box-sizing: border-box;
-    border-radius: 9px;
+    border-radius: 10px;
     padding: 0 14px;
     font-size: 12px;
     font-weight: 800;
@@ -1171,14 +1242,14 @@ body {
 }
 
 .edit-payment-modal .edit-payment-cancel {
-    border: 1px solid #bbcabf;
+    border: 1px solid #e2e6dc;
     background: #ffffff;
     color: #475569;
 }
 
 .edit-payment-modal .edit-payment-submit {
-    border: 1px solid #006c49;
-    background: #006c49;
+    border: 1px solid #1b2814;
+    background: #1b2814;
     color: #ffffff;
 }
 
@@ -1193,6 +1264,156 @@ body {
     }
 
     .edit-payment-modal .edit-payment-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+/* Modal konfirmasi hapus riwayat pembayaran cicilan: namespace unik, terisolasi dari CSS modal lain. */
+.cicilan-delete-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 12500;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: 16px;
+}
+
+.cicilan-delete-modal.is-open {
+    display: flex;
+}
+
+/* Modal ini sengaja di luar click-guard global NativePHP, jadi aktifkan pointer sendiri. */
+.cicilan-delete-modal.is-open,
+.cicilan-delete-modal.is-open .cicilan-delete-backdrop,
+.cicilan-delete-modal.is-open .cicilan-delete-panel,
+.cicilan-delete-modal.is-open button {
+    pointer-events: auto;
+}
+
+.cicilan-delete-modal .cicilan-delete-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.58);
+    backdrop-filter: blur(4px);
+}
+
+.cicilan-delete-modal .cicilan-delete-panel {
+    position: relative;
+    z-index: 1;
+    width: min(420px, calc(100vw - 32px));
+    max-height: calc(100dvh - 32px);
+    overflow: auto;
+    box-sizing: border-box;
+    border: 1px solid #e3b8b5;
+    border-radius: 16px;
+    background: #ffffff;
+    color: #161a14;
+    box-shadow: 0 24px 64px rgba(15, 23, 42, 0.28);
+}
+
+.cicilan-delete-modal .cicilan-delete-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-sizing: border-box;
+    padding: 16px 18px;
+    border-bottom: 1px solid #f1d5d3;
+}
+
+.cicilan-delete-modal .cicilan-delete-icon {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #fef2f2;
+    color: #ba1a1a;
+}
+
+.cicilan-delete-modal .cicilan-delete-icon .material-symbols-outlined {
+    font-size: 20px;
+}
+
+.cicilan-delete-modal .cicilan-delete-title {
+    margin: 0;
+    font-size: 15px;
+    line-height: 20px;
+    font-weight: 800;
+}
+
+.cicilan-delete-modal .cicilan-delete-subtitle {
+    margin: 2px 0 0;
+    color: #64748b;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+.cicilan-delete-modal .cicilan-delete-message {
+    margin: 0;
+    box-sizing: border-box;
+    padding: 16px 18px;
+    color: #334155;
+    font-size: 13px;
+    line-height: 20px;
+    font-weight: 600;
+}
+
+.cicilan-delete-modal #delete-payment-form {
+    margin: 0;
+}
+
+.cicilan-delete-modal .cicilan-delete-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    box-sizing: border-box;
+    padding: 12px 18px;
+    border-top: 1px solid #e2e8f0;
+    background: #f8fafc;
+}
+
+.cicilan-delete-modal .cicilan-delete-actions button {
+    height: 38px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    padding: 0 14px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+}
+
+.cicilan-delete-modal .cicilan-delete-cancel {
+    border: 1px solid #e2e6dc;
+    background: #ffffff;
+    color: #475569;
+}
+
+.cicilan-delete-modal .cicilan-delete-confirm {
+    border: 1px solid #ba1a1a;
+    background: #ba1a1a;
+    color: #ffffff;
+}
+
+.cicilan-delete-modal .cicilan-delete-confirm:hover {
+    background: #9f1515;
+}
+
+@media (max-width: 480px) {
+    .cicilan-delete-modal {
+        padding: 10px;
+    }
+
+    .cicilan-delete-modal .cicilan-delete-panel {
+        width: calc(100vw - 20px);
+        max-height: calc(100dvh - 20px);
+    }
+
+    .cicilan-delete-modal .cicilan-delete-actions {
         display: grid;
         grid-template-columns: 1fr 1fr;
     }
@@ -1224,8 +1445,8 @@ body {
     max-height: calc(100dvh - 32px) !important;
     overflow: hidden !important;
     background: #ffffff !important;
-    color: var(--color-on-surface, #131b2e) !important;
-    border-radius: 18px !important;
+    color: var(--color-on-surface, #161a14) !important;
+    border-radius: 16px !important;
     box-shadow: 0 24px 70px rgba(19, 27, 46, 0.28) !important;
     pointer-events: auto !important;
 }
@@ -1234,7 +1455,7 @@ body {
     min-height: 42px !important;
     align-items: center !important;
     justify-content: center !important;
-    border-radius: 12px !important;
+    border-radius: 10px !important;
     padding: 0 18px !important;
     font-size: 13px !important;
     font-weight: 800 !important;
@@ -1245,12 +1466,12 @@ body {
 #productSummaryModal .tb-confirm-btn-secondary {
     background: #ffffff !important;
     color: var(--color-on-surface-variant, #3c4a42) !important;
-    border-color: var(--color-outline-variant, #bbcabf) !important;
+    border-color: var(--color-outline-variant, #e2e6dc) !important;
 }
 #productSummaryModal .tb-confirm-btn-primary {
-    background: var(--color-primary, #006c49) !important;
+    background: var(--color-primary, #1b2814) !important;
     color: var(--color-on-primary, #ffffff) !important;
-    border-color: var(--color-primary, #006c49) !important;
+    border-color: var(--color-primary, #1b2814) !important;
 }
 .tb-pricing-action-btn,
 .tb-pricing-template-btn,
@@ -1259,14 +1480,14 @@ body {
     opacity: 1 !important;
 }
 .tb-pricing-template-btn {
-    background: var(--color-primary, #006c49) !important;
+    background: var(--color-primary, #1b2814) !important;
     color: var(--color-on-primary, #ffffff) !important;
-    border-color: var(--color-primary, #006c49) !important;
+    border-color: var(--color-primary, #1b2814) !important;
 }
 .tb-pricing-import-btn {
-    background: #2170e4 !important;
+    background: #3f6212 !important;
     color: #ffffff !important;
-    border-color: #2170e4 !important;
+    border-color: #3f6212 !important;
 }
 .tb-pricing-action-disabled {
     opacity: 0.86 !important;
@@ -1276,3 +1497,158 @@ body {
     opacity: 0.86 !important;
 }
 /* TB39_PRODUCT_PRICING_PURCHASE_FIX_END */
+
+/* TB39_SALES_CONFIRM_MODAL_START — dialog konfirmasi simpan transaksi (/sales/create). */
+#confirmSubmitModal.sales-confirm-backdrop {
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100vw;
+    height: 100vh;
+    padding: 1rem;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+}
+
+#confirmSubmitModal.sales-confirm-backdrop[hidden] {
+    display: none !important;
+}
+
+#confirmSubmitModal .sales-confirm-dialog {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    max-width: 440px;
+    max-height: calc(100dvh - 2rem);
+    overflow: hidden;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.15);
+    color: #0f172a;
+    font-family: var(--font-body, "Instrument Sans", sans-serif);
+}
+
+#confirmSubmitModal .sales-confirm-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 20px 20px 0;
+}
+
+#confirmSubmitModal .sales-confirm-icon {
+    display: inline-flex;
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #e8f1ec;
+    color: #1b3b2b;
+    font-size: 22px;
+    line-height: 1;
+}
+
+#confirmSubmitModal .sales-confirm-heading-copy {
+    min-width: 0;
+    flex: 1 1 auto;
+}
+
+#confirmSubmitModal .sales-confirm-title {
+    margin: 0;
+    font-family: var(--font-display, "Plus Jakarta Sans", sans-serif);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 22px;
+    letter-spacing: -0.01em;
+    color: #0f172a;
+}
+
+#confirmSubmitModal .sales-confirm-subtitle {
+    margin: 3px 0 0;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 18px;
+    color: #64748b;
+}
+
+#confirmSubmitModal .sales-confirm-body {
+    padding: 16px 20px;
+    overflow-y: auto;
+}
+
+#confirmSubmitModal .sales-confirm-summary {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 500;
+    line-height: 1.6;
+    color: #334155;
+}
+
+#confirmSubmitModal .sales-confirm-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 20px;
+    background: #f8fafc;
+    border-top: 1px solid #e2e8f0;
+}
+
+#confirmSubmitModal .sales-confirm-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-family: var(--font-label, "Instrument Sans", sans-serif);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
+}
+
+#confirmSubmitModal .sales-confirm-button:active {
+    transform: translateY(1px);
+}
+
+#confirmSubmitModal .sales-confirm-button:focus-visible {
+    outline: 2px solid #1b3b2b;
+    outline-offset: 2px;
+}
+
+#confirmSubmitModal .sales-confirm-button--secondary {
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #334155;
+}
+
+#confirmSubmitModal .sales-confirm-button--secondary:hover {
+    background: #f1f5f9;
+}
+
+#confirmSubmitModal .sales-confirm-button--primary {
+    border: 1px solid #1b3b2b;
+    background: #1b3b2b;
+    color: #ffffff;
+}
+
+#confirmSubmitModal .sales-confirm-button--primary:hover {
+    background: #142d20;
+    border-color: #142d20;
+}
+
+#confirmSubmitModal .sales-confirm-button:disabled {
+    opacity: 0.65;
+    cursor: wait;
+}
+/* TB39_SALES_CONFIRM_MODAL_END */

@@ -34,7 +34,7 @@ class InventoryReportController extends Controller
 
         $inventorySummary = $this->buildInventorySummary($request);
 
-        return view('pages.inventory_report', [
+        return view('pages.inventory_report.index', [
             'products' => $products,
             'search' => $search,
             'onlyOutOfStock' => $onlyOutOfStock,
@@ -617,7 +617,7 @@ class InventoryReportController extends Controller
         $printedAt = now()->format('d/m/Y H:i:s');
 
         if (class_exists(Pdf::class)) {
-            $pdf = Pdf::loadView('pages.inventory-report-pdf', [
+            $pdf = Pdf::loadView('pages.inventory_report.pdf', [
                 'rows' => $rows,
                 'printedAt' => $printedAt,
             ])->setPaper('a4', 'portrait');
@@ -625,7 +625,7 @@ class InventoryReportController extends Controller
             return $pdf->download('laporan-stok-barang-' . now()->format('Ymd-His') . '.pdf');
         }
 
-        return view('pages.inventory-report-pdf', [
+        return view('pages.inventory_report.pdf', [
             'rows' => $rows,
             'printedAt' => $printedAt,
         ]);

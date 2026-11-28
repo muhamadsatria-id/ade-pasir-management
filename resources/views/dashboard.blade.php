@@ -4,214 +4,263 @@
 @section('page_title', 'Dashboard')
 @section('active_page', 'dashboard')
 
-@push('head')
-<script async src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-@endpush
-
 @section('content')
-<section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter">
-    <div class="zenith-card p-lg flex items-center gap-md">
-        <div class="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center text-primary">
-            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">payments</span>
-        </div>
-        <div>
-            <p class="font-label-md text-label-md text-on-surface-variant mb-1">Total Omset Hari Ini</p>
-            <p class="font-headline-md text-headline-md text-on-surface">Rp {{ number_format((float) ($total_omset ?? 0), 0, ',', '.') }}</p>
-        </div>
-    </div>
+@php
+    $labels = array_values((array) ($chartDataLabels ?? []));
+    $omset = array_values(array_map('floatval', (array) ($chartDataValues ?? [])));
+    $nota = array_values(array_map('floatval', (array) ($chartNotaValues ?? [])));
+    $count = max(count($labels), count($omset), count($nota));
+    $maxOmset = max(1.0, (float) ($omset ? max($omset) : 1));
+    $maxNota = max(1.0, (float) ($nota ? max($nota) : 1));
 
-    <div class="zenith-card p-lg flex items-center gap-md">
-        <div class="w-12 h-12 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-600">
-            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
-        </div>
-        <div>
-            <p class="font-label-md text-label-md text-on-surface-variant mb-1">Piutang Berjalan</p>
-            <p class="font-headline-md text-headline-md text-on-surface">Rp {{ number_format((float) ($piutang_berjalan ?? 0), 0, ',', '.') }}</p>
-        </div>
-    </div>
+    $bars = [];
+    $points = [];
+    $circles = [];
 
-    <div class="zenith-card p-lg flex items-center gap-md">
-        <div class="w-12 h-12 rounded-2xl bg-blue-500/10 flex items-center justify-center text-blue-600">
-            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">receipt_long</span>
-        </div>
-        <div>
-            <p class="font-label-md text-label-md text-on-surface-variant mb-1">Nota Terbit Hari Ini</p>
-            <p class="font-headline-md text-headline-md text-on-surface">{{ number_format((int) ($nota_terbit ?? 0), 0, ',', '.') }} Nota</p>
-        </div>
-    </div>
+    for ($i = 0; $i < $count; $i++) {
+        $x = 88 + ($i * 80);
+        $value = (float) ($omset[$i] ?? 0);
+        $height = max(4, (int) round(200 * $value / $maxOmset));
+        $bars[] = [
+            'x' => $x,
+            'y' => 230 - $height,
+            'height' => $height,
+            'label' => (string) ($labels[$i] ?? ''),
+            'highlight' => $i === $count - 1,
+        ];
 
-    <div class="zenith-card p-lg flex items-center gap-md">
-        <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-600">
-            <span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person</span>
+        $notaY = 230 - (int) round(200 * (float) ($nota[$i] ?? 0) / $maxNota);
+        $points[] = ($x + 16).','.$notaY;
+        $circles[] = ['cx' => $x + 16, 'cy' => $notaY, 'highlight' => $i === $count - 1];
+    }
+@endphp
+
+<section aria-label="Ringkasan metrik hari ini" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 items-stretch">
+    <article class="h-full bg-primary text-on-primary border border-primary rounded-md p-5 flex flex-col justify-between gap-4">
+        <header class="flex items-center justify-between gap-2">
+            <h2 class="font-label text-label-md text-inverse-primary">Total Omset Hari Ini</h2>
+            <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]">payments</span>
+            </span>
+        </header>
+        <div>
+            <p class="font-display text-headline-lg text-on-primary tabular-nums">Rp {{ number_format((float) ($total_omset ?? 0), 0, ',', '.') }}</p>
+            <p class="font-body text-body-sm text-inverse-primary mt-1">Ringkasan penjualan hari ini</p>
         </div>
-        <div class="min-w-0">
-            <p class="font-label-md text-label-md text-on-surface-variant mb-1">Pengguna Aktif</p>
-            <p class="font-headline-md text-headline-md text-on-surface truncate">{{ $user_aktif ?? 'Admin' }} <span class="text-on-surface-variant font-normal text-sm">(Anda)</span></p>
+    </article>
+
+    <article class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+        <header class="flex items-center justify-between gap-2">
+            <h2 class="font-label text-label-md text-on-surface-variant">Piutang Berjalan</h2>
+            <span class="w-8 h-8 rounded-sm bg-warning-container text-on-warning-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]">account_balance_wallet</span>
+            </span>
+        </header>
+        <div>
+            <p class="font-headline text-headline-lg text-on-surface tabular-nums">Rp {{ number_format((float) ($piutang_berjalan ?? 0), 0, ',', '.') }}</p>
+            <p class="font-body text-body-sm text-on-surface-variant mt-1">Saldo piutang belum tertagih</p>
         </div>
-    </div>
+    </article>
+
+    <article class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+        <header class="flex items-center justify-between gap-2">
+            <h2 class="font-label text-label-md text-on-surface-variant">Nota Terbit Hari Ini</h2>
+            <span class="w-8 h-8 rounded-sm bg-primary text-primary-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]">receipt_long</span>
+            </span>
+        </header>
+        <div>
+            <p class="font-headline text-headline-lg text-on-surface tabular-nums">{{ number_format((int) ($nota_terbit ?? 0), 0, ',', '.') }} Nota</p>
+            <p class="font-body text-body-sm text-on-surface-variant mt-1">Periode {{ ($filter ?? 'mingguan') === 'bulanan' ? 'bulanan' : 'mingguan' }}</p>
+        </div>
+    </article>
+
+    <article class="h-full bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col justify-between gap-4">
+        <header class="flex items-center justify-between gap-2">
+            <h2 class="font-label text-label-md text-on-surface-variant">Pengguna Aktif</h2>
+            <span class="w-8 h-8 rounded-sm bg-success-container text-on-success-container inline-flex items-center justify-center shrink-0">
+                <span class="material-symbols-outlined text-[18px]">person</span>
+            </span>
+        </header>
+        <div>
+            <p class="font-headline text-headline-lg text-on-surface truncate">{{ $user_aktif ?? 'Admin' }} <span class="font-body text-body-md text-on-surface-variant">(Anda)</span></p>
+            <p class="font-body text-body-sm text-on-success-container mt-1">Sesi aktif sekarang</p>
+        </div>
+    </article>
 </section>
 
-<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
-    <div class="lg:col-span-2 zenith-card p-lg flex flex-col min-h-[450px]">
-        <div class="flex flex-col md:flex-row md:justify-between md:items-center gap-md mb-lg">
-            <div>
-                <h3 class="tb-section-title">Tren Penjualan</h3>
-                <!-- <p class="text-body-md text-on-surface-variant">Omset dan jumlah nota dari <code class="text-primary">tbl_penjualan</code></p> -->
+<section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+    <div class="lg:col-span-8 flex flex-col gap-6">
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col gap-5">
+            <header class="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                    <h2 class="font-headline text-headline-md text-on-surface">Tren Penjualan</h2>
+                    <p class="font-body text-body-sm text-on-surface-variant mt-0.5">Perbandingan omset harian dan volume nota terbit</p>
+                </div>
+                <div class="inline-flex items-center p-1 rounded bg-surface-container-low border border-outline-variant gap-1">
+                    <a href="?filter=mingguan" class="px-3 py-1.5 rounded transition-colors {{ ($filter ?? 'mingguan') === 'mingguan' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface' }}">
+                        <span class="font-label text-label-md">Mingguan</span>
+                    </a>
+                    <a href="?filter=bulanan" class="px-3 py-1.5 rounded transition-colors {{ ($filter ?? 'mingguan') === 'bulanan' ? 'bg-primary text-on-primary' : 'text-on-surface-variant hover:text-on-surface' }}">
+                        <span class="font-label text-label-md">Bulanan</span>
+                    </a>
+                </div>
+            </header>
+
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-outline-variant">
+                <div class="flex items-center gap-6">
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-md bg-primary inline-block"></span>
+                        <span class="font-label text-label-md text-on-surface">Omset (Rp)</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="w-3 h-3 rounded-md bg-success inline-block"></span>
+                        <span class="font-label text-label-md text-on-surface">Jumlah Nota</span>
+                    </div>
+                </div>
+                <p class="px-2.5 py-1 rounded-md bg-success-container text-on-success-container font-mono text-mono-sm tabular-nums">
+                    Total {{ ($filter ?? 'mingguan') === 'bulanan' ? 'Bulan Ini' : '7 Hari' }}: Rp {{ number_format(array_sum($omset), 0, ',', '.') }} • {{ number_format(array_sum($nota), 0, ',', '.') }} Nota
+                </p>
             </div>
-            <div class="flex bg-surface-container-low p-1 rounded-lg border border-outline-variant w-fit">
-                <a href="?filter=mingguan" class="px-4 py-1.5 rounded-md text-label-md {{ ($filter ?? 'mingguan') === 'mingguan' ? 'bg-white shadow-sm text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface' }} transition-all">Mingguan</a>
-                <a href="?filter=bulanan" class="px-4 py-1.5 rounded-md text-label-md {{ ($filter ?? 'mingguan') === 'bulanan' ? 'bg-white shadow-sm text-primary font-bold' : 'text-on-surface-variant hover:text-on-surface' }} transition-all">Bulanan</a>
+
+            <div class="w-full overflow-x-auto">
+                <svg viewBox="0 0 680 280" class="w-full h-auto min-w-[480px]" role="img" aria-label="Grafik tren penjualan">
+                    @foreach ([30, 80, 130, 180] as $gridY)
+                        <line x1="64" y1="{{ $gridY }}" x2="624" y2="{{ $gridY }}" stroke="#e2e6dc" stroke-dasharray="3 3"></line>
+                    @endforeach
+                    <line x1="64" y1="230" x2="624" y2="230" stroke="#d8ddd1"></line>
+
+                    @foreach ([['Rp 1,0jt', 34], ['Rp 750rb', 84], ['Rp 500rb', 134], ['Rp 250rb', 184], ['Rp 0', 234]] as $axis)
+                        <text x="54" y="{{ $axis[1] }}" text-anchor="end" fill="#4a5244" font-family="Spline Sans Mono, monospace" font-size="11">{{ $axis[0] }}</text>
+                    @endforeach
+                    @foreach (['4 Nota' => 34, '3' => 84, '2' => 134, '1' => 184, '0' => 234] as $label => $axisY)
+                        <text x="634" y="{{ $axisY }}" text-anchor="start" fill="#3f6212" font-family="Spline Sans Mono, monospace" font-size="11">{{ $label }}</text>
+                    @endforeach
+
+                    @foreach ($bars as $bar)
+                        <rect x="{{ $bar['x'] }}" y="{{ $bar['y'] }}" width="32" height="{{ $bar['height'] }}" rx="6" fill="{{ $bar['highlight'] ? '#1b2814' : '#3f6212' }}" opacity="{{ $bar['highlight'] ? '1' : '0.88' }}"></rect>
+                    @endforeach
+
+                    @if (count($points) > 1)
+                        <polyline fill="none" stroke="#65a30d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="{{ implode(' ', $points) }}"></polyline>
+                    @endif
+                    @foreach ($circles as $circle)
+                        <circle cx="{{ $circle['cx'] }}" cy="{{ $circle['cy'] }}" r="4.5" fill="{{ $circle['highlight'] ? '#ffffff' : '#a3e635' }}" stroke="{{ $circle['highlight'] ? '#65a30d' : '#1b2814' }}" stroke-width="2"></circle>
+                    @endforeach
+
+                    @foreach ($bars as $bar)
+                        <text x="{{ $bar['x'] + 16 }}" y="254" text-anchor="middle" fill="{{ $bar['highlight'] ? '#1b2814' : '#4a5244' }}" font-family="Instrument Sans, sans-serif" font-size="12" font-weight="{{ $bar['highlight'] ? '700' : '500' }}">{{ $bar['label'] }}</text>
+                    @endforeach
+                </svg>
             </div>
-        </div>
-        <div class="flex-1 w-full" id="sales-line-chart"></div>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden flex flex-col flex-1">
+            <header class="flex flex-wrap items-center justify-between gap-4 px-5 py-4 border-b border-outline-variant">
+                <div>
+                    <h2 class="font-headline text-headline-md text-on-surface">Pembayaran Terbaru</h2>
+                    <p class="font-body text-body-sm text-on-surface-variant mt-0.5">Pembayaran piutang tempo terbaru</p>
+                </div>
+                <a href="{{ route('riwayat-pembayaran.index') }}" class="px-2.5 py-1 rounded bg-success-container text-on-success-container font-label text-label-md hover:opacity-90 transition-opacity">Lihat Semua</a>
+            </header>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse">
+                    <thead class="bg-surface-container-low">
+                        <tr>
+                            <th scope="col" class="px-5 py-3 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Nama Toko</th>
+                            <th scope="col" class="px-5 py-3 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">No. Inv</th>
+                            <th scope="col" class="px-5 py-3 font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Sales</th>
+                            <th scope="col" class="px-5 py-3 font-label text-label-sm text-on-surface-variant uppercase tracking-wider text-right">Nominal</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-outline-variant">
+                        @forelse ($pembayaranTerbaru as $item)
+                            <tr>
+                                <td class="px-5 py-3 font-body text-body-sm text-on-surface">{{ $item->salesOrder?->nama_pelanggan ?? '-' }}</td>
+                                <td class="px-5 py-3 font-mono text-mono-sm text-secondary font-medium whitespace-nowrap">#{{ $item->salesOrder?->no_invoice ?? '-' }}</td>
+                                <td class="px-5 py-3 font-body text-body-sm text-on-surface-variant">{{ $item->salesOrder?->sales?->nama_sales ?? '-' }}</td>
+                                <td class="px-5 py-3 font-body text-body-sm text-on-surface tabular-nums text-right whitespace-nowrap">Rp {{ number_format($item->nominal, 0, ',', '.') }}</td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="px-5 py-8 text-center font-body text-body-sm text-on-surface-variant">Belum ada pembayaran piutang tempo terbaru.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </article>
     </div>
 
-    <div class="space-y-gutter">
-        <div class="zenith-card overflow-hidden">
-            <div class="p-lg border-b border-outline-variant flex justify-between items-center">
-                <h3 class="tb-section-title">Stok Kritis</h3>
-                <span class="bg-red-100 text-red-600 text-[10px] font-bold uppercase px-2 py-0.5 rounded">Peringatan</span>
-            </div>
-            <div class="p-lg space-y-md">
+    <div class="lg:col-span-4 flex flex-col gap-6">
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col gap-5">
+            <header class="flex items-center justify-between gap-2">
+                <h2 class="font-headline text-headline-md text-on-surface">Stok Kritis</h2>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-error-container text-on-error-container">
+                    <span class="font-label text-label-sm">PERINGATAN</span>
+                </span>
+            </header>
+
+            <div class="bg-surface-container-low border border-outline-variant rounded p-5 flex flex-col items-center text-center gap-1">
                 @forelse(($stok_kritis ?? []) as $stok)
-                    <div class="flex justify-between items-center p-3 rounded-xl bg-surface-container-lowest border border-outline-variant">
-                        <div class="flex items-center gap-sm min-w-0">
-                            <div class="w-8 h-8 rounded bg-red-50 flex items-center justify-center text-red-500 shrink-0">
-                                <span class="material-symbols-outlined text-[18px]">warning</span>
-                            </div>
-                            <div class="min-w-0">
-                                <span class="font-body-md text-body-md truncate block">{{ $stok->nama_barang ?? 'Barang' }}</span>
-                                <span class="text-[10px] text-on-surface-variant">Limit min: {{ (int) ($stok->limit_minimum_stok ?? 0) }}</span>
-                            </div>
+                    <div class="w-full flex justify-between items-center gap-2 py-2 border-b border-outline-variant last:border-0">
+                        <div class="flex items-center gap-2 min-w-0">
+                            <span class="material-symbols-outlined text-[18px] text-secondary shrink-0">warning</span>
+                            <span class="font-body text-body-sm truncate">{{ $stok->nama_barang ?? 'Barang' }}</span>
                         </div>
-                        <span class="font-label-md text-label-md text-red-600 font-bold whitespace-nowrap">{{ (int) ($stok->sisa_stok ?? 0) }} {{ $stok->satuan ?? 'Unit' }}</span>
+                        <span class="font-label text-label-md text-on-surface whitespace-nowrap">{{ (int) ($stok->sisa_stok ?? 0) }} {{ $stok->satuan ?? 'Unit' }}</span>
                     </div>
                 @empty
-                    <div class="p-4 rounded-xl bg-surface-container-low border border-outline-variant text-center text-on-surface-variant">
-                        Belum ada data stok kritis.
-                    </div>
+                    <span class="material-symbols-outlined text-[24px] text-secondary">verified</span>
+                    <p class="font-label text-label-lg text-on-surface">Belum ada data stok kritis.</p>
+                    <p class="font-body text-body-sm text-on-surface-variant">Semua barang berada di atas batas minimum.</p>
                 @endforelse
             </div>
-            <div class="p-lg bg-slate-50/50 border-t border-outline-variant text-center">
-                <a href="/product" class="text-primary font-label-md text-label-md font-bold hover:underline">Kelola Inventori</a>
-            </div>
-        </div>
 
-        <div class="zenith-card p-lg">
-            <h3 class="tb-section-title mb-lg">Transaksi Terbaru</h3>
-            <div class="space-y-4">
+            <footer class="pt-4 border-t border-outline-variant flex items-center justify-end">
+                <a href="{{ url('/product') }}" class="inline-flex items-center gap-1 font-label text-label-lg text-primary hover:underline">
+                    Kelola Inventori
+                    <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </a>
+            </footer>
+        </article>
+
+        <article class="bg-surface-container-lowest border border-outline-variant rounded-md p-5 flex flex-col gap-4 flex-1">
+            <header class="flex items-center justify-between gap-2">
+                <h2 class="font-headline text-headline-md text-on-surface">Transaksi Terbaru</h2>
+                <a href="{{ url('/sales') }}" class="px-2.5 py-1 rounded bg-success-container text-on-success-container font-label text-label-md hover:opacity-90">Lihat Semua</a>
+            </header>
+
+            <ul class="divide-y divide-outline-variant">
                 @forelse(($transaksi_terbaru ?? []) as $trx)
                     @php
                         $isLunas = strtolower((string) ($trx->status ?? 'Lunas')) === 'lunas';
-                        $trxDate = $trx->tgl_transaksi ? \Carbon\Carbon::parse($trx->tgl_transaksi)->format('d M Y H:i') : '-';
+                        $trxDate = $trx->tgl_transaksi ? \Illuminate\Support\Carbon::parse($trx->tgl_transaksi)->format('d M Y H:i') : '-';
                     @endphp
-                    <div class="flex items-center gap-md pb-4 border-b border-outline-variant last:border-0 last:pb-0">
-                        <div class="w-10 h-10 rounded-full {{ $isLunas ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }} flex items-center justify-center shrink-0">
-                            <span class="material-symbols-outlined">{{ $isLunas ? 'check' : 'schedule' }}</span>
+                    <li class="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
+                        <span class="w-8 h-8 rounded-sm {{ $isLunas ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container' }} inline-flex items-center justify-center shrink-0 mt-0.5">
+                            <span class="material-symbols-outlined text-[18px]">{{ $isLunas ? 'check_circle' : 'schedule' }}</span>
+                        </span>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-baseline justify-between gap-2">
+                                <p class="font-mono text-mono-sm text-on-surface truncate">{{ $trx->no_invoice ?? 'NO-INVOICE' }}</p>
+                                <p class="font-headline text-title-md text-on-surface tabular-nums shrink-0">Rp {{ number_format((float) ($trx->total_belanja ?? 0), 0, ',', '.') }}</p>
+                            </div>
+                            <p class="font-label text-label-md text-on-surface mt-0.5 truncate">{{ $trx->nama_pelanggan ?? 'Pelanggan' }}</p>
+                            <div class="flex flex-wrap items-center gap-2 mt-1">
+                                <span class="font-body text-body-sm text-on-surface-variant tabular-nums">{{ $trxDate }} • {{ $trx->metode_bayar ?? '-' }}</span>
+                                <span class="inline-flex items-center px-2 py-0.5 rounded-md {{ $isLunas ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container' }}">
+                                    <span class="font-label text-label-sm">{{ strtoupper((string) ($trx->status ?? '-')) }}</span>
+                                </span>
+                            </div>
                         </div>
-                        <div class="flex-1 overflow-hidden">
-                            <p class="font-body-md text-body-md font-bold truncate">{{ $trx->no_invoice ?? 'NO-INVOICE' }} - {{ $trx->nama_pelanggan ?? 'Pelanggan' }}</p>
-                            <p class="text-label-sm text-on-surface-variant">{{ $trxDate }} • {{ $trx->metode_bayar ?? '-' }} • {{ $trx->status ?? '-' }}</p>
-                        </div>
-                        <p class="font-label-md text-label-md font-bold whitespace-nowrap">Rp {{ number_format((float) ($trx->total_belanja ?? 0), 0, ',', '.') }}</p>
-                    </div>
+                    </li>
                 @empty
-                    <div class="p-4 rounded-xl bg-surface-container-low border border-outline-variant text-center text-on-surface-variant">
-                        Belum ada transaksi terbaru.
-                    </div>
+                    <li class="py-8 text-center text-on-surface-variant">Belum ada transaksi terbaru.</li>
                 @endforelse
-            </div>
-        </div>
+            </ul>
+        </article>
     </div>
-</div>
+</section>
 @endsection
-
-@push('scripts')
-<script>
-(function () {
-    const chartDataLabels = @json($chartDataLabels ?? []);
-    const chartDataValues = @json($chartDataValues ?? []);
-    const chartNotaValues = @json($chartNotaValues ?? []);
-
-    function renderDashboardChart() {
-        const chartElement = document.querySelector('#sales-line-chart');
-        if (!chartElement || chartElement.dataset.rendered === '1') {
-            return;
-        }
-
-        if (typeof ApexCharts === 'undefined') {
-            chartElement.innerHTML = '<div class="flex h-full min-h-[260px] items-center justify-center rounded-xl border border-outline-variant bg-surface-container-low text-sm font-semibold text-on-surface-variant">Grafik belum dimuat. Data ringkasan tetap tersedia.</div>';
-            return;
-        }
-
-        chartElement.dataset.rendered = '1';
-
-        const options = {
-            series: [
-                { name: 'Omset (Rp)', data: chartDataValues },
-                { name: 'Jumlah Nota', data: chartNotaValues }
-            ],
-            chart: {
-                height: 350,
-                type: 'line',
-                toolbar: { show: false },
-                animations: { enabled: false },
-                fontFamily: 'Inter, Arial, sans-serif'
-            },
-            stroke: { width: [3, 3], curve: 'straight' },
-            markers: { size: 3, hover: { size: 4 } },
-            xaxis: {
-                categories: chartDataLabels,
-                axisBorder: { show: false },
-                axisTicks: { show: false }
-            },
-            yaxis: [
-                {
-                    title: { text: 'Omset (Rupiah)' },
-                    labels: {
-                        formatter: function (val) {
-                            return 'Rp ' + (Number(val || 0) / 1000000).toFixed(1) + 'jt';
-                        }
-                    }
-                },
-                { opposite: true, title: { text: 'Nota' } }
-            ],
-            tooltip: {
-                shared: true,
-                intersect: false,
-                y: {
-                    formatter: function (value) {
-                        return Number(value || 0).toLocaleString('id-ID');
-                    }
-                }
-            },
-            legend: {
-                position: 'top',
-                horizontalAlign: 'right',
-                offsetY: -10
-            },
-            grid: { borderColor: '#f1f1f1' }
-        };
-
-        const chart = new ApexCharts(chartElement, options);
-        chart.render();
-    }
-
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', renderDashboardChart, { once: true });
-    } else {
-        renderDashboardChart();
-    }
-
-    window.addEventListener('load', function () {
-        if (typeof ApexCharts !== 'undefined') {
-            const chartElement = document.querySelector('#sales-line-chart');
-            if (chartElement && chartElement.dataset.rendered !== '1') {
-                chartElement.innerHTML = '';
-                renderDashboardChart();
-            }
-        }
-    }, { once: true });
-})();
-</script>
-@endpush

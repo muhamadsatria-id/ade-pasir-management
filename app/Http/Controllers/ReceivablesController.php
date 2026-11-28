@@ -35,7 +35,7 @@ class ReceivablesController extends Controller
         $statusFilter = trim((string) $request->query('status', 'belum_lunas'));
 
         if (! Schema::hasTable('tbl_penjualan')) {
-            return view('pages.receivables', [
+            return view('pages.receivables.index', [
                 'debts' => collect(),
                 'totalOutstanding' => 0,
                 'activeDebtors' => 0,
@@ -87,7 +87,7 @@ class ReceivablesController extends Controller
         $totalPaid = max(0, $totalDebtInitial - (int) (clone $baseTempo)->sum('sisa_piutang'));
         $recoveryRate = $totalDebtInitial > 0 ? round(($totalPaid / $totalDebtInitial) * 100, 1) : 0;
 
-        return view('pages.receivables', [
+        return view('pages.receivables.index', [
             'debts' => $debts,
             'totalOutstanding' => $totalOutstanding,
             'activeDebtors' => $activeDebtors,
@@ -147,7 +147,7 @@ class ReceivablesController extends Controller
             $debts = $this->allDebts($search, $statusFilter);
             $filename = 'Detail_Piutang_'.now()->format('Ymd_His').'.pdf';
 
-            $pdf = Pdf::loadView('pages.receivables_pdf', [
+            $pdf = Pdf::loadView('pages.receivables.pdf', [
                 'debts' => $debts,
                 'search' => $search,
                 'generatedAt' => now(),
@@ -349,6 +349,49 @@ class ReceivablesController extends Controller
             return redirect()
                 ->route('receivables.index')
                 ->withInput()
+                ->withErrors(['receivables_error' => $exception->getMessage()]);
+        }
+    }
+
+    public function destroyCicilan(int $id): RedirectResponse
+    {
+        DB::beginTransaction();
+
+        try {
+            $payment = ReceivablePayment::query()
+                ->lockForUpdate()
+                ->findOrFail($id);
+
+            $order = SalesOrder::query()
+                ->whereKey($payment->penjualan_id)
+                ->lockForUpdate()
+                ->firstOrFail();
+
+            if ($order->metode_bayar !== 'TEMPO') {
+                throw new RuntimeException('Nota ini bukan nota tempo.');
+            }
+
+            $payment->delete();
+
+            $netDebt = max(0, (int) $order->total_belanja - (int) ($order->refund_total ?? 0));
+            $totalPaid = (int) ReceivablePayment::query()
+                ->where('penjualan_id', $order->id)
+                ->sum('nominal');
+
+            $order->sisa_piutang = max(0, $netDebt - $totalPaid);
+            $order->status = $order->sisa_piutang === 0 ? 'Lunas' : 'Tempo';
+            $order->save();
+
+            DB::commit();
+
+            return redirect()
+                ->route('receivables.index')
+                ->with('success', 'Pembayaran cicilan dihapus. Sisa piutang dihitung ulang.');
+        } catch (\Throwable $exception) {
+            DB::rollBack();
+
+            return redirect()
+                ->route('receivables.index')
                 ->withErrors(['receivables_error' => $exception->getMessage()]);
         }
     }
