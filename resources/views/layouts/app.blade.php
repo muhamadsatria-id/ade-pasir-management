@@ -130,6 +130,16 @@
                     ['label' => 'Laporan Keuangan', 'icon' => 'monitoring', 'url' => '/reports', 'patterns' => ['reports*']],
                 ],
             ],
+            [
+                'label' => 'Armada & Keuangan',
+                'icon' => 'local_shipping',
+                'items' => [
+                    ['label' => 'Master Armada & Tujuan', 'icon' => 'directions_bus', 'url' => route('transportasi.index'), 'patterns' => ['transportasi*']],
+                    ['label' => 'Master Supir', 'icon' => 'person', 'url' => route('supir.index'), 'patterns' => ['supir*']],
+                    ['label' => 'Operasional Mobil', 'icon' => 'route', 'url' => route('operasional-mobil.index'), 'patterns' => ['operasional-mobil*']],
+                    ['label' => 'Cash Flow', 'icon' => 'account_balance', 'url' => route('cash-flow.index'), 'patterns' => ['cash-flow*']],
+                ],
+            ],
         ];
 
         $isActiveMenu = function (array $item): bool {
@@ -159,7 +169,7 @@
         </a>
         <div class="w-6 h-px bg-on-primary opacity-30"></div>
         <nav class="flex-1 flex flex-col items-center gap-2">
-            @php $railIcons = ['database', 'swap_horiz', 'inventory_2', 'bar_chart']; @endphp
+            @php $railIcons = ['database', 'swap_horiz', 'inventory_2', 'bar_chart', 'local_shipping']; @endphp
             @foreach ($menuGroups as $railIndex => $railGroup)
                 <a href="{{ url($railGroup['items'][0]['url']) }}" aria-label="{{ $railGroup['label'] }}" title="{{ $railGroup['label'] }}" class="w-9 h-9 rounded-sm {{ $isActiveGroup($railGroup) ? 'bg-primary-container text-on-primary-container' : 'text-inverse-primary hover:bg-secondary' }} flex items-center justify-center transition-colors">
                     <span class="material-symbols-outlined text-[20px]">{{ $railIcons[$railIndex] ?? $railGroup['icon'] }}</span>

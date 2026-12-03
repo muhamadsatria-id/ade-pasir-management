@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\AdjustmentController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataTagihanController;
 use App\Http\Controllers\InventoryReportController;
 use App\Http\Controllers\MasterManagementController;
+use App\Http\Controllers\OperasionalMobilController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProfileController;
@@ -16,6 +18,9 @@ use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RiwayatPembayaranController;
 use App\Http\Controllers\SalesController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\SupirController;
+use App\Http\Controllers\TransportasiController;
+use App\Http\Controllers\TujuanController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function (): void {
@@ -127,6 +132,30 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/inventory-report/export-excel', [InventoryReportController::class, 'export_excel'])->name('inventory_report.export_excel');
     Route::get('/inventory-report/export-pdf', [InventoryReportController::class, 'export_pdf'])->name('inventory_report.export_pdf');
     Route::get('/inventory-report/{id}', [InventoryReportController::class, 'show'])->whereNumber('id')->name('inventory_report.show');
+
+    Route::get('/transportasi', [TransportasiController::class, 'index'])->name('transportasi.index');
+    Route::post('/transportasi', [TransportasiController::class, 'store'])->name('transportasi.store');
+    Route::put('/transportasi/{transportasi}', [TransportasiController::class, 'update'])->name('transportasi.update');
+    Route::delete('/transportasi/{transportasi}', [TransportasiController::class, 'destroy'])->name('transportasi.destroy');
+    Route::post('/transportasi/{transportasi}/tarif', [TransportasiController::class, 'storeTarif'])->name('transportasi.tarif.store');
+    Route::delete('/transportasi/tarif/{tarif}', [TransportasiController::class, 'destroyTarif'])->name('transportasi.tarif.destroy');
+
+    Route::post('/tujuan', [TujuanController::class, 'store'])->name('tujuan.store');
+    Route::put('/tujuan/{tujuan}', [TujuanController::class, 'update'])->name('tujuan.update');
+    Route::delete('/tujuan/{tujuan}', [TujuanController::class, 'destroy'])->name('tujuan.destroy');
+
+    Route::get('/supir', [SupirController::class, 'index'])->name('supir.index');
+    Route::post('/supir', [SupirController::class, 'store'])->name('supir.store');
+    Route::put('/supir/{supir}', [SupirController::class, 'update'])->name('supir.update');
+    Route::delete('/supir/{supir}', [SupirController::class, 'destroy'])->name('supir.destroy');
+
+    Route::get('/operasional-mobil', [OperasionalMobilController::class, 'index'])->name('operasional-mobil.index');
+    Route::post('/operasional-mobil', [OperasionalMobilController::class, 'store'])->name('operasional-mobil.store');
+    Route::delete('/operasional-mobil/{operasionalMobil}', [OperasionalMobilController::class, 'destroy'])->name('operasional-mobil.destroy');
+
+    Route::get('/cash-flow', [CashFlowController::class, 'index'])->name('cash-flow.index');
+    Route::post('/cash-flow', [CashFlowController::class, 'store'])->name('cash-flow.store');
+    Route::delete('/cash-flow/{cashFlow}', [CashFlowController::class, 'destroy'])->name('cash-flow.destroy');
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
 
