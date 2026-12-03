@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Detail Data Tagihan ' . $tagihan->no_do . ' | Toko Bangunan 39')
+@section('title', 'Detail Data Tagihan ' . $tagihan->no_do . ' | TB Ade Pasir')
 
 @section('content')
 <div class="space-y-lg flex-1">

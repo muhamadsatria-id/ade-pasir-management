@@ -44,7 +44,7 @@
 <body>
     <div class="box">
         <h2>{{ $title }}</h2>
-        <p>TOKO BANGUNAN 39</p>
+        <p>TB ADE PASIR</p>
         <p>{{ now()->format('d M Y H:i:s') }}</p>
         <p>{{ $printerName }}</p><strong>Printer berhasil terhubung.</strong>
     </div>

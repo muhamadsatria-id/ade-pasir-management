@@ -242,7 +242,7 @@
 
         <div class="header-container">
             <div class="company-info">
-                <h1>Toko Bangunan 39</h1>
+                <h1>TB Ade Pasir</h1>
                 <p>Alamat: Jl. Pramuka Cikondang kota Sukabumi<br>No. Telp: 085659599869</p>
             </div>
             <div class="title-box">

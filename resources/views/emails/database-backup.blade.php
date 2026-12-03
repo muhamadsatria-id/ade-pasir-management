@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="id">
 <body style="font-family:Arial,sans-serif;color:#161a14">
-    <h2>Backup Database TB39</h2>
+    <h2>Backup Database TB Ade Pasir</h2>
     <p>Backup database berhasil dibuat.</p>
     <table>
         <tr><td><strong>Waktu backup</strong></td><td>: {{ $backupTime }}</td></tr>

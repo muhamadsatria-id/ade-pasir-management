@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Transaksi Baru | Toko Bangunan 39')
+@section('title', 'Transaksi Baru | TB Ade Pasir')
 
 @section('content')
 <div class="flex flex-col gap-lg w-full max-w-[1440px] mx-auto" id="pos-modal">

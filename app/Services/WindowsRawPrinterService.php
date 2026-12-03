@@ -13,7 +13,7 @@ class WindowsRawPrinterService
      * Tidak menambahkan form-feed, sehingga kertas continuous berhenti pada
      * akhir konten yang dikirim.
      */
-    public function print(?string $printerName, string $content, string $documentName = 'TB39 Print Job'): bool
+    public function print(?string $printerName, string $content, string $documentName = 'TB Ade Pasir Print Job'): bool
     {
         // Mode web tidak boleh menyentuh spooler/perintah OS. Pengiriman cetak
         // web akan dialihkan ke agen cetak lokal pada fase berikutnya.

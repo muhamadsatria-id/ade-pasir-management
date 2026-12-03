@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Pengaturan Sistem | Toko Bangunan 39')
+@section('title', 'Pengaturan Sistem | TB Ade Pasir')
 <!-- @section('page_title', 'Pengaturan Sistem') -->
 <!-- @section('active_page', 'settings') -->
 

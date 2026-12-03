@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
-    <title>Login | Toko Bangunan 39</title>
+    <title>Login | TB Ade Pasir</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <script id="tailwind-config">
         tailwind.config = {
@@ -127,7 +127,7 @@
             <div class="bg-surface-container-lowest border border-outline-variant shadow-lg rounded-md overflow-hidden animate-in fade-in zoom-in duration-500">
                 
                 <div class="p-lg text-center border-b border-outline-variant/30">
-                    <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">TB 39 Management</h1>
+                    <h1 class="font-headline-lg text-headline-lg text-primary tracking-tight">TB Ade Pasir Management</h1>
                     <p class="font-body-md text-body-md text-on-surface-variant mt-xs">Building Materials Sales Portal</p>
                 </div>
                 
@@ -193,7 +193,7 @@
             <a class="font-label-md text-label-md hover:text-on-surface transition-colors" href="#" onclick="return false;">System Status</a>
             <a class="font-label-md text-label-md hover:text-on-surface transition-colors" href="#" onclick="return false;">Contact Support</a>
         </div>
-        <p class="font-label-sm text-label-sm text-outline uppercase tracking-widest">© 2024 Toko Bangunan 39 Systems. All Rights Reserved.</p>
+        <p class="font-label-sm text-label-sm text-outline uppercase tracking-widest">© {{ date('Y') }} TB Ade Pasir Systems. All Rights Reserved.</p>
     </footer>
 
     <div class="fixed bottom-0 left-0 p-margin-desktop opacity-30 select-none pointer-events-none hidden lg:block">

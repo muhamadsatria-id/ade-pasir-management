@@ -48,7 +48,7 @@
 
     <header class="header">
         <div class="brand">
-            <h1>TOKO BANGUNAN 39</h1>
+            <h1>TB ADE PASIR</h1>
             <p>Jl Pramuka Cikondang Kota Sukabumi</p>
             <p>No. Telp: 085659599869</p>
         </div>

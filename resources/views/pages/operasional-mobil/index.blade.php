@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Log Operasional Mobil | Toko Bangunan 39')
+@section('title', 'Log Operasional Mobil | TB Ade Pasir')
 
 @section('content')
 {{-- Page Header --}}

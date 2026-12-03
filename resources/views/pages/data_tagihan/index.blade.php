@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Data Tagihan Sales | Toko Bangunan 39')
+@section('title', 'Data Tagihan Sales | TB Ade Pasir')
 
 @section('content')
 <!-- Wrapper Halaman Internal -->

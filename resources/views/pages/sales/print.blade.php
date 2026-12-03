@@ -46,14 +46,14 @@
         $netTotal = max(0, (int) $sale->total_belanja - $refundTotal);
     @endphp
     <div class="no-print no-print-box">
-        <strong>Modul Cetak Nota TB 39</strong><br><br>
+        <strong>Modul Cetak Nota TB Ade Pasir</strong><br><br>
         <button onclick="window.printContentSized()" class="btn">CETAK</button>
         <button onclick="window.close()" class="btn">TUTUP</button>
     </div>
 
     <main id="print-content">
     <div class="text-center">
-        <div class="bold" style="font-size:14px;">TOKO BANGUNAN 39</div>
+        <div class="bold" style="font-size:14px;">TB ADE PASIR</div>
         <div>Jl Pramuka Cikondang Kota Sukabumi</div>
         <div>No. Telp: 085659599869</div>
     </div>

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Cash Flow & Arus Kas Manajemen | Toko Bangunan 39')
+@section('title', 'Cash Flow & Arus Kas Manajemen | TB Ade Pasir')
 
 @section('content')
 @php

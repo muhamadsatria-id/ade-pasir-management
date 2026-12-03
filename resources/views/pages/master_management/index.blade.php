@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Master Management - Toko Bangunan 39')
+@section('title', 'Master Management - TB Ade Pasir')
 
 @section('content')
 <style>

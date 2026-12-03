@@ -95,9 +95,9 @@ class SettingsController extends Controller
 
         try {
             Mail::raw(
-                "Ini adalah email uji koneksi Gmail untuk aplikasi Toko Bangunan 39.\n\nWaktu uji: ".now()->format('d M Y H:i:s'),
+                "Ini adalah email uji koneksi Gmail untuk aplikasi TB Ade Pasir.\n\nWaktu uji: ".now()->format('d M Y H:i:s'),
                 function ($message) use ($recipient): void {
-                    $message->to($recipient)->subject('Uji Koneksi Email Backup TB39');
+                    $message->to($recipient)->subject('Uji Koneksi Email Backup TB Ade Pasir');
                 }
             );
         } catch (Throwable $exception) {
@@ -173,7 +173,7 @@ class SettingsController extends Controller
         }
 
         $folder = $desktop->selectExportFolder(
-            'Pilih Folder Data TB39',
+            'Pilih Folder Data TB Ade Pasir',
             $this->settingsMap()['data_directory'] ?? null
         );
 

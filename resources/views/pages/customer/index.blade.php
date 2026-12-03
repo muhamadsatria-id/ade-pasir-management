@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Master Pelanggan | Toko Bangunan 39')
+@section('title', 'Master Pelanggan | TB Ade Pasir')
 
 @section('content')
 {{-- Page Header --}}

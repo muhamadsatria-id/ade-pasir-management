@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard | Toko Bangunan 39')
+@section('title', 'Dashboard | TB Ade Pasir')
 @section('page_title', 'Dashboard')
 @section('active_page', 'dashboard')
 

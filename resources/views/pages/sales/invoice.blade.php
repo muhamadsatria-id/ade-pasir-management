@@ -318,7 +318,7 @@
             </div>
             @else
             <div class="company-info">
-                <h1>Toko Bangunan 39</h1>
+                <h1>TB Ade Pasir</h1>
                 <p>
                     Jl. Pramuka Cikondang Kota Sukabumi<br>
                     Telp: 085659599869
@@ -432,7 +432,7 @@
                     <td>
                         Disiapkan Oleh,
                         <div class="space"></div>
-                        <div class="line">Kasir TB 39</div>
+                        <div class="line">Kasir TB Ade Pasir</div>
                     </td>
                 </tr>
             </table>

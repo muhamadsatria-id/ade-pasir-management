@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Edit Profil | Toko Bangunan 39')
+@section('title', 'Edit Profil | TB Ade Pasir')
 @section('page_title', 'Edit Profil')
 
 @section('content')

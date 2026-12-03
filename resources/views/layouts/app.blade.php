@@ -4,7 +4,7 @@
     <meta charset="utf-8"/>
     <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>@yield('title', 'Toko Bangunan 39')</title>
+    <title>@yield('title', 'TB Ade Pasir')</title>
     @vite([
         'resources/css/app.css',
         'resources/js/app.js',
@@ -185,7 +185,7 @@
         <div class="px-lg mb-lg">
             <div class="flex items-center gap-md">
                 <div class="min-w-0">
-                    <h1 class="font-headline-md text-headline-md font-bold text-primary leading-tight truncate">TB 39 Management</h1>
+                    <h1 class="font-headline-md text-headline-md font-bold text-primary leading-tight truncate">TB Ade Pasir Management</h1>
                     <p class="font-label-md text-[10px] text-on-surface-variant uppercase tracking-widest truncate">Building Materials</p>
                 </div>
             </div>
@@ -223,7 +223,7 @@
                         <span class="material-symbols-outlined">architecture</span>
                     </div>
                     <div>
-                        <h1 class="font-headline-md text-headline-md font-bold text-primary leading-tight">TB 39</h1>
+                        <h1 class="font-headline-md text-headline-md font-bold text-primary leading-tight">TB Ade Pasir</h1>
                         <p class="font-label-md text-[10px] text-on-surface-variant uppercase tracking-widest">Management</p>
                     </div>
                 </div>
@@ -275,7 +275,7 @@
                 </button>
                 <div class="min-w-0">
                     <!-- <h2 class="font-headline text-title-md text-on-surface leading-tight truncate">@yield('page_title', 'Dashboard')</h2>
-                    <p class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider truncate">Toko Bangunan 39</p> -->
+                    <p class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider truncate">TB Ade Pasir</p> -->
                 </div>
             </div>
             <div class="flex items-center gap-4 shrink-0">

@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'History Print | Toko Bangunan 39')
+@section('title', 'History Print | TB Ade Pasir')
 
 @section('content')
 <div class="space-y-lg flex-1">

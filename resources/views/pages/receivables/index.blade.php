@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Receivables Ledger | Toko Bangunan 39')
+@section('title', 'Receivables Ledger | TB Ade Pasir')
 
 @section('content')
 <!-- Wrapper Halaman Internal -->

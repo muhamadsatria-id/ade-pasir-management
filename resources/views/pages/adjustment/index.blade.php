@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Stock Adjustment | Toko Bangunan 39')
+@section('title', 'Stock Adjustment | TB Ade Pasir')
 
 @section('content')
 <div class="flex flex-col gap-md w-full max-w-[1440px] mx-auto">

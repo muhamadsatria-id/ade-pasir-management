@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
-    <title>@yield('title', 'Terjadi Gangguan') — TB 39 Management</title>
+    <title>@yield('title', 'Terjadi Gangguan') — TB Ade Pasir Management</title>
     @vite(['resources/css/app.css'])
 </head>
 
@@ -45,7 +45,7 @@
                 </div>
 
             </div>
-            <p class="text-center font-body text-body-sm text-on-surface-variant mt-5 p-4">TB 39 Management — Toko Bangunan 39</p>
+            <p class="text-center font-body text-body-sm text-on-surface-variant mt-5 p-4">TB Ade Pasir Management — TB Ade Pasir</p>
         </section>
         
     </main>

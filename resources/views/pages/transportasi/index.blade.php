@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Master Armada & Tujuan | Toko Bangunan 39')
+@section('title', 'Master Armada & Tujuan | TB Ade Pasir')
 
 @section('content')
 {{-- Page Header --}}

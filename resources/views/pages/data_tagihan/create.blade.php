@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Buat Data Tagihan Sales | Toko Bangunan 39')
+@section('title', 'Buat Data Tagihan Sales | TB Ade Pasir')
 
 @section('content')
 <div class="space-y-lg flex-1">

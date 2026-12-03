@@ -35,7 +35,7 @@ class NativeAppServiceProvider implements ProvidesPhpIni
         }
 
         Window::open()
-            ->title('Toko Bangunan')
+            ->title('TB Ade Pasir')
             ->width(1280)
             ->height(800)
             ->minWidth(1024)

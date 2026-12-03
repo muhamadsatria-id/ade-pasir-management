@@ -89,7 +89,7 @@
     </div>
 
     <div class="brand-section">
-        <div class="brand-name">TOKO BANGUNAN 39</div> <div class="invoice-title-right">
+        <div class="brand-name">TB ADE PASIR</div> <div class="invoice-title-right">
             <div class="main-title">INVOICE</div>
             <div class="invoice-number">{{ $purchase->no_invoice }}</div>
         </div>

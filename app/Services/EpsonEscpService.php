@@ -24,7 +24,7 @@ class EpsonEscpService
         $bigOff = "\x1B\x48\x1B\x57\x00\x1B\x77\x00";
 
         // Baris ini ukurannya besar (Double Width), jadi dalam Condensed Mode total lebarnya 66 karakter double-width (32 + 34)
-        $out[] = $bigOn . $this->pad('TOKO BANGUNAN 39', 32) . $this->pad('Faktur/Surat Jalan', 34, ' ', STR_PAD_LEFT) . $bigOff;
+        $out[] = $bigOn . $this->pad('TB ADE PASIR', 32) . $this->pad('Faktur/Surat Jalan', 34, ' ', STR_PAD_LEFT) . $bigOff;
         
         // Baris di bawahnya menggunakan normal-condensed (Total 132 karakter: 70 + 62)
         $out[] = $this->pad('Jl. Pramuka Cikondang Kota Sukabumi', 70) . $this->pad('No. ' . ($sale['no_invoice'] ?? '-'), 62, ' ', STR_PAD_LEFT);
@@ -248,7 +248,7 @@ class EpsonEscpService
             $bigOff = "\x1B\x48\x1B\x57\x00\x1B\x77\x00";
 
             // Baris ini ukurannya besar (Double Width), jadi dalam Condensed Mode total lebarnya 66 karakter double-width (32 + 34)
-            $out[] = $bigOn . $this->pad('TOKO BANGUNAN 39', 32) . $this->pad('Surat Jalan / Faktur', 34, ' ', STR_PAD_LEFT) . $bigOff;
+            $out[] = $bigOn . $this->pad('TB ADE PASIR', 32) . $this->pad('Surat Jalan / Faktur', 34, ' ', STR_PAD_LEFT) . $bigOff;
             
             // Baris di bawahnya menggunakan normal-condensed (Total 132 karakter: 70 + 62)
             $out[] = $this->pad('Jl. Pramuka Cikondang Kota Sukabumi', 70) . $this->pad($labels[$copy] ?? ('SALINAN ' . ($copy + 1)), 62, ' ', STR_PAD_LEFT);
@@ -332,7 +332,7 @@ class EpsonEscpService
             $out[] = '';
             $out[] = '     ' . $this->pad('(____________________)', 36, ' ', STR_PAD_BOTH) . 
                      '     ' . $this->pad('(____________________)', 36, ' ', STR_PAD_BOTH) . 
-                     '     ' . $this->pad('Kasir TB 39', 36, ' ', STR_PAD_BOTH);
+                     '     ' . $this->pad('Kasir TB Ade Pasir', 36, ' ', STR_PAD_BOTH);
 
             // Kembalikan ke mode normal di akhir rangkap (Condensed OFF \x12, Jarak Baris Normal \x1B\x32)
             $out[] = "\x12\x1B\x32";

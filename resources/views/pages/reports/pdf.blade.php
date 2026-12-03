@@ -140,7 +140,7 @@
 
     <div class="header">
         <h1 class="title">Laporan Profitabilitas & Margin</h1>
-        <p class="subtitle">Unit Bisnis: Toko Bangunan 39 — Audit Dokumen Historis</p>
+        <p class="subtitle">Unit Bisnis: TB Ade Pasir — Audit Dokumen Historis</p>
         <div class="meta-info">
             Periode: <strong>{{ \Carbon\Carbon::parse($startDate)->format('d M Y') }}</strong> s/d <strong>{{ \Carbon\Carbon::parse($endDate)->format('d M Y') }}</strong>
             &nbsp;•&nbsp; Segmen: <strong>{{ strtoupper($kategoriPelanggan) }}</strong>
