@@ -150,7 +150,7 @@
                     <div class="flex gap-1 rounded bg-surface-container-low p-1" id="kategori-toggle">
                         <input type="hidden" name="kategori" id="kategori_input" value="Normal">
 
-                        <button
+                        <!-- <button
                             type="button"
                             data-category="Normal"
                             class="kategori-button flex-1 rounded bg-primary py-2 font-label text-label-lg text-on-primary transition-all cursor-pointer"
@@ -158,7 +158,7 @@
                             aria-pressed="true"
                         >
                             NORMAL
-                        </button>
+                        </button> -->
 
                         <button
                             type="button"
