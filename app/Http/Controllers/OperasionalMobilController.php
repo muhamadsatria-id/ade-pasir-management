@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\CashFlow;
+use App\Models\DeliveryOrder;
 use App\Models\OperasionalMobil;
 use App\Models\Supir;
 use App\Models\Transportasi;
@@ -24,7 +25,7 @@ class OperasionalMobilController extends Controller
         $range = $this->parseBulan($bulan);
 
         $operasionalMobil = OperasionalMobil::query()
-            ->with(['transportasi', 'supir', 'tujuan'])
+            ->with(['transportasi', 'supir', 'tujuan', 'suratJalans'])
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($subQuery) use ($search): void {
                     $subQuery->where('kode_trip', 'like', '%'.$search.'%')
@@ -43,6 +44,20 @@ class OperasionalMobilController extends Controller
         $supirs = Supir::orderBy('nama')->get();
         $tujuans = Tujuan::where('aktif', true)->orderBy('nama_tujuan')->get();
         $tarifs = TransportasiTarif::all();
+        $suratJalans = DeliveryOrder::query()
+            ->leftJoin('tbl_penjualan as p', 'p.id', '=', 'tbl_surat_jalan.penjualan_id')
+            ->select([
+                'tbl_surat_jalan.id',
+                'tbl_surat_jalan.no_surat_jalan',
+                'tbl_surat_jalan.status',
+                'tbl_surat_jalan.tgl_terbit',
+                'p.no_invoice',
+                'p.nama_pelanggan',
+            ])
+            ->orderByDesc('tbl_surat_jalan.tgl_terbit')
+            ->orderByDesc('tbl_surat_jalan.id')
+            ->limit(200)
+            ->get();
 
         return view('pages.operasional-mobil.index', compact(
             'operasionalMobil',
@@ -51,7 +66,8 @@ class OperasionalMobilController extends Controller
             'transportasis',
             'supirs',
             'tujuans',
-            'tarifs'
+            'tarifs',
+            'suratJalans'
         ));
     }
 
@@ -73,6 +89,8 @@ class OperasionalMobilController extends Controller
             'biaya_tambahan' => ['nullable', 'numeric', 'min:0'],
             'no_referensi' => ['nullable', 'string', 'max:100'],
             'catatan' => ['nullable', 'string'],
+            'surat_jalan_ids' => ['nullable', 'array'],
+            'surat_jalan_ids.*' => ['integer', 'exists:tbl_surat_jalan,id'],
         ]);
 
         $transportasi = Transportasi::findOrFail($validated['transportasi_id']);
@@ -110,13 +128,15 @@ class OperasionalMobilController extends Controller
             $cashFlow = CashFlow::create([
                 'tanggal' => $validated['tanggal'],
                 'tipe' => CashFlow::TYPE_MOBIL,
+                'kategori' => CashFlow::CATEGORY_OPERASIONAL_MOBIL,
+                'sub_kategori' => 'Uang Solar & Jalan',
                 'keterangan' => "Trip {$kodeTrip} ({$tujuan->nama_tujuan}) - Supir: {$supir->nama}",
                 'nominal' => $totalBiaya,
                 'sumber' => 'Operasional Mobil - '.$transportasi->nopol,
                 'detail' => $detail,
             ]);
 
-            OperasionalMobil::create([
+            $trip = OperasionalMobil::create([
                 'kode_trip' => $kodeTrip,
                 'tanggal' => $validated['tanggal'],
                 'transportasi_id' => $transportasi->id,
@@ -131,10 +151,22 @@ class OperasionalMobilController extends Controller
                 'cash_flow_id' => $cashFlow->id,
             ]);
 
+            $suratJalanIds = collect($validated['surat_jalan_ids'] ?? [])
+                ->filter(fn ($id) => is_numeric($id) && (int) $id > 0)
+                ->map(fn ($id) => (int) $id)
+                ->unique()
+                ->values()
+                ->all();
+
+            if ($suratJalanIds !== []) {
+                $trip->suratJalans()->sync($suratJalanIds);
+            }
+
             $audit->log('operasional_mobil.create', $kodeTrip, 'Trip operasional mobil dicatat dan cash flow dibuat.', [
                 'cash_flow_id' => $cashFlow->id,
                 'nopol' => $transportasi->nopol,
                 'total_biaya' => $totalBiaya,
+                'surat_jalan_ids' => $suratJalanIds,
             ]);
 
             return $kodeTrip;
@@ -150,6 +182,7 @@ class OperasionalMobilController extends Controller
         DB::transaction(function () use ($operasionalMobil, $audit, $kodeTrip): void {
             $cashFlow = $operasionalMobil->cashFlow;
 
+            $operasionalMobil->suratJalans()->detach();
             $operasionalMobil->delete();
             $cashFlow?->delete();
 

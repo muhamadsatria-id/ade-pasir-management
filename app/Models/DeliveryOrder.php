@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class DeliveryOrder extends Model
@@ -63,5 +64,11 @@ class DeliveryOrder extends Model
     public function details(): HasMany
     {
         return $this->hasMany(DeliveryOrderDetail::class, 'surat_jalan_id');
+    }
+
+    public function operasionalMobils(): BelongsToMany
+    {
+        return $this->belongsToMany(OperasionalMobil::class, 'tbl_operasional_mobil_surat_jalan', 'surat_jalan_id', 'operasional_mobil_id')
+            ->withTimestamps();
     }
 }

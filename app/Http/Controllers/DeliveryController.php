@@ -258,6 +258,8 @@ class DeliveryController extends Controller
                 ]);
             }
 
+            $this->syncSalesOrderQtyTerkirim((int) $validated['penjualan_id']);
+
             return $delivery;
         }, 3);
 
@@ -361,6 +363,41 @@ class DeliveryController extends Controller
             ->orderByDesc('p.tgl_transaksi')
             ->limit(250)
             ->get();
+    }
+
+    private function syncSalesOrderQtyTerkirim(int $penjualanId): void
+    {
+        $sentByCode = DB::table('tbl_surat_jalan_detail as sd')
+            ->join('tbl_surat_jalan as sj', 'sj.id', '=', 'sd.surat_jalan_id')
+            ->where('sj.penjualan_id', $penjualanId)
+            ->selectRaw('sd.kode_barang, SUM(sd.qty_kirim) as total_sent')
+            ->groupBy('sd.kode_barang')
+            ->pluck('total_sent', 'kode_barang');
+
+        $detailRows = DB::table('tbl_penjualan_detail')
+            ->where('penjualan_id', $penjualanId)
+            ->orderBy('id')
+            ->lockForUpdate()
+            ->get(['id', 'kode_barang', 'qty', 'qty_terkirim']);
+
+        $allocated = [];
+        foreach ($detailRows as $row) {
+            $code = (string) $row->kode_barang;
+            $totalSent = (float) ($sentByCode[$code] ?? 0);
+            $alreadyAllocated = (float) ($allocated[$code] ?? 0);
+            $availableForRow = max(0, $totalSent - $alreadyAllocated);
+            $newQtyTerkirim = min((float) $row->qty, $availableForRow);
+            $allocated[$code] = $alreadyAllocated + $newQtyTerkirim;
+
+            if ((float) $row->qty_terkirim !== $newQtyTerkirim) {
+                DB::table('tbl_penjualan_detail')
+                    ->where('id', $row->id)
+                    ->update([
+                        'qty_terkirim' => $newQtyTerkirim,
+                        'updated_at' => now(),
+                    ]);
+            }
+        }
     }
 
     private function remainingItemsForInvoice(int $invoiceId): Collection

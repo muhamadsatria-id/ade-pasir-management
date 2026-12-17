@@ -6,8 +6,10 @@ use App\Http\Controllers\CashFlowController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DataTagihanController;
+use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\InventoryReportController;
 use App\Http\Controllers\MasterManagementController;
+use App\Http\Controllers\MaintenanceMobilController;
 use App\Http\Controllers\OperasionalMobilController;
 use App\Http\Controllers\PricingController;
 use App\Http\Controllers\ProductController;
@@ -124,9 +126,17 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/data-tagihan/{id}/settle', [DataTagihanController::class, 'processSettlement'])->whereNumber('id')->name('data-tagihan.process_settlement');
     Route::delete('/data-tagihan/{id}', [DataTagihanController::class, 'destroy'])->whereNumber('id')->name('data-tagihan.destroy');
 
+    Route::get('/delivery', [DeliveryController::class, 'index'])->name('delivery.index');
+    Route::get('/delivery/invoice/{id}', [DeliveryController::class, 'getInvoiceDetail'])->whereNumber('id')->name('delivery.invoice');
+    Route::post('/delivery', [DeliveryController::class, 'store'])->name('delivery.store');
+    Route::get('/delivery/{id}', [DeliveryController::class, 'show'])->whereNumber('id')->name('delivery.show');
+    Route::patch('/delivery/{id}/status', [DeliveryController::class, 'updateStatus'])->whereNumber('id')->name('delivery.status');
+    Route::get('/delivery/{id}/print', [DeliveryController::class, 'print'])->whereNumber('id')->name('delivery.print');
+
     Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export-pdf', [ReportController::class, 'exportPdf'])->name('reports.export_pdf');
     Route::get('/reports/export-excel', [ReportController::class, 'exportExcel'])->name('reports.export_excel');
+    Route::get('/reports/financial-summary', [ReportController::class, 'financialSummary'])->name('reports.financial-summary');
 
     Route::get('/inventory-report', [InventoryReportController::class, 'index'])->name('inventory_report.index');
     Route::get('/inventory-report/export-excel', [InventoryReportController::class, 'export_excel'])->name('inventory_report.export_excel');
@@ -152,6 +162,10 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/operasional-mobil', [OperasionalMobilController::class, 'index'])->name('operasional-mobil.index');
     Route::post('/operasional-mobil', [OperasionalMobilController::class, 'store'])->name('operasional-mobil.store');
     Route::delete('/operasional-mobil/{operasionalMobil}', [OperasionalMobilController::class, 'destroy'])->name('operasional-mobil.destroy');
+
+    Route::get('/maintenance-mobil', [MaintenanceMobilController::class, 'index'])->name('maintenance-mobil.index');
+    Route::post('/maintenance-mobil', [MaintenanceMobilController::class, 'store'])->name('maintenance-mobil.store');
+    Route::delete('/maintenance-mobil/{maintenanceMobil}', [MaintenanceMobilController::class, 'destroy'])->name('maintenance-mobil.destroy');
 
     Route::get('/cash-flow', [CashFlowController::class, 'index'])->name('cash-flow.index');
     Route::post('/cash-flow', [CashFlowController::class, 'store'])->name('cash-flow.store');

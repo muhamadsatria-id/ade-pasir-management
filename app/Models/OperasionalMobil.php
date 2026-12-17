@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class OperasionalMobil extends Model
 {
@@ -53,5 +54,11 @@ class OperasionalMobil extends Model
     public function cashFlow(): BelongsTo
     {
         return $this->belongsTo(CashFlow::class, 'cash_flow_id');
+    }
+
+    public function suratJalans(): BelongsToMany
+    {
+        return $this->belongsToMany(DeliveryOrder::class, 'tbl_operasional_mobil_surat_jalan', 'operasional_mobil_id', 'surat_jalan_id')
+            ->withTimestamps();
     }
 }

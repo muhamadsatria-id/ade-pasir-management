@@ -7,6 +7,7 @@
     $activeQuery = request()->query();
     $selectedKategori = request('kategori_pelanggan', $kategoriPelanggan ?? 'all');
     $selectedMetode = request('metode_bayar', $metodeBayar ?? 'all');
+    $selectedChannel = strtoupper((string) request('channel', $channel ?? 'ALL'));
     $sumOmset = 0;
     $sumModal = 0;
     $sumLaba = 0;
@@ -37,7 +38,7 @@
     @endif
 
     <section aria-label="Filter Laporan Keuangan" class="bg-surface-container-lowest border border-outline-variant rounded-md p-md">
-        <form method="GET" action="{{ route('reports.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-md items-end">
+        <form method="GET" action="{{ route('reports.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-md items-end">
             <div class="flex flex-col gap-1.5 min-w-0">
                 <label for="start_date" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Tanggal Mulai</label>
                 <input id="start_date" name="start_date" value="{{ request('start_date', $startDate ?? $defaultStartDate) }}" type="date"
@@ -65,6 +66,15 @@
                     <option value="all" @selected($selectedMetode === 'all')>Semua Metode</option>
                     <option value="cash" @selected(strtolower($selectedMetode) === 'cash')>Cash</option>
                     <option value="tempo" @selected(strtolower($selectedMetode) === 'tempo')>Tempo</option>
+                </select>
+            </div>
+            <div class="flex flex-col gap-1.5 min-w-0">
+                <label for="channel" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Kanal Penjualan</label>
+                <select id="channel" name="channel"
+                    class="w-full h-10 rounded bg-surface-container-low border border-outline-variant pl-3 pr-8 font-body text-body-sm text-on-surface focus:bg-surface-container-lowest focus:border-primary focus:ring-1 focus:ring-primary">
+                    <option value="ALL" @selected($selectedChannel === 'ALL')>Semua Kanal</option>
+                    <option value="TOKO" @selected($selectedChannel === 'TOKO')>Toko</option>
+                    <option value="MOBIL" @selected($selectedChannel === 'MOBIL')>Mobil</option>
                 </select>
             </div>
             <button type="submit" class="w-full h-10 inline-flex items-center justify-center gap-1.5 rounded bg-primary px-4 text-on-primary hover:bg-secondary transition-colors">
@@ -124,6 +134,25 @@
             </div>
         </div>
     </div> -->
+
+    <section aria-label="Laporan Keuangan 3 Level" class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
+        <div class="px-4 py-3 border-b border-outline-variant bg-surface-container-low flex flex-wrap items-center justify-between gap-3">
+            <div>
+                <h2 class="font-headline text-title-md text-on-surface">Laporan Keuangan 3 Level</h2>
+                <p class="font-body text-body-sm text-on-surface-variant mt-0.5">Ringkasan Toko, Mobil, dan Final Gabungan sesuai rentang tanggal aktif.</p>
+            </div>
+            <div class="inline-flex p-1 bg-surface-container-high rounded gap-1">
+                <button type="button" class="fin-tab px-3 py-1.5 rounded font-label text-label-md bg-primary text-on-primary" data-fin-tab="toko" onclick="switchFinTab('toko')">Toko</button>
+                <button type="button" class="fin-tab px-3 py-1.5 rounded font-label text-label-md text-on-surface-variant" data-fin-tab="mobil" onclick="switchFinTab('mobil')">Mobil</button>
+                <button type="button" class="fin-tab px-3 py-1.5 rounded font-label text-label-md text-on-surface-variant" data-fin-tab="final" onclick="switchFinTab('final')">Final Gabungan</button>
+            </div>
+        </div>
+        <div id="fin-report-loading" class="px-4 py-8 text-center font-body text-body-sm text-on-surface-variant">Memuat ringkasan laporan...</div>
+        <div id="fin-report-error" class="hidden px-4 py-6 text-center font-body text-body-sm text-error">Gagal memuat ringkasan laporan.</div>
+        <div id="fin-panel-toko" class="hidden p-4 space-y-4"></div>
+        <div id="fin-panel-mobil" class="hidden p-4 space-y-4"></div>
+        <div id="fin-panel-final" class="hidden p-4 space-y-4"></div>
+    </section>
 
     <section aria-label="Detail Profitabilitas Nota" class="bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden flex flex-col">
         <header class="p-md border-b border-outline-variant bg-surface-container-low/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-md">
@@ -354,5 +383,128 @@
             paymentForm.submit();
         });
     }
+
+    const finStart = @json($startDate ?? $defaultStartDate);
+    const finEnd = @json($endDate ?? $defaultEndDate);
+    const finUrl = @json(route('reports.financial-summary'));
+
+    function rupiah(n) {
+        return 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+    }
+
+    function switchFinTab(tab) {
+        ['toko', 'mobil', 'final'].forEach((name) => {
+            const panel = document.getElementById('fin-panel-' + name);
+            const btn = document.querySelector('[data-fin-tab="' + name + '"]');
+            if (panel) panel.classList.toggle('hidden', name !== tab);
+            if (btn) {
+                btn.classList.toggle('bg-primary', name === tab);
+                btn.classList.toggle('text-on-primary', name === tab);
+                btn.classList.toggle('text-on-surface-variant', name !== tab);
+            }
+        });
+    }
+
+    function renderToko(data) {
+        const p = data.pengeluaran || {};
+        const items = (p.operasional_toko_items || []).map((i) => `
+            <tr><td class="px-3 py-2 font-mono text-mono-sm tabular-nums">${(i.tanggal || '').toString().slice(0,10)}</td><td class="px-3 py-2 font-body text-body-sm">${i.sub_kategori || '-'}</td><td class="px-3 py-2 font-body text-body-sm">${i.keterangan || '-'}</td><td class="px-3 py-2 text-right font-mono text-mono-sm tabular-nums">${rupiah(i.nominal)}</td></tr>
+        `).join('') || '<tr><td colspan="4" class="px-3 py-6 text-center font-body text-body-sm text-on-surface-variant">Belum ada item operasional toko.</td></tr>';
+        return `
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-4"><p class="font-label text-label-md text-on-surface-variant">Kas Masuk</p><p class="font-mono text-headline-md font-semibold tabular-nums">${rupiah(data.kas_masuk)}</p><p class="font-body text-body-sm text-on-surface-variant">Tunai ${rupiah(data.kas_masuk_tunai)} · Cicilan ${rupiah(data.kas_masuk_cicilan)}</p></article>
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-4"><p class="font-label text-label-md text-on-surface-variant">Laba Kotor Penjualan</p><p class="font-mono text-headline-md font-semibold tabular-nums">${rupiah(data.laba_kotor_penjualan)}</p><p class="font-body text-body-sm text-on-surface-variant">Net ${rupiah(data.net_sales)} · HPP ${rupiah(data.total_hpp)}</p></article>
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-4"><p class="font-label text-label-md text-on-surface-variant">Total Pengeluaran</p><p class="font-mono text-headline-md font-semibold tabular-nums">${rupiah(data.total_pengeluaran_toko)}</p></article>
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-4"><p class="font-label text-label-md text-on-surface-variant">Laba Bersih Cash Flow</p><p class="font-mono text-headline-md font-semibold tabular-nums">${rupiah(data.laba_bersih_cash_flow)}</p></article>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="border border-outline-variant rounded-md overflow-hidden"><div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant"><h3 class="font-label text-label-lg text-on-surface">Rincian Pengeluaran Toko</h3></div><div class="divide-y divide-outline-variant">
+                <div class="px-4 py-3 flex justify-between gap-4"><span class="font-body text-body-sm">Restok barang (pembayaran supplier)</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(p.restok_barang_pembayaran_supplier)}</span></div>
+                <div class="px-4 py-3 flex justify-between gap-4"><span class="font-body text-body-sm">Restok barang (manual)</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(p.restok_barang_manual_cashflow)}</span></div>
+                <div class="px-4 py-3 flex justify-between gap-4"><span class="font-body text-body-sm">Salary karyawan</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(p.salary_karyawan)}</span></div>
+                <div class="px-4 py-3 flex justify-between gap-4"><span class="font-body text-body-sm">Hutang</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(p.hutang)}</span></div>
+                <div class="px-4 py-3 flex justify-between gap-4"><span class="font-body text-body-sm">Operasional toko</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(p.operasional_toko)}</span></div>
+                <div class="px-4 py-3 flex justify-between gap-4"><span class="font-body text-body-sm">Biaya lainnya</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(p.biaya_lainnya)}</span></div>
+            </div></div>
+            <div class="border border-outline-variant rounded-md overflow-hidden"><div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant"><h3 class="font-label text-label-lg text-on-surface">Detail Operasional Toko</h3></div><div class="max-h-[260px] overflow-auto"><table class="w-full text-left border-collapse"><thead class="sticky top-0 bg-surface-container-low"><tr class="border-b border-outline-variant"><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Tanggal</th><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Sub Kategori</th><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Keterangan</th><th class="px-3 py-2 text-right font-label text-label-sm text-on-surface-variant">Nominal</th></tr></thead><tbody class="divide-y divide-outline-variant">${items}</tbody></table></div></div>
+        </div>`;
+    }
+
+    function renderMobil(data) {
+        const p = data.pengeluaran || {};
+        const op = p.operasional_mobil || {};
+        const mt = p.maintenance_mobil || {};
+        const byJenis = mt.by_jenis || {};
+        const mItems = (mt.items || []).map((i) => `
+            <tr><td class="px-3 py-2 font-mono text-mono-sm tabular-nums">${(i.tanggal || '').toString().slice(0,10)}</td><td class="px-3 py-2 font-body text-body-sm">${i.jenis_maintenance || '-'}</td><td class="px-3 py-2 font-body text-body-sm">${i.nopol || '-'}</td><td class="px-3 py-2 font-body text-body-sm">${i.keterangan || '-'}</td><td class="px-3 py-2 text-right font-mono text-mono-sm tabular-nums">${rupiah(i.nominal)}</td></tr>
+        `).join('') || '<tr><td colspan="5" class="px-3 py-6 text-center font-body text-body-sm text-on-surface-variant">Belum ada data maintenance mobil.</td></tr>';
+        return `
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-4"><p class="font-label text-label-md text-on-surface-variant">Kas Masuk</p><p class="font-mono text-headline-md font-semibold tabular-nums">${rupiah(data.kas_masuk)}</p><p class="font-body text-body-sm text-on-surface-variant">Tunai ${rupiah(data.kas_masuk_tunai)} · Cicilan ${rupiah(data.kas_masuk_cicilan)}</p></article>
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-4"><p class="font-label text-label-md text-on-surface-variant">Laba Kotor Mobil</p><p class="font-mono text-headline-md font-semibold tabular-nums">${rupiah(data.laba_kotor_mobil)}</p><p class="font-body text-body-sm text-on-surface-variant">Net ${rupiah(data.net_sales)} · HPP ${rupiah(data.total_hpp)}</p></article>
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-4"><p class="font-label text-label-md text-on-surface-variant">Total Pengeluaran Mobil</p><p class="font-mono text-headline-md font-semibold tabular-nums">${rupiah(data.total_pengeluaran_mobil)}</p></article>
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-4"><p class="font-label text-label-md text-on-surface-variant">Laba Bersih / Profit Mobil</p><p class="font-mono text-headline-md font-semibold tabular-nums">${rupiah(data.laba_bersih_cash_flow)}</p><p class="font-body text-body-sm text-on-surface-variant">Profit mobil: ${rupiah(data.profit_mobil)}</p></article>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="border border-outline-variant rounded-md overflow-hidden"><div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant"><h3 class="font-label text-label-lg text-on-surface">Rincian Operasional Armada</h3></div><div class="divide-y divide-outline-variant">
+                <div class="px-4 py-3 flex justify-between gap-4"><span class="font-body text-body-sm">Uang solar</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(op.total_uang_solar)}</span></div>
+                <div class="px-4 py-3 flex justify-between gap-4"><span class="font-body text-body-sm">Uang jalan</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(op.total_uang_jalan)}</span></div>
+                <div class="px-4 py-3 flex justify-between gap-4"><span class="font-body text-body-sm">Biaya tambahan</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(op.total_biaya_tambahan)}</span></div>
+                <div class="px-4 py-3 flex justify-between gap-4 font-label"><span>Total operasional</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(op.total)}</span></div>
+            </div></div>
+            <div class="border border-outline-variant rounded-md overflow-hidden"><div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant"><h3 class="font-label text-label-lg text-on-surface">Rekap Maintenance Mobil</h3></div><div class="divide-y divide-outline-variant">
+                ${['Ban','Oli','Cairan Rem','Cairan Coolant','Lainnya'].map((k) => `<div class="px-4 py-3 flex justify-between gap-4"><span class="font-body text-body-sm">${k}</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(byJenis[k] || 0)}</span></div>`).join('')}
+                <div class="px-4 py-3 flex justify-between gap-4 font-label"><span>Total maintenance</span><span class="font-mono text-mono-sm tabular-nums">${rupiah(mt.total)}</span></div>
+            </div></div>
+        </div>
+        <div class="border border-outline-variant rounded-md overflow-hidden"><div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant"><h3 class="font-label text-label-lg text-on-surface">Detail Maintenance Mobil</h3></div><div class="max-h-[260px] overflow-auto"><table class="w-full text-left border-collapse"><thead class="sticky top-0 bg-surface-container-low"><tr class="border-b border-outline-variant"><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Tanggal</th><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Jenis</th><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Armada</th><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Keterangan</th><th class="px-3 py-2 text-right font-label text-label-sm text-on-surface-variant">Nominal</th></tr></thead><tbody class="divide-y divide-outline-variant">${mItems}</tbody></table></div></div>`;
+    }
+
+    function renderFinal(data) {
+        const g = data.gabungan || {};
+        const toko = data.toko || {};
+        const mobil = data.mobil || {};
+        const umum = data.biaya_umum_pajak || {};
+        return `
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-4"><p class="font-label text-label-md text-on-surface-variant">Total Kas Masuk</p><p class="font-mono text-headline-md font-semibold tabular-nums">${rupiah(g.total_kas_masuk)}</p><p class="font-body text-body-sm text-on-surface-variant">Toko ${rupiah(toko.kas_masuk)} · Mobil ${rupiah(mobil.kas_masuk)}</p></article>
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-4"><p class="font-label text-label-md text-on-surface-variant">Total Pengeluaran</p><p class="font-mono text-headline-md font-semibold tabular-nums">${rupiah(g.total_pengeluaran)}</p><p class="font-body text-body-sm text-on-surface-variant">Umum/Pajak ${rupiah(umum.total)}</p></article>
+            <article class="bg-surface-container-low border border-outline-variant rounded-md p-4"><p class="font-label text-label-md text-on-surface-variant">Laba Bersih Cash Flow Final</p><p class="font-mono text-headline-md font-semibold tabular-nums">${rupiah(g.laba_bersih_cash_flow_final)}</p></article>
+        </div>
+        <div class="border border-outline-variant rounded-md overflow-hidden"><div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant"><h3 class="font-label text-label-lg text-on-surface">Perbandingan Toko vs Mobil vs Gabungan</h3></div><div class="overflow-x-auto"><table class="w-full text-left border-collapse"><thead><tr class="border-b border-outline-variant bg-surface-container-low"><th class="px-4 py-3 font-label text-label-sm text-on-surface-variant">Metrik</th><th class="px-4 py-3 text-right font-label text-label-sm text-on-surface-variant">Toko</th><th class="px-4 py-3 text-right font-label text-label-sm text-on-surface-variant">Mobil</th><th class="px-4 py-3 text-right font-label text-label-sm text-on-surface-variant">Gabungan</th></tr></thead><tbody class="divide-y divide-outline-variant">
+            <tr><td class="px-4 py-3 font-body text-body-sm">Omzet / Net Sales</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(toko.net_sales)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(mobil.net_sales)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(g.total_omzet)}</td></tr>
+            <tr><td class="px-4 py-3 font-body text-body-sm">Total HPP</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(toko.total_hpp)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(mobil.total_hpp)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(g.total_hpp)}</td></tr>
+            <tr><td class="px-4 py-3 font-body text-body-sm">Laba Kotor</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(toko.laba_kotor_penjualan)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(mobil.laba_kotor_mobil)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(g.total_laba_kotor)}</td></tr>
+            <tr><td class="px-4 py-3 font-body text-body-sm">Kas Masuk</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(toko.kas_masuk)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(mobil.kas_masuk)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(g.total_kas_masuk)}</td></tr>
+            <tr><td class="px-4 py-3 font-body text-body-sm">Pengeluaran</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(toko.total_pengeluaran_toko)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(mobil.total_pengeluaran_mobil)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">${rupiah(g.total_pengeluaran)}</td></tr>
+            <tr><td class="px-4 py-3 font-body text-body-sm font-semibold">Laba Bersih Cash Flow</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums font-semibold">${rupiah(toko.laba_bersih_cash_flow)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums font-semibold">${rupiah(mobil.laba_bersih_cash_flow)}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums font-semibold">${rupiah(g.laba_bersih_cash_flow_final)}</td></tr>
+        </tbody></table></div></div>`;
+    }
+
+    async function loadFinancialSummary() {
+        const loading = document.getElementById('fin-report-loading');
+        const error = document.getElementById('fin-report-error');
+        try {
+            const url = new URL(finUrl, window.location.origin);
+            url.searchParams.set('start_date', finStart);
+            url.searchParams.set('end_date', finEnd);
+            url.searchParams.set('level', 'all');
+            const res = await fetch(url.toString(), { headers: { 'Accept': 'application/json' } });
+            const json = await res.json();
+            if (!json.success) throw new Error('failed');
+            const data = json.data || {};
+            document.getElementById('fin-panel-toko').innerHTML = renderToko(data.toko || {});
+            document.getElementById('fin-panel-mobil').innerHTML = renderMobil(data.mobil || {});
+            document.getElementById('fin-panel-final').innerHTML = renderFinal(data.final || {});
+            if (loading) loading.classList.add('hidden');
+            if (error) error.classList.add('hidden');
+            switchFinTab('toko');
+        } catch (e) {
+            if (loading) loading.classList.add('hidden');
+            if (error) error.classList.remove('hidden');
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadFinancialSummary);
 </script>
 @endpush

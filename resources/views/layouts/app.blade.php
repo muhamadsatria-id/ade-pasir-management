@@ -109,6 +109,7 @@
                 'icon' => 'swap_horiz',
                 'items' => [
                     ['label' => 'Transaksi Penjualan', 'icon' => 'receipt_long', 'url' => '/sales', 'patterns' => ['sales*']],
+                    ['label' => 'Surat Jalan', 'icon' => 'description', 'url' => route('delivery.index'), 'patterns' => ['delivery*']],
                     ['label' => 'Pembelian / Restock', 'icon' => 'shopping_cart', 'url' => '/purchase', 'patterns' => ['purchase*']],
                     ['label' => 'Piutang', 'icon' => 'account_balance_wallet', 'url' => '/receivables', 'patterns' => ['receivables*']],
                     ['label' => 'Riwayat Pembayaran', 'icon' => 'history', 'url' => '/riwayat-pembayaran', 'patterns' => ['riwayat-pembayaran*']],
@@ -137,6 +138,7 @@
                     ['label' => 'Master Armada & Tujuan', 'icon' => 'directions_bus', 'url' => route('transportasi.index'), 'patterns' => ['transportasi*']],
                     ['label' => 'Master Supir', 'icon' => 'person', 'url' => route('supir.index'), 'patterns' => ['supir*']],
                     ['label' => 'Operasional Mobil', 'icon' => 'route', 'url' => route('operasional-mobil.index'), 'patterns' => ['operasional-mobil*']],
+                    ['label' => 'Maintenance Mobil', 'icon' => 'build', 'url' => route('maintenance-mobil.index'), 'patterns' => ['maintenance-mobil*']],
                     ['label' => 'Cash Flow', 'icon' => 'account_balance', 'url' => route('cash-flow.index'), 'patterns' => ['cash-flow*']],
                 ],
             ],
@@ -185,7 +187,7 @@
         <div class="px-lg mb-lg">
             <div class="flex items-center gap-md">
                 <div class="min-w-0">
-                    <h1 class="font-headline-md text-headline-md font-bold text-primary leading-tight truncate">TB Ade Pasir Management</h1>
+                    <h1 class="font-headline-md text-headline-md font-bold text-primary leading-tight truncate">TB Ade Pasir</h1>
                     <p class="font-label-md text-[10px] text-on-surface-variant uppercase tracking-widest truncate">Building Materials</p>
                 </div>
             </div>

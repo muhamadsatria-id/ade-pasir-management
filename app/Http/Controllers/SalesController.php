@@ -1274,8 +1274,15 @@ class SalesController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
+        $request->merge([
+            'channel' => $request->has('channel') ? strtoupper(trim((string) $request->input('channel'))) : null,
+            'ongkos_mobil' => $request->has('ongkos_mobil') ? to_float($request->input('ongkos_mobil')) : null,
+        ]);
+
         $validated = $request->validate([
             'tipe_pelanggan' => ['required', 'in:USER,TOKO,SALES'],
+            'channel' => ['nullable', 'in:TOKO,MOBIL'],
+            'ongkos_mobil' => ['nullable', 'numeric', 'min:0'],
             'nama_pelanggan_manual' => ['nullable', 'string', 'max:255'],
             'alamat_pelanggan_manual' => ['nullable', 'string', 'max:1000'],
             'customer_id_toko' => ['nullable', 'integer'],
@@ -1299,6 +1306,11 @@ class SalesController extends Controller
         }
 
         $tipePelanggan = $validated['tipe_pelanggan'];
+        $channel = strtoupper((string) ($validated['channel'] ?? 'TOKO'));
+        $channel = in_array($channel, ['TOKO', 'MOBIL'], true) ? $channel : 'TOKO';
+        $ongkosMobil = $channel === 'MOBIL'
+            ? max(0, (int) round((float) ($validated['ongkos_mobil'] ?? 0)))
+            : 0;
         $metodeBayar = $validated['metode_bayar'];
         $jatuhTempo = $validated['jatuh_tempo'] ?? null;
         $kodeBarangList = $validated['kode_barang'];
@@ -1360,7 +1372,7 @@ class SalesController extends Controller
         ];
 
         try {
-            $order = DB::transaction(function () use ($tipePelanggan, $namaPelanggan, $alamatPelanggan, $customerId, $salesId, $targetIdForPricing, $metodeBayar, $jatuhTempo, $kodeBarangList, $qtyList, $hargaJualList, $isManualPriceList, $savePriceToMaster, $schema): SalesOrder {
+            $order = DB::transaction(function () use ($tipePelanggan, $channel, $ongkosMobil, $namaPelanggan, $alamatPelanggan, $customerId, $salesId, $targetIdForPricing, $metodeBayar, $jatuhTempo, $kodeBarangList, $qtyList, $hargaJualList, $isManualPriceList, $savePriceToMaster, $schema): SalesOrder {
                 $submittedCodes = collect($kodeBarangList)->map(fn ($code): string => trim((string) $code))->filter(fn (string $code): bool => $code !== '')->unique()->values();
                 if ($submittedCodes->isEmpty()) {
                     throw ValidationException::withMessages(['items' => 'Keranjang belanja masih kosong.']);
@@ -1413,7 +1425,14 @@ class SalesController extends Controller
 
                     $subtotal = (int) round((float) $qty * (float) $hargaJual);
                     $totalBelanja += $subtotal;
-                    $preparedItems[] = ['kode_barang' => $kodeBarang, 'qty' => $qty, 'harga_jual' => $hargaJual, 'subtotal' => $subtotal, 'is_manual_price' => $isManualPrice];
+                    $preparedItems[] = [
+                        'kode_barang' => $kodeBarang,
+                        'qty' => $qty,
+                        'harga_jual' => $hargaJual,
+                        'harga_modal' => $hargaModal,
+                        'subtotal' => $subtotal,
+                        'is_manual_price' => $isManualPrice,
+                    ];
                 }
 
                 if ($preparedItems === []) {
@@ -1427,11 +1446,13 @@ class SalesController extends Controller
                 $orderData = [
                     'tgl_transaksi' => now(),
                     'tipe_pelanggan' => $tipePelanggan,
+                    'channel' => $channel,
                     'nama_pelanggan' => $namaPelanggan,
                     'alamat_pelanggan' => $alamatPelanggan,
                     'customer_id' => $customerId,
                     'sales_id' => $salesId,
                     'total_belanja' => $totalBelanja,
+                    'ongkos_mobil' => $ongkosMobil,
                     'metode_bayar' => $metodeBayar,
                     'status' => $status,
                     'jatuh_tempo' => $jatuhTempo,
@@ -1443,12 +1464,14 @@ class SalesController extends Controller
 
                 $order = SalesOrder::query()->create($orderData);
                 $now = now();
+                $qtyTerkirimDefault = $channel === 'MOBIL' ? 0 : null;
                 $detailRows = array_map(fn (array $item): array => [
                     'penjualan_id' => $order->id,
                     'kode_barang' => $item['kode_barang'],
                     'qty' => $item['qty'],
-                    'qty_terkirim' => $item['qty'],
+                    'qty_terkirim' => $qtyTerkirimDefault ?? $item['qty'],
                     'harga_jual' => $item['harga_jual'],
+                    'harga_modal' => (int) ($item['harga_modal'] ?? 0),
                     'subtotal' => $item['subtotal'],
                     'created_at' => $now,
                     'updated_at' => $now,

@@ -20,6 +20,7 @@ class SalesOrderDetail extends Model
         'qty_terkirim',
         'qty_refund',
         'harga_jual',
+        'harga_modal',
         'subtotal',
     ];
 
@@ -28,6 +29,7 @@ class SalesOrderDetail extends Model
         'qty_terkirim' => 'float',
         'qty_refund' => 'float',
         'harga_jual' => 'integer',
+        'harga_modal' => 'integer',
         'subtotal' => 'integer',
     ];
 

@@ -66,6 +66,7 @@
                     <th scope="col" class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Tujuan</th>
                     <th scope="col" class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Rincian Biaya</th>
                     <th scope="col" class="px-4 py-3 text-right font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Total Biaya</th>
+                    <th scope="col" class="px-4 py-3 min-w-[180px] font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Surat Jalan</th>
                     <th scope="col" class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">No. Referensi</th>
                     <th scope="col" class="px-4 py-3 text-right font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Aksi</th>
                 </tr>
@@ -89,6 +90,20 @@
                         </div>
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap text-right font-mono text-mono-sm font-semibold tabular-nums text-on-surface">Rp {{ number_format((float) $trip->total_biaya, 0, ',', '.') }}</td>
+                    <td class="px-4 py-4">
+                        @php $linkedSuratJalans = $trip->suratJalans ?? collect(); @endphp
+                        @if ($linkedSuratJalans->isEmpty())
+                            <span class="font-body text-body-sm text-on-surface-variant">-</span>
+                        @else
+                            <div class="flex flex-wrap gap-1.5">
+                                @foreach ($linkedSuratJalans as $sj)
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md bg-surface-container-high text-on-surface font-mono text-mono-sm tabular-nums" title="{{ $sj->no_invoice ? 'Invoice: '.$sj->no_invoice : '' }}">
+                                        {{ $sj->no_surat_jalan }}
+                                    </span>
+                                @endforeach
+                            </div>
+                        @endif
+                    </td>
                     <td class="px-4 py-4 whitespace-nowrap font-body text-body-md text-on-surface-variant">{{ $trip->no_referensi ?: '-' }}</td>
                     <td class="px-4 py-4 whitespace-nowrap text-right">
                         <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" type="button" title="Hapus trip dan cash flow terkait"
@@ -99,7 +114,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="9" class="px-4 py-12 text-center font-body text-body-md font-normal text-on-surface-variant">
+                    <td colspan="10" class="px-4 py-12 text-center font-body text-body-md font-normal text-on-surface-variant">
                         Belum ada perjalanan tercatat pada periode ini. Klik <strong>Catat Perjalanan Baru</strong> untuk menambah trip.
                     </td>
                 </tr>
@@ -191,6 +206,17 @@
                 <div class="space-y-1 sm:col-span-2">
                     <label for="trip-tambahan" class="block font-label text-label-md text-on-surface-variant">Biaya Tambahan</label>
                     <input name="biaya_tambahan" id="trip-tambahan" type="text" inputmode="numeric" placeholder="0" value="0" class="js-rupiah-input w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-mono text-mono-sm tabular-nums text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
+                </div>
+                <div class="space-y-1 sm:col-span-2">
+                    <label for="trip-surat-jalan" class="block font-label text-label-md text-on-surface-variant">Surat Jalan yang Diantar (opsional)</label>
+                    <select name="surat_jalan_ids[]" id="trip-surat-jalan" multiple size="4" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 text-body-sm text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary min-h-[120px]">
+                        @foreach (($suratJalans ?? collect()) as $sj)
+                            <option value="{{ $sj->id }}">
+                                {{ $sj->no_surat_jalan }}{{ $sj->no_invoice ? ' — '.$sj->no_invoice : '' }}{{ $sj->nama_pelanggan ? ' — '.$sj->nama_pelanggan : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                    <p class="font-body text-body-sm text-on-surface-variant">Pilih satu atau lebih surat jalan (tahan Ctrl/Cmd untuk multi-pilih).</p>
                 </div>
                 <div class="space-y-1 sm:col-span-2">
                     <label for="trip-catatan" class="block font-label text-label-md text-on-surface-variant">Catatan</label>

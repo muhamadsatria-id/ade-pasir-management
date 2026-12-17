@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\FinancialReportService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -83,6 +85,47 @@ class ReportController extends Controller
                 ->route('reports.index', $request->query())
                 ->withErrors(['export_excel' => 'Gagal menyimpan Excel laporan keuangan: ' . $exception->getMessage()]);
         }
+    }
+
+    public function financialSummary(Request $request, FinancialReportService $service): JsonResponse
+    {
+        $startDate = $this->normalizeDate($request->input('start_date'), now()->toDateString());
+        $endDate = $this->normalizeDate($request->input('end_date'), now()->toDateString());
+
+        if (Carbon::parse($startDate)->gt(Carbon::parse($endDate))) {
+            [$startDate, $endDate] = [$endDate, $startDate];
+        }
+
+        $level = strtolower(trim((string) $request->input('level', 'all')));
+        $level = in_array($level, ['all', 'toko', 'mobil', 'final'], true) ? $level : 'all';
+
+        $data = [
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'level' => $level,
+        ];
+
+        $toko = null;
+        $mobil = null;
+
+        if (in_array($level, ['all', 'toko', 'final'], true)) {
+            $toko = $service->tokoReport($startDate, $endDate);
+            $data['toko'] = $toko;
+        }
+
+        if (in_array($level, ['all', 'mobil', 'final'], true)) {
+            $mobil = $service->mobilReport($startDate, $endDate);
+            $data['mobil'] = $mobil;
+        }
+
+        if (in_array($level, ['all', 'final'], true)) {
+            $data['final'] = $service->finalReport($startDate, $endDate);
+        }
+
+        return response()->json([
+            'success' => true,
+            'data' => $data,
+        ]);
     }
 
     
@@ -176,10 +219,13 @@ class ReportController extends Controller
     private function reportExcelRows(array $filters)
     {
         $hasQtyTerkirim = Schema::hasColumn('tbl_penjualan_detail', 'qty_terkirim');
-        $hasQtyRefund   = Schema::hasColumn('tbl_penjualan_detail', 'qty_refund');
-        $hasCustomerId  = Schema::hasColumn('tbl_penjualan', 'customer_id') && Schema::hasTable('tbl_customer');
-        $hasSalesId     = Schema::hasColumn('tbl_penjualan', 'sales_id') && Schema::hasTable('tbl_sales');
-        $hasHargaBeli   = Schema::hasColumn('tbl_barang', 'harga_beli_terakhir');
+        $hasQtyRefund = Schema::hasColumn('tbl_penjualan_detail', 'qty_refund');
+        $hasCustomerId = Schema::hasColumn('tbl_penjualan', 'customer_id') && Schema::hasTable('tbl_customer');
+        $hasSalesId = Schema::hasColumn('tbl_penjualan', 'sales_id') && Schema::hasTable('tbl_sales');
+        $hasHargaBeli = Schema::hasColumn('tbl_barang', 'harga_beli_terakhir');
+        $hasHargaModal = Schema::hasColumn('tbl_penjualan_detail', 'harga_modal');
+        $hasChannel = Schema::hasColumn('tbl_penjualan', 'channel');
+        $channel = strtoupper((string) ($filters['channel'] ?? 'ALL'));
 
         $query = DB::table('tbl_penjualan as p')
             ->join('tbl_penjualan_detail as d', 'd.penjualan_id', '=', 'p.id')
@@ -194,6 +240,16 @@ class ReportController extends Controller
         }
 
         $this->withoutRefundedSales($query, 'p');
+
+        $modalUnitParts = [];
+        if ($hasHargaModal) {
+            $modalUnitParts[] = 'NULLIF(d.harga_modal, 0)';
+        }
+        if ($hasHargaBeli) {
+            $modalUnitParts[] = 'b.harga_beli_terakhir';
+        }
+        $modalUnitParts[] = '0';
+        $modalUnitExpr = 'COALESCE('.implode(', ', $modalUnitParts).', 0)';
 
         $select = [
             'p.id',
@@ -211,8 +267,8 @@ class ReportController extends Controller
             DB::raw($hasQtyRefund
                 ? '(CASE WHEN COALESCE(d.qty,0) > COALESCE(d.qty_refund,0) THEN COALESCE(d.qty,0) - COALESCE(d.qty_refund,0) ELSE 0 END) * COALESCE(d.harga_jual,0) as subtotal'
                 : 'COALESCE(d.subtotal, 0) as subtotal'),
-            // Harga modal: ambil dari tbl_barang, fallback 0 jika null atau kolom tidak ada
-            DB::raw($hasHargaBeli ? 'COALESCE(b.harga_beli_terakhir, 0) as harga_beli_terakhir' : '0 as harga_beli_terakhir'),
+            // Snapshot HPP: harga_modal transaksi, fallback harga_beli_terakhir barang.
+            DB::raw("{$modalUnitExpr} as harga_beli_terakhir"),
             'b.nama_barang',
             'b.satuan',
             DB::raw($hasQtyTerkirim ? 'COALESCE(d.qty_terkirim, 0) as qty_terkirim' : '0 as qty_terkirim'),
@@ -229,6 +285,7 @@ class ReportController extends Controller
             ->whereBetween(DB::raw('DATE(p.tgl_transaksi)'), [$filters['startDate'], $filters['endDate']])
             ->when($filters['kategoriPelanggan'] !== 'all', fn ($q) => $q->where('p.tipe_pelanggan', strtoupper($filters['kategoriPelanggan'])))
             ->when($filters['metodeBayar'] !== 'all', fn ($q) => $q->where('p.metode_bayar', strtoupper($filters['metodeBayar'])))
+            ->when($channel !== 'ALL' && $hasChannel, fn ($q) => $q->where('p.channel', $channel))
             ->orderByDesc('p.tgl_transaksi')
             ->orderByDesc('p.id')
             ->orderBy('d.id')
@@ -255,7 +312,12 @@ class ReportController extends Controller
     {
         $hasDetailRefund = Schema::hasColumn('tbl_penjualan_detail', 'qty_refund');
         $hasRefundTotal = Schema::hasColumn('tbl_penjualan', 'refund_total');
-        $hasSalesTable  = Schema::hasTable('tbl_sales');
+        $hasSalesTable = Schema::hasTable('tbl_sales');
+        $hasHargaModal = Schema::hasColumn('tbl_penjualan_detail', 'harga_modal');
+        $hasHargaBeli = Schema::hasColumn('tbl_barang', 'harga_beli_terakhir');
+        $hasChannel = Schema::hasColumn('tbl_penjualan', 'channel');
+        $channel = strtoupper((string) ($filters['channel'] ?? 'ALL'));
+
         $qtyNetExpression = $hasDetailRefund
             ? 'CASE WHEN COALESCE(d.qty, 0) > COALESCE(d.qty_refund, 0) THEN COALESCE(d.qty, 0) - COALESCE(d.qty_refund, 0) ELSE 0 END'
             : 'COALESCE(d.qty, 0)';
@@ -265,8 +327,18 @@ class ReportController extends Controller
         $netSalesExpressionWithAlias = $hasRefundTotal
             ? 'CASE WHEN COALESCE(p.total_belanja, 0) > COALESCE(p.refund_total, 0) THEN COALESCE(p.total_belanja, 0) - COALESCE(p.refund_total, 0) ELSE 0 END'
             : 'COALESCE(p.total_belanja, 0)';
-        $modalExpression = Schema::hasColumn('tbl_barang', 'harga_beli_terakhir')
-            ? "{$qtyNetExpression} * COALESCE(b.harga_beli_terakhir, 0)"
+
+        $modalUnitParts = [];
+        if ($hasHargaModal) {
+            $modalUnitParts[] = 'NULLIF(d.harga_modal, 0)';
+        }
+        if ($hasHargaBeli) {
+            $modalUnitParts[] = 'b.harga_beli_terakhir';
+        }
+        $modalUnitParts[] = '0';
+        $modalUnitExpression = 'COALESCE('.implode(', ', $modalUnitParts).', 0)';
+        $modalExpression = ($hasHargaModal || $hasHargaBeli)
+            ? "{$qtyNetExpression} * {$modalUnitExpression}"
             : '0';
 
         $ordersQuery = DB::table('tbl_penjualan')
@@ -280,6 +352,10 @@ class ReportController extends Controller
 
         if ($filters['metodeBayar'] !== 'all') {
             $ordersQuery->where('metode_bayar', strtoupper($filters['metodeBayar']));
+        }
+
+        if ($channel !== 'ALL' && $hasChannel) {
+            $ordersQuery->where('channel', $channel);
         }
 
         $totalOmset = (float) $ordersQuery->sum(DB::raw($netSalesExpression));
@@ -317,6 +393,7 @@ class ReportController extends Controller
             ->whereBetween(DB::raw('DATE(p.tgl_transaksi)'), [$filters['startDate'], $filters['endDate']])
             ->when($filters['kategoriPelanggan'] !== 'all', fn ($query) => $query->where('p.tipe_pelanggan', strtoupper($filters['kategoriPelanggan'])))
             ->when($filters['metodeBayar'] !== 'all', fn ($query) => $query->where('p.metode_bayar', strtoupper($filters['metodeBayar'])))
+            ->when($channel !== 'ALL' && $hasChannel, fn ($query) => $query->where('p.channel', $channel))
             ->groupBy(
                 'p.id',
                 'p.no_invoice',
@@ -387,8 +464,12 @@ class ReportController extends Controller
         }
 
         $hasQtyTerkirim = Schema::hasColumn('tbl_penjualan_detail', 'qty_terkirim');
-        $hasCustomerId  = Schema::hasColumn('tbl_penjualan', 'customer_id') && Schema::hasTable('tbl_customer');
-        $hasSalesId     = Schema::hasColumn('tbl_penjualan', 'sales_id') && Schema::hasTable('tbl_sales');
+        $hasCustomerId = Schema::hasColumn('tbl_penjualan', 'customer_id') && Schema::hasTable('tbl_customer');
+        $hasSalesId = Schema::hasColumn('tbl_penjualan', 'sales_id') && Schema::hasTable('tbl_sales');
+        $hasHargaBeli = Schema::hasColumn('tbl_barang', 'harga_beli_terakhir');
+        $hasHargaModal = Schema::hasColumn('tbl_penjualan_detail', 'harga_modal');
+        $hasChannel = Schema::hasColumn('tbl_penjualan', 'channel');
+        $channel = strtoupper((string) ($filters['channel'] ?? 'ALL'));
 
         $query = DB::table('tbl_penjualan as p')
             ->join('tbl_penjualan_detail as d', 'd.penjualan_id', '=', 'p.id')
@@ -404,7 +485,15 @@ class ReportController extends Controller
 
         $this->withoutRefundedSales($query, 'p');
 
-        $hasHargaBeli = Schema::hasColumn('tbl_barang', 'harga_beli_terakhir');
+        $modalUnitParts = [];
+        if ($hasHargaModal) {
+            $modalUnitParts[] = 'NULLIF(d.harga_modal, 0)';
+        }
+        if ($hasHargaBeli) {
+            $modalUnitParts[] = 'b.harga_beli_terakhir';
+        }
+        $modalUnitParts[] = '0';
+        $modalUnitExpr = 'COALESCE('.implode(', ', $modalUnitParts).', 0)';
 
         $select = [
             'p.id',
@@ -418,7 +507,7 @@ class ReportController extends Controller
             'd.qty',
             'd.harga_jual',
             'd.subtotal',
-            DB::raw($hasHargaBeli ? 'COALESCE(b.harga_beli_terakhir, 0) as harga_beli_terakhir' : '0 as harga_beli_terakhir'),
+            DB::raw("{$modalUnitExpr} as harga_beli_terakhir"),
             'b.nama_barang',
             'b.satuan',
             DB::raw($hasQtyTerkirim ? 'COALESCE(d.qty_terkirim, 0) as qty_terkirim' : '0 as qty_terkirim'),
@@ -435,6 +524,7 @@ class ReportController extends Controller
             ->whereBetween(DB::raw('DATE(p.tgl_transaksi)'), [$filters['startDate'], $filters['endDate']])
             ->when($filters['kategoriPelanggan'] !== 'all', fn ($q) => $q->where('p.tipe_pelanggan', strtoupper($filters['kategoriPelanggan'])))
             ->when($filters['metodeBayar'] !== 'all', fn ($q) => $q->where('p.metode_bayar', strtoupper($filters['metodeBayar'])))
+            ->when($channel !== 'ALL' && $hasChannel, fn ($q) => $q->where('p.channel', $channel))
             ->orderByDesc('p.tgl_transaksi')
             ->orderByDesc('p.id')
             ->orderBy('d.id')
@@ -507,6 +597,7 @@ class ReportController extends Controller
 
         $kategoriPelanggan = strtolower((string) $request->input('kategori_pelanggan', 'all'));
         $metodeBayar = strtolower((string) $request->input('metode_bayar', 'all'));
+        $channel = strtoupper((string) $request->input('channel', 'ALL'));
 
         return [
             'defaultStartDate' => $defaultStartDate,
@@ -515,6 +606,7 @@ class ReportController extends Controller
             'endDate' => $endDate,
             'kategoriPelanggan' => in_array($kategoriPelanggan, ['all', 'user', 'toko', 'sales'], true) ? $kategoriPelanggan : 'all',
             'metodeBayar' => in_array($metodeBayar, ['all', 'cash', 'tempo'], true) ? $metodeBayar : 'all',
+            'channel' => in_array($channel, ['ALL', 'TOKO', 'MOBIL'], true) ? $channel : 'ALL',
         ];
     }
 

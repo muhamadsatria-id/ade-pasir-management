@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Models\CashFlow;
+use App\Models\MaintenanceMobil;
 use App\Models\OperasionalMobil;
 use App\Services\AuditLogger;
+use App\Services\FinancialReportService;
 use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -14,7 +16,7 @@ use Illuminate\View\View;
 
 class CashFlowController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, FinancialReportService $financialReportService): View
     {
         $search = trim((string) $request->query('search', ''));
         $tipe = trim((string) $request->query('tipe', ''));
@@ -58,6 +60,12 @@ class CashFlowController extends Controller
         $posBayarSupplier = $this->posBayarSupplier($range);
         $saldoBersihPeriode = $posKasMasuk - ($posBayarSupplier + $totalKeluarInternal);
 
+        $reportStartDate = $range[0] ?? '2000-01-01';
+        $reportEndDate = $range[1] ?? now()->toDateString();
+        $tokoCashFlow = $financialReportService->tokoReport($reportStartDate, $reportEndDate);
+        $mobilCashFlow = $financialReportService->mobilReport($reportStartDate, $reportEndDate);
+        $finalCashFlow = $financialReportService->finalReport($reportStartDate, $reportEndDate);
+
         return view('pages.cash-flow.index', compact(
             'cashFlows',
             'search',
@@ -72,7 +80,10 @@ class CashFlowController extends Controller
             'posPenjualan',
             'posKasMasuk',
             'posBayarSupplier',
-            'saldoBersihPeriode'
+            'saldoBersihPeriode',
+            'tokoCashFlow',
+            'mobilCashFlow',
+            'finalCashFlow'
         ));
     }
 
@@ -88,6 +99,16 @@ class CashFlowController extends Controller
                 CashFlow::TYPE_BIAYA,
                 CashFlow::TYPE_PAJAK,
             ])],
+            'kategori' => ['nullable', 'string', 'in:'.implode(',', [
+                CashFlow::CATEGORY_RESTOK_BARANG,
+                CashFlow::CATEGORY_SALARY_KARYAWAN,
+                CashFlow::CATEGORY_OPERASIONAL_TOKO,
+                CashFlow::CATEGORY_HUTANG,
+                CashFlow::CATEGORY_OPERASIONAL_MOBIL,
+                CashFlow::CATEGORY_MAINTENANCE_MOBIL,
+                CashFlow::CATEGORY_LAINNYA,
+            ])],
+            'sub_kategori' => ['nullable', 'string', 'max:100'],
             'nominal' => ['required', 'numeric', 'min:0'],
             'sumber' => ['nullable', 'string', 'max:200'],
             'keterangan' => ['nullable', 'string', 'max:500'],
@@ -96,6 +117,8 @@ class CashFlowController extends Controller
         $cashFlow = CashFlow::create([
             'tanggal' => $validated['tanggal'],
             'tipe' => $validated['tipe'],
+            'kategori' => $validated['kategori'] ?? null,
+            'sub_kategori' => $validated['sub_kategori'] ?? null,
             'nominal' => to_float($validated['nominal']),
             'sumber' => $validated['sumber'] ?? null,
             'keterangan' => $validated['keterangan'] ?? null,
@@ -118,6 +141,14 @@ class CashFlowController extends Controller
             ]);
 
             return back()->with('error', 'Arus kas dari operasional mobil harus dihapus melalui menu Log Operasional Mobil.');
+        }
+
+        if (MaintenanceMobil::where('cash_flow_id', $cashFlow->id)->exists()) {
+            $audit->log('cash_flow.delete_blocked', $cashFlow->tipe, 'Penghapusan arus kas ditolak karena berasal dari maintenance mobil.', [
+                'cash_flow_id' => $cashFlow->id,
+            ]);
+
+            return back()->with('error', 'Arus kas dari maintenance mobil harus dihapus melalui menu Maintenance Mobil.');
         }
 
         $id = $cashFlow->id;

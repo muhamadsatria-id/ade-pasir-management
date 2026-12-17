@@ -77,6 +77,25 @@
                         </div>
                     </div>
 
+                    <div class="flex flex-col gap-1.5">
+                        <label class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Kanal Penjualan <span class="text-error">*</span></label>
+                        <div class="flex p-1 bg-surface-container-high rounded gap-1" id="sales-channel-toggle">
+                            <input type="hidden" name="channel" id="channel_input" value="TOKO">
+                            <button type="button" data-channel="TOKO" onclick="switchSalesChannel('TOKO', this)"
+                                class="flex-1 py-2 font-label text-label-md rounded transition-all bg-primary text-on-primary">Melalui Toko</button>
+                            <button type="button" data-channel="MOBIL" onclick="switchSalesChannel('MOBIL', this)"
+                                class="flex-1 py-2 font-label text-label-md rounded transition-all text-on-surface-variant hover:bg-surface-container-highest">Melalui Mobil</button>
+                        </div>
+                        <p id="channel-helper-text" class="font-body text-body-sm text-on-surface-variant">Barang satuan, stok dipotong langsung saat transaksi disimpan.</p>
+                    </div>
+
+                    <div id="field-ongkos-mobil" class="hidden flex flex-col gap-1.5">
+                        <label for="ongkos_mobil_input" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Ongkos Mobil</label>
+                        <input name="ongkos_mobil" id="ongkos_mobil_input" type="number" min="0" step="1" value="0"
+                            class="w-full h-10 px-3 rounded bg-surface-container-lowest border border-outline-variant font-body text-body-sm text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+                        <p class="font-body text-body-sm text-on-surface-variant">Biaya kirim/ongkos mobil untuk penjualan kanal mobil (default 0).</p>
+                    </div>
+
                     <div id="field-user" class="flex flex-col gap-md">
                         <div class="flex flex-col gap-1.5">
                             <label for="nama_pelanggan_manual" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Nama Customer <span class="text-error">*</span></label>
@@ -225,6 +244,41 @@
 @push('scripts')
 @include('pages.sales.partials.pos-script')
 <script>
+    window.switchSalesChannel = function (channel, activeBtn) {
+        const normalized = channel === 'MOBIL' ? 'MOBIL' : 'TOKO';
+        const input = document.getElementById('channel_input');
+        const ongkosWrap = document.getElementById('field-ongkos-mobil');
+        const ongkosInput = document.getElementById('ongkos_mobil_input');
+        const helper = document.getElementById('channel-helper-text');
+        const toggle = document.getElementById('sales-channel-toggle');
+
+        if (input) input.value = normalized;
+
+        if (toggle) {
+            toggle.querySelectorAll('button[data-channel]').forEach((btn) => {
+                const isActive = btn.dataset.channel === normalized;
+                btn.classList.toggle('bg-primary', isActive);
+                btn.classList.toggle('text-on-primary', isActive);
+                btn.classList.toggle('text-on-surface-variant', !isActive);
+                btn.classList.toggle('hover:bg-surface-container-highest', !isActive);
+            });
+        } else if (activeBtn) {
+            activeBtn.classList.add('bg-primary', 'text-on-primary');
+        }
+
+        const isMobil = normalized === 'MOBIL';
+        if (ongkosWrap) ongkosWrap.classList.toggle('hidden', !isMobil);
+        if (ongkosInput) {
+            ongkosInput.disabled = !isMobil;
+            if (!isMobil) ongkosInput.value = '0';
+        }
+        if (helper) {
+            helper.textContent = isMobil
+                ? 'Kanal mobil: stok dipotong saat transaksi disimpan, qty terkirim mulai dari 0, dan pengiriman dicatat lewat Surat Jalan.'
+                : 'Barang satuan, stok dipotong langsung saat transaksi disimpan.';
+        }
+    };
+
     document.addEventListener('DOMContentLoaded', function () {
         searchProducts('');
 
@@ -237,6 +291,8 @@
             sync();
             new MutationObserver(sync).observe(count, { childList: true, characterData: true, subtree: true });
         }
+
+        switchSalesChannel(document.getElementById('channel_input')?.value || 'TOKO');
     });
 </script>
 @endpush
