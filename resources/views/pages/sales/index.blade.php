@@ -126,13 +126,13 @@
                     <td class="px-4 py-4 whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                         <div class="flex items-center justify-end gap-2">
                             <a href="{{ route('sales.show', $history->id) }}"
-                                class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors"
+                                class="w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:bg-surface-container-low inline-flex items-center justify-center transition-colors"
                                 title="Lihat detail transaksi">
                                 <span class="material-symbols-outlined text-[18px]">visibility</span>
                             </a>
 
                             <a href="{{ route('sales.print', ['id' => $history->id, 'auto_print' => 1]) }}" target="_blank" rel="noopener"
-                                class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors"
+                                class="w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:bg-surface-container-low inline-flex items-center justify-center transition-colors"
                                 title="Cetak nota">
                                 <span class="material-symbols-outlined text-[18px]">print</span>
                             </a>

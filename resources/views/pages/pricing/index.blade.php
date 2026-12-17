@@ -197,7 +197,7 @@
                     Pilih kategori toko atau sales dan target terlebih dahulu.
                 </p>
             </div>
-            <button class="w-8 h-8 inline-flex items-center justify-center rounded-sm border border-outline-variant text-on-surface-variant hover:bg-surface-container-high transition-colors active:scale-95" onclick="closeImportPriceModal()" type="button">
+            <button class="w-8 h-8 inline-flex items-center justify-center rounded-sm text-on-surface-variant hover:bg-surface-container-high transition-colors active:scale-95" onclick="closeImportPriceModal()" type="button">
                 <span class="material-symbols-outlined text-[20px]">close</span>
             </button>
         </div>
@@ -833,7 +833,7 @@ function renderMainPageTable(message) {
                     <td class="px-4 py-4 whitespace-nowrap font-body text-body-md font-normal text-on-surface-variant">${escapeHtml(row.berlaku_untuk || '-')}</td>
                     <td class="px-4 py-4 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp ${formatRupiah(row.nominal_harga || 0)}</td>
                     <td class="px-4 py-4 text-right whitespace-nowrap font-body text-body-md font-normal text-on-surface">
-                        <button class="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary" type="button" onclick="quickOpenFromTable('${actionCategory}', '${targetId}')" title="Edit Harga">
+                        <button class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary" type="button" onclick="quickOpenFromTable('${actionCategory}', '${targetId}')" title="Edit Harga">
                             <span class="material-symbols-outlined text-[20px]">edit</span>
                         </button>
                     </td>
@@ -854,7 +854,7 @@ function renderMainPageTable(message) {
                     <td class="px-4 py-4 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp ${formatRupiah(row.harga_jual_normal || 0)}</td>
                     <td class="px-4 py-4 font-body text-body-md font-normal text-on-surface"><span class="px-2.5 py-0.5 rounded-sm font-label text-label-sm uppercase bg-success-container text-on-success-container">Normal</span></td>
                     <td class="px-4 py-4 text-right whitespace-nowrap font-body text-body-md font-normal text-on-surface">
-                        <button class="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary" type="button" onclick="quickOpenFromTable('normal', '')" title="Edit Harga Normal">
+                        <button class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary" type="button" onclick="quickOpenFromTable('normal', '')" title="Edit Harga Normal">
                             <span class="material-symbols-outlined text-[20px]">edit</span>
                         </button>
                     </td>
@@ -877,7 +877,7 @@ function renderMainPageTable(message) {
                     <td class="px-4 py-4 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp ${formatRupiah(row.harga_khusus || 0)}</td>
                     <td class="px-4 py-4 text-right whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                         <span class="px-2.5 py-0.5 rounded-sm font-label text-label-sm uppercase ${specialClass}">${currentMainCategory === 'toko' ? 'Toko' : 'Sales'}</span>
-                        <button class="ml-2 inline-flex items-center justify-center w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary" type="button" onclick="quickOpenFromTable('${currentMainCategory}', '${targetSelect.value || row.id_target || ''}')" title="Edit Harga Khusus">
+                        <button class="ml-2 inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary" type="button" onclick="quickOpenFromTable('${currentMainCategory}', '${targetSelect.value || row.id_target || ''}')" title="Edit Harga Khusus">
                             <span class="material-symbols-outlined text-[20px]">edit</span>
                         </button>
                     </td>
@@ -1083,7 +1083,7 @@ function renderModalProducts(rows) {
                         <input class="${inputClasses}" id="price-input-${key}" data-kode-barang="${escapeAttribute(row.kode_barang || '')}" ${readOnlyAttr} type="text" value="${activePrice}" oninput="handlePriceTyping(this)"/>
                     </td>
                     <td class="px-4 py-4 text-center font-body text-body-md font-normal text-on-surface">
-                        <button class="inline-flex items-center justify-center w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:border-primary hover:text-primary transition-all" type="button" onclick="enablePriceEdit('${key}')" title="Edit baris ini">
+                        <button class="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant hover:border-primary hover:text-primary transition-all" type="button" onclick="enablePriceEdit('${key}')" title="Edit baris ini">
                             <span class="material-symbols-outlined text-[20px]">edit_square</span>
                         </button>
                     </td>

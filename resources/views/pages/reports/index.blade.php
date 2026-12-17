@@ -194,16 +194,16 @@
                             $sumLaba += $rowLaba;
                         @endphp
                         <tr class="hover:bg-surface-container-low transition-colors">
-                            <td class="px-1.5 py-3.5 text-center whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ $loop->iteration }}</td>
-                            <td class="px-1.5 py-3.5 whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ $item->no_invoice }}</td>
-                            <td class="px-1.5 py-3.5 whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ \Carbon\Carbon::parse($item->tgl_transaksi)->format('d M Y H:i') }}</td>
-                            <td class="px-1.5 py-3.5 whitespace-nowrap font-body text-body-md font-normal text-on-surface">{{ $item->nama_pelanggan }}</td>
-                            <td class="px-1.5 py-3.5 text-center whitespace-nowrap font-body text-body-md font-normal text-on-surface">
+                            <td class="px-4 py-3 text-center whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ $loop->iteration }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ $item->no_invoice }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ \Carbon\Carbon::parse($item->tgl_transaksi)->format('d M Y H:i') }}</td>
+                            <td class="px-4 py-3 whitespace-nowrap font-body text-body-md font-normal text-on-surface">{{ $item->nama_pelanggan }}</td>
+                            <td class="px-4 py-3 text-center whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-secondary-container text-secondary">
                                     <span class="font-label text-label-sm uppercase tracking-wider">{{ $item->tipe_pelanggan }}</span>
                                 </span>
                             </td>
-                            <td class="px-1.5 py-3.5 whitespace-nowrap font-body text-body-md font-normal text-on-surface">
+                            <td class="px-4 py-3 whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                                 @if(!empty($item->sales_id) || ($item->nama_sales ?? '-') !== '-')
                                     <span class="font-label text-label-md text-secondary">#{{ $item->sales_id ?? '-' }}</span>
                                     <span class="block font-body text-body-sm text-on-surface-variant">{{ $item->nama_sales ?? '-' }}</span>
@@ -211,7 +211,7 @@
                                     <span class="font-body text-body-sm text-on-surface-variant">-</span>
                                 @endif
                             </td>
-                            <td class="px-1.5 py-3.5 text-center whitespace-nowrap font-body text-body-md font-normal text-on-surface">
+                            <td class="px-4 py-3 text-center whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                                 <span class="inline-flex items-center px-2.5 py-0.5 rounded-md {{ $item->metode_bayar === 'CASH' ? 'bg-success-container text-on-success-container' : 'bg-warning-container text-on-warning-container' }}">
                                     <span class="font-label text-label-sm uppercase tracking-wider">{{ $item->metode_bayar }}</span>
                                 </span>
@@ -223,9 +223,9 @@
                                     <span class="block font-mono text-mono-sm text-on-surface-variant mt-0.5">Bal: Rp {{ number_format((float)$item->sisa_piutang, 0, ',', '.') }}</span>
                                 @endif
                             </td>
-                            <td class="px-1.5 py-3.5 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp {{ number_format($rowOmset, 0, ',', '.') }}</td>
-                            <td class="px-1.5 py-3.5 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp {{ number_format($rowModal, 0, ',', '.') }}</td>
-                            <td class="px-1.5 py-3.5 text-right whitespace-nowrap font-body text-body-md font-normal text-on-surface">
+                            <td class="px-4 py-3 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp {{ number_format($rowOmset, 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp {{ number_format($rowModal, 0, ',', '.') }}</td>
+                            <td class="px-4 py-3 text-right whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                                 <span class="font-headline text-label-lg {{ $rowLaba >= 0 ? 'text-secondary' : 'text-error' }}">Rp {{ number_format($rowLaba, 0, ',', '.') }}</span>
                                 <span class="block font-body text-body-sm text-on-surface-variant font-mono mt-0.5">{{ number_format($rowMargin, 2, ',', '.') }}% Margin</span>
                             </td>
@@ -244,8 +244,8 @@
                 <tfoot>
                     <tr class="border-t border-outline-variant bg-surface-container-low">
                         <td colspan="7" class="pl-md pr-1.5 py-3.5 font-body text-body-md font-normal text-on-surface">Total Halaman Ini</td>
-                        <td id="total-sales-cell" class="px-1.5 py-3.5 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp {{ number_format($sumOmset, 0, ',', '.') }}</td>
-                        <td id="total-cost-cell" class="px-1.5 py-3.5 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp {{ number_format($sumModal, 0, ',', '.') }}</td>
+                        <td id="total-sales-cell" class="px-4 py-3 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp {{ number_format($sumOmset, 0, ',', '.') }}</td>
+                        <td id="total-cost-cell" class="px-4 py-3 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp {{ number_format($sumModal, 0, ',', '.') }}</td>
                         <td id="total-profit-cell" class="pl-1.5 pr-md py-3.5 text-right whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">Rp {{ number_format($sumLaba, 0, ',', '.') }}</td>
                     </tr>
                 </tfoot>

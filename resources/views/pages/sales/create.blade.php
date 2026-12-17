@@ -2,6 +2,61 @@
 
 @section('title', 'Transaksi Baru | TB Ade Pasir')
 
+@push('styles')
+<style>
+    .sc-main-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 1rem;
+        align-items: stretch;
+        height: auto;
+    }
+    .sc-col-catalog,
+    .sc-col-payment {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        height: auto;
+        overflow: hidden;
+        box-sizing: border-box;
+    }
+    .sc-scroll-area {
+        flex: 1 1 auto;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: auto;
+    }
+    .sc-col-payment > .sc-scroll-area {
+        padding: 1rem;
+    }
+    .sc-col-payment > footer {
+        flex-shrink: 0;
+    }
+    @media (min-width: 1024px) {
+        .sc-main-grid {
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            height: clamp(460px, calc(100vh - 220px), 640px);
+        }
+        .sc-col-catalog { grid-column: span 7 / span 7; height: 100%; }
+        .sc-col-payment { grid-column: span 5 / span 5; height: 100%; }
+    }
+    @media (max-width: 1023px) {
+        .sc-main-grid {
+            grid-template-columns: 1fr;
+            height: auto;
+        }
+        .sc-col-catalog,
+        .sc-col-payment {
+            height: auto;
+            max-height: none;
+        }
+        .sc-col-catalog > .sc-scroll-area {
+            max-height: 420px;
+        }
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="flex flex-col gap-lg w-full max-w-[1440px] mx-auto" id="pos-modal">
     <section class="flex flex-col gap-1">
@@ -17,9 +72,9 @@
     </section>
 
     <div class="flex flex-col gap-lg">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-lg items-start">
+        <div class="sc-main-grid">
             <section aria-label="Katalog Produk"
-                class="lg:col-span-7 bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden flex flex-col">
+                class="sc-col-catalog bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
                 <header class="p-lg border-b border-outline-variant bg-surface-container-low flex flex-col sm:flex-row sm:items-center sm:justify-between gap-md">
                     <h2 class="font-headline text-headline-md text-on-surface">Katalog Produk</h2>
                     <div class="relative w-full sm:w-64">
@@ -30,7 +85,7 @@
                     </div>
                 </header>
 
-                <div class="w-full max-h-[380px] overflow-auto custom-scrollbar">
+                <div class="sc-scroll-area w-full custom-scrollbar">
                     <table class="w-full text-left border-collapse">
                         <thead class="sticky top-0 z-10">
                             <tr class="border-b border-outline-variant bg-surface-container-low">
@@ -56,12 +111,12 @@
             </section>
 
             <section aria-label="Pelanggan dan Pembayaran"
-                class="lg:col-span-5 bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden flex flex-col">
+                class="sc-col-payment bg-surface-container-lowest border border-outline-variant rounded-md overflow-hidden">
                 <header class="px-lg py-3.5 border-b border-outline-variant bg-surface-container-low">
                     <h2 class="font-headline text-headline-md text-on-surface">Pelanggan &amp; Pembayaran</h2>
                 </header>
 
-                <form id="posForm" method="POST" action="{{ route('sales.store') }}" class="p-lg flex flex-col gap-md">
+                <form id="posForm" method="POST" action="{{ route('sales.store') }}" class="sc-scroll-area flex flex-col gap-md">
                     @csrf
 
                     <div class="flex flex-col gap-1.5">
@@ -90,9 +145,11 @@
                     </div>
 
                     <div id="field-ongkos-mobil" class="hidden flex flex-col gap-1.5">
-                        <label for="ongkos_mobil_input" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Ongkos Mobil</label>
-                        <input name="ongkos_mobil" id="ongkos_mobil_input" type="number" min="0" step="1" value="0"
-                            class="w-full h-10 px-3 rounded bg-surface-container-lowest border border-outline-variant font-body text-body-sm text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary">
+                        <label for="ongkos_mobil_display" class="font-label text-label-sm text-on-surface-variant uppercase tracking-wider">Ongkos Mobil</label>
+                        <input type="hidden" name="ongkos_mobil" id="ongkos_mobil_value" value="0">
+                        <input id="ongkos_mobil_display" type="text" inputmode="numeric" autocomplete="off" value="0"
+                            class="w-full h-10 px-3 rounded bg-surface-container-lowest border border-outline-variant font-body text-body-sm text-on-surface tabular-nums focus:border-primary focus:ring-1 focus:ring-primary"
+                            placeholder="0">
                         <p class="font-body text-body-sm text-on-surface-variant">Biaya kirim/ongkos mobil untuk penjualan kanal mobil (default 0).</p>
                     </div>
 
@@ -244,43 +301,85 @@
 @push('scripts')
 @include('pages.sales.partials.pos-script')
 <script>
-    window.switchSalesChannel = function (channel, activeBtn) {
-        const normalized = channel === 'MOBIL' ? 'MOBIL' : 'TOKO';
-        const input = document.getElementById('channel_input');
-        const ongkosWrap = document.getElementById('field-ongkos-mobil');
-        const ongkosInput = document.getElementById('ongkos_mobil_input');
-        const helper = document.getElementById('channel-helper-text');
-        const toggle = document.getElementById('sales-channel-toggle');
+    (function () {
+        const ongkosDisplay = document.getElementById('ongkos_mobil_display');
+        const ongkosValue = document.getElementById('ongkos_mobil_value');
 
-        if (input) input.value = normalized;
-
-        if (toggle) {
-            toggle.querySelectorAll('button[data-channel]').forEach((btn) => {
-                const isActive = btn.dataset.channel === normalized;
-                btn.classList.toggle('bg-primary', isActive);
-                btn.classList.toggle('text-on-primary', isActive);
-                btn.classList.toggle('text-on-surface-variant', !isActive);
-                btn.classList.toggle('hover:bg-surface-container-highest', !isActive);
-            });
-        } else if (activeBtn) {
-            activeBtn.classList.add('bg-primary', 'text-on-primary');
+        function formatRupiahDigits(raw) {
+            const digits = String(raw ?? '').replace(/\D/g, '');
+            if (!digits) return { digits: '', formatted: '' };
+            const number = Number(digits);
+            return { digits: String(number), formatted: number.toLocaleString('id-ID') };
         }
 
-        const isMobil = normalized === 'MOBIL';
-        if (ongkosWrap) ongkosWrap.classList.toggle('hidden', !isMobil);
-        if (ongkosInput) {
-            ongkosInput.disabled = !isMobil;
-            if (!isMobil) ongkosInput.value = '0';
+        function syncOngkosFromDisplay() {
+            if (!ongkosDisplay || !ongkosValue) return;
+            const { digits, formatted } = formatRupiahDigits(ongkosDisplay.value);
+            ongkosDisplay.value = formatted;
+            ongkosValue.value = digits === '' ? '0' : digits;
         }
-        if (helper) {
-            helper.textContent = isMobil
-                ? 'Kanal mobil: stok dipotong saat transaksi disimpan, qty terkirim mulai dari 0, dan pengiriman dicatat lewat Surat Jalan.'
-                : 'Barang satuan, stok dipotong langsung saat transaksi disimpan.';
-        }
-    };
 
-    document.addEventListener('DOMContentLoaded', function () {
-        searchProducts('');
+        function setOngkos(digits) {
+            if (!ongkosDisplay || !ongkosValue) return;
+            const clean = String(digits ?? '0').replace(/\D/g, '') || '0';
+            const number = Number(clean);
+            ongkosDisplay.value = number.toLocaleString('id-ID');
+            ongkosValue.value = String(number);
+        }
+
+        ongkosDisplay?.addEventListener('input', syncOngkosFromDisplay);
+        ongkosDisplay?.addEventListener('blur', function () {
+            if (!ongkosDisplay.value) setOngkos('0');
+            else syncOngkosFromDisplay();
+        });
+
+        // Pastikan nilai murni terkirim saat submit.
+        document.getElementById('posForm')?.addEventListener('submit', function () {
+            syncOngkosFromDisplay();
+            if (ongkosValue && ongkosValue.value === '') ongkosValue.value = '0';
+        });
+
+        window.switchSalesChannel = function (channel, activeBtn) {
+            const normalized = channel === 'MOBIL' ? 'MOBIL' : 'TOKO';
+            const input = document.getElementById('channel_input');
+            const ongkosWrap = document.getElementById('field-ongkos-mobil');
+            const helper = document.getElementById('channel-helper-text');
+            const toggle = document.getElementById('sales-channel-toggle');
+
+            if (input) input.value = normalized;
+
+            if (toggle) {
+                toggle.querySelectorAll('button[data-channel]').forEach((btn) => {
+                    const isActive = btn.dataset.channel === normalized;
+                    btn.classList.toggle('bg-primary', isActive);
+                    btn.classList.toggle('text-on-primary', isActive);
+                    btn.classList.toggle('text-on-surface-variant', !isActive);
+                    btn.classList.toggle('hover:bg-surface-container-highest', !isActive);
+                });
+            } else if (activeBtn) {
+                activeBtn.classList.add('bg-primary', 'text-on-primary');
+            }
+
+            const isMobil = normalized === 'MOBIL';
+            if (ongkosWrap) ongkosWrap.classList.toggle('hidden', !isMobil);
+            if (ongkosDisplay) {
+                ongkosDisplay.disabled = !isMobil;
+                if (!isMobil) setOngkos('0');
+            }
+            if (ongkosValue) {
+                ongkosValue.disabled = !isMobil;
+                if (!isMobil) ongkosValue.value = '0';
+            }
+            if (helper) {
+                helper.textContent = isMobil
+                    ? 'Kanal mobil: stok dipotong saat transaksi disimpan, qty terkirim mulai dari 0, dan pengiriman dicatat lewat Surat Jalan.'
+                    : 'Barang satuan, stok dipotong langsung saat transaksi disimpan.';
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            searchProducts('');
+            setOngkos(ongkosValue?.value || '0');
 
         const count = document.getElementById('selectedProductCount');
         const badge = document.getElementById('cart-item-badge');
@@ -294,5 +393,6 @@
 
         switchSalesChannel(document.getElementById('channel_input')?.value || 'TOKO');
     });
+})();
 </script>
 @endpush

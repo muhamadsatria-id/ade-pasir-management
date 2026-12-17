@@ -86,11 +86,11 @@
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                         <div class="flex items-center justify-end gap-1">
-                            <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors cursor-pointer" type="button" title="Ubah Data"
+                            <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors cursor-pointer" type="button" title="Ubah Data"
                                 onclick="openEditCustomerModal({{ json_encode($customer) }})">
                                 <span class="material-symbols-outlined text-[18px]">edit</span>
                             </button>
-                            <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" type="button" title="Hapus Pelanggan"
+                            <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" type="button" title="Hapus Pelanggan"
                                 onclick="openDeleteConfirmation({{ $customer->id }}, '{{ $customer->nama_pelanggan }}')">
                                 <span class="material-symbols-outlined text-[18px]">delete</span>
                             </button>

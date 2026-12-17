@@ -361,7 +361,7 @@
                             <td class="px-4 py-4 text-right overflow-visible whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                                 <div class="relative inline-block text-left">
                                     <details class="group">
-                                        <summary class="list-none [&::-webkit-details-marker]:hidden w-8 h-8 inline-flex items-center justify-center rounded-md border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary cursor-pointer select-none transition-colors">
+                                        <summary class="list-none [&::-webkit-details-marker]:hidden w-8 h-8 inline-flex items-center justify-center rounded-md bg-surface-container-lowest text-on-surface-variant hover:text-primary cursor-pointer select-none transition-colors">
                                             <span class="material-symbols-outlined text-[18px] group-open:rotate-180 transition-transform">more_vert</span>
                                         </summary>
                                         <div class="absolute right-0 mt-1 w-40 origin-top-right rounded-md border border-outline-variant bg-surface-container-lowest p-1 shadow-lg z-50 flex flex-col gap-0.5">

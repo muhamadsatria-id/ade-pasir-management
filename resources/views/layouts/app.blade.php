@@ -78,7 +78,9 @@
         #desktopSidebar nav a,
         #mobileSidebar nav a { border-radius: 6px; }
     </style>
+    <!-- spa-styles-start -->
     @stack('styles')
+    <!-- spa-styles-end -->
 </head>
 <body class="bg-surface text-on-surface font-body antialiased overflow-hidden h-screen flex">
     <div id="spa-progress" aria-hidden="true" class="fixed inset-x-0 top-0 z-[100] h-0.5 bg-primary opacity-0 pointer-events-none" style="width:0;transition:width 180ms ease,opacity 180ms ease;"></div>
@@ -140,6 +142,7 @@
                     ['label' => 'Operasional Mobil', 'icon' => 'route', 'url' => route('operasional-mobil.index'), 'patterns' => ['operasional-mobil*']],
                     ['label' => 'Maintenance Mobil', 'icon' => 'build', 'url' => route('maintenance-mobil.index'), 'patterns' => ['maintenance-mobil*']],
                     ['label' => 'Cash Flow', 'icon' => 'account_balance', 'url' => route('cash-flow.index'), 'patterns' => ['cash-flow*']],
+                    ['label' => 'Alokasi Pajak', 'icon' => 'receipt_long', 'url' => route('tax-allocations.index'), 'patterns' => ['tax-allocations*', 'pajak*']],
                 ],
             ],
         ];

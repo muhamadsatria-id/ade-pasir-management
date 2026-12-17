@@ -99,7 +99,7 @@
                             </td>
                         </tr>
                     @empty
-                        <tr><td colspan="7" class="px-lg py-xl text-center font-body text-body-md font-normal text-on-surface-variant">Belum ada surat jalan.</td></tr>
+                        <tr><td colspan="7" class="px-4 py-12 text-center font-body text-body-md font-normal text-on-surface-variant">Belum ada surat jalan.</td></tr>
                     @endforelse
                 </tbody>
             </table>
@@ -214,17 +214,17 @@
 
 @push('scripts')
 <script>
-const invoiceUrl = @json(route('delivery.invoice_detail', ['id' => '__ID__']));
+const invoiceUrl = @json(route('delivery.invoice', ['id' => '__ID__']));
 const showUrl = @json(route('delivery.show', ['id' => '__ID__']));
 const storeUrl = @json(route('delivery.store'));
-const statusUrl = @json(route('delivery.update_status', ['id' => '__ID__']));
+const statusUrl = @json(route('delivery.status', ['id' => '__ID__']));
 const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
 let submitting = false;
 
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[c]));}
 function openModal(id){const m=document.getElementById(id);m.classList.remove('hidden');m.classList.add('flex');document.body.classList.add('modal-open');}
 function closeModal(id){const m=document.getElementById(id);m.classList.add('hidden');m.classList.remove('flex');if(!document.querySelector('.delivery-overlay.flex'))document.body.classList.remove('modal-open');}
-function openCreateDeliveryModal(){document.getElementById('deliveryForm').reset();document.getElementById('delivery_customer_name').value='-';document.getElementById('delivery_address').value='-';document.getElementById('delivery-items-body').innerHTML='<tr><td colspan="5" class="px-md py-xl text-center font-body text-body-md font-normal text-on-surface">Pilih invoice.</td></tr>';document.getElementById('preview-delivery-button').disabled=true;openModal('create-delivery-modal');}
+function openCreateDeliveryModal(){document.getElementById('deliveryForm').reset();document.getElementById('delivery_customer_name').value='-';document.getElementById('delivery_address').value='-';document.getElementById('delivery-items-body').innerHTML='<tr><td colspan="5" class="px-4 py-12 text-center font-body text-body-md font-normal text-on-surface-variant">Pilih invoice.</td></tr>';document.getElementById('preview-delivery-button').disabled=true;openModal('create-delivery-modal');}
 
 async function loadInvoice(id){
     if(!id)return;
@@ -235,18 +235,18 @@ async function loadInvoice(id){
         document.getElementById('delivery_customer_name').value=p.data.invoice.nama_pelanggan||'-';
         document.getElementById('delivery_address').value=p.data.invoice.alamat_tujuan||'-';
         renderItems(p.data.items||[]);
-    }catch(e){document.getElementById('delivery-items-body').innerHTML=`<tr><td colspan="5" class="p-lg text-center font-body text-body-md font-normal text-on-surface">${esc(e.message)}</td></tr>`;}
+    }catch(e){document.getElementById('delivery-items-body').innerHTML=`<tr><td colspan="5" class="px-4 py-8 text-center font-body text-body-md font-normal text-on-surface-variant">${esc(e.message)}</td></tr>`;}
     finally{loading.classList.add('hidden');loading.classList.remove('flex');}
 }
 
 function renderItems(items){
     const body=document.getElementById('delivery-items-body');
     body.innerHTML=items.map(i=>`<tr class="border-t">
-        <td class="p-md text-left font-body text-body-md font-normal text-on-surface"><input type="hidden" name="kode_barang[]" value="${esc(i.kode_barang)}"><p class="font-bold">${esc(i.nama_barang)}</p><p class="text-label-sm">${esc(i.kode_barang)} · ${esc(i.satuan)}</p></td>
-        <td class="p-md text-center font-body text-body-md font-normal text-on-surface">${Number(i.qty_order).toLocaleString('id-ID', { maximumFractionDigits: 3 })}</td>
-        <td class="p-md text-center font-body text-body-md font-normal text-on-surface">${Number(i.qty_terkirim).toLocaleString('id-ID', { maximumFractionDigits: 3 })}</td>
-        <td class="p-md text-center font-body text-body-md font-normal text-on-surface">${Number(i.sisa_kirim).toLocaleString('id-ID', { maximumFractionDigits: 3 })}</td>
-        <td class="p-md font-body text-body-md font-normal text-on-surface"><input class="delivery-qty-input w-full rounded text-center ${Number(i.sisa_kirim)<=0?'bg-surface-container':''}" data-max="${Number(i.sisa_kirim)}" max="${Number(i.sisa_kirim)}" min="0" step="any" name="qty_kirim[]" value="0" type="number" ${Number(i.sisa_kirim)<=0?'readonly':''}><p class="delivery-qty-error hidden text-error text-label-sm">Muatan melebihi sisa pesanan!</p></td>
+        <td class="px-4 py-3 text-left"><input type="hidden" name="kode_barang[]" value="${esc(i.kode_barang)}"><p class="font-body text-body-md font-medium text-on-surface">${esc(i.nama_barang)}</p><p class="font-mono text-mono-sm font-medium tabular-nums text-on-surface-variant">${esc(i.kode_barang)} · ${esc(i.satuan)}</p></td>
+        <td class="px-4 py-3 text-center font-mono text-mono-sm font-medium tabular-nums text-on-surface">${Number(i.qty_order).toLocaleString('id-ID', { maximumFractionDigits: 3 })}</td>
+        <td class="px-4 py-3 text-center font-mono text-mono-sm font-medium tabular-nums text-on-surface">${Number(i.qty_terkirim).toLocaleString('id-ID', { maximumFractionDigits: 3 })}</td>
+        <td class="px-4 py-3 text-center font-mono text-mono-sm font-medium tabular-nums text-on-surface">${Number(i.sisa_kirim).toLocaleString('id-ID', { maximumFractionDigits: 3 })}</td>
+        <td class="px-4 py-3"><input class="delivery-qty-input w-full rounded text-center ${Number(i.sisa_kirim)<=0?'bg-surface-container':''}" data-max="${Number(i.sisa_kirim)}" max="${Number(i.sisa_kirim)}" min="0" step="any" name="qty_kirim[]" value="0" type="number" ${Number(i.sisa_kirim)<=0?'readonly':''}><p class="delivery-qty-error hidden text-error text-label-sm">Muatan melebihi sisa pesanan!</p></td>
     </tr>`).join('');
     document.querySelectorAll('.delivery-qty-input').forEach(i=>i.addEventListener('input',validateQty));validateQty();
 }
@@ -289,7 +289,7 @@ async function saveStatus(e){
 
 async function openDeliveryDetail(id){
     openModal('delivery-detail-modal');
-    try{const r=await fetch(showUrl.replace('__ID__',id),{headers:{Accept:'application/json'}});const p=await r.json();if(!r.ok||!p.success)throw new Error(p.message);const d=p.data;document.getElementById('detail-number').innerText=`${d.no_surat_jalan} · ${d.status}`;document.getElementById('detail-customer').innerText=`${d.no_invoice} · ${d.nama_pelanggan}`;document.getElementById('detail-fleet').innerText=`${d.nama_sopir} · ${d.plat_nomor}`;document.getElementById('detail-address').innerText=d.alamat_tujuan;document.getElementById('detail-notes').innerText=d.catatan;document.getElementById('detail-items-body').innerHTML=d.items.map(i=>`<tr><td class="p-md font-body text-body-md font-normal text-on-surface"><b>${esc(i.nama_barang)}</b><br><small>${esc(i.kode_barang)}</small></td><td class="p-md text-right font-body text-body-md font-normal text-on-surface">${Number(i.qty_kirim).toLocaleString('id-ID')} ${esc(i.satuan)}</td></tr>`).join('');}catch(e){alert(e.message);closeModal('delivery-detail-modal');}
+    try{const r=await fetch(showUrl.replace('__ID__',id),{headers:{Accept:'application/json'}});const p=await r.json();if(!r.ok||!p.success)throw new Error(p.message);const d=p.data;document.getElementById('detail-number').innerText=`${d.no_surat_jalan} · ${d.status}`;document.getElementById('detail-customer').innerText=`${d.no_invoice} · ${d.nama_pelanggan}`;document.getElementById('detail-fleet').innerText=`${d.nama_sopir} · ${d.plat_nomor}`;document.getElementById('detail-address').innerText=d.alamat_tujuan;document.getElementById('detail-notes').innerText=d.catatan;document.getElementById('detail-items-body').innerHTML=d.items.map(i=>`<tr><td class="px-4 py-3"><p class="font-body text-body-md font-medium text-on-surface">${esc(i.nama_barang)}</p><p class="font-mono text-mono-sm font-medium tabular-nums text-on-surface-variant">${esc(i.kode_barang)}</p></td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">${Number(i.qty_kirim).toLocaleString('id-ID')} ${esc(i.satuan)}</td></tr>`).join('');}catch(e){alert(e.message);closeModal('delivery-detail-modal');}
 }
 
 document.addEventListener('DOMContentLoaded',()=>{

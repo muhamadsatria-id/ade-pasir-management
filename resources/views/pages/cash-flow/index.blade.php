@@ -126,12 +126,12 @@
                 <div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant"><h3 class="font-label text-label-lg text-on-surface">Detail Operasional Toko</h3></div>
                 <div class="max-h-[260px] overflow-auto">
                     <table class="w-full text-left border-collapse">
-                        <thead class="sticky top-0 bg-surface-container-low"><tr class="border-b border-outline-variant"><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Tanggal</th><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Sub Kategori</th><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Keterangan</th><th class="px-3 py-2 text-right font-label text-label-sm text-on-surface-variant">Nominal</th></tr></thead>
+                        <thead class="sticky top-0 bg-surface-container-low"><tr class="border-b border-outline-variant"><th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Tanggal</th><th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Sub Kategori</th><th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Keterangan</th><th class="px-4 py-3 text-right font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Nominal</th></tr></thead>
                         <tbody class="divide-y divide-outline-variant">
                             @forelse (($tokoPengeluaran['operasional_toko_items'] ?? []) as $item)
-                            <tr><td class="px-3 py-2 font-mono text-mono-sm tabular-nums">{{ \Carbon\Carbon::parse($item['tanggal'])->format('d/m/Y') }}</td><td class="px-3 py-2 font-body text-body-sm">{{ $item['sub_kategori'] ?: '-' }}</td><td class="px-3 py-2 font-body text-body-sm">{{ $item['keterangan'] ?: '-' }}</td><td class="px-3 py-2 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($item['nominal']) }}</td></tr>
+                            <tr><td class="px-4 py-3 font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ \Carbon\Carbon::parse($item['tanggal'])->format('d/m/Y') }}</td><td class="px-4 py-3 font-body text-body-md font-normal text-on-surface">{{ $item['sub_kategori'] ?: '-' }}</td><td class="px-4 py-3 font-body text-body-md font-normal text-on-surface-variant">{{ $item['keterangan'] ?: '-' }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($item['nominal']) }}</td></tr>
                             @empty
-                            <tr><td colspan="4" class="px-3 py-6 text-center font-body text-body-sm text-on-surface-variant">Belum ada item operasional toko.</td></tr>
+                            <tr><td colspan="4" class="px-4 py-6 text-center font-body text-body-md font-normal text-on-surface-variant">Belum ada item operasional toko.</td></tr>
                             @endforelse
                         </tbody>
                     </table>
@@ -171,12 +171,12 @@
             <div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant"><h3 class="font-label text-label-lg text-on-surface">Detail Maintenance Mobil</h3></div>
             <div class="max-h-[260px] overflow-auto">
                 <table class="w-full text-left border-collapse">
-                    <thead class="sticky top-0 bg-surface-container-low"><tr class="border-b border-outline-variant"><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Tanggal</th><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Jenis</th><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Armada</th><th class="px-3 py-2 font-label text-label-sm text-on-surface-variant">Keterangan</th><th class="px-3 py-2 text-right font-label text-label-sm text-on-surface-variant">Nominal</th></tr></thead>
+                    <thead class="sticky top-0 bg-surface-container-low"><tr class="border-b border-outline-variant"><th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Tanggal</th><th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Jenis</th><th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Armada</th><th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Keterangan</th><th class="px-4 py-3 text-right font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Nominal</th></tr></thead>
                     <tbody class="divide-y divide-outline-variant">
                         @forelse (($mobilMaintenance['items'] ?? []) as $item)
-                        <tr><td class="px-3 py-2 font-mono text-mono-sm tabular-nums">{{ \Carbon\Carbon::parse($item['tanggal'])->format('d/m/Y') }}</td><td class="px-3 py-2 font-body text-body-sm">{{ $item['jenis_maintenance'] ?? '-' }}</td><td class="px-3 py-2 font-body text-body-sm">{{ $item['nopol'] ?? '-' }}</td><td class="px-3 py-2 font-body text-body-sm">{{ $item['keterangan'] ?: '-' }}</td><td class="px-3 py-2 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($item['nominal'] ?? 0) }}</td></tr>
+                        <tr><td class="px-4 py-3 font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ \Carbon\Carbon::parse($item['tanggal'])->format('d/m/Y') }}</td><td class="px-4 py-3 font-body text-body-md font-normal text-on-surface">{{ $item['jenis_maintenance'] ?? '-' }}</td><td class="px-4 py-3 font-body text-body-md font-normal text-on-surface">{{ $item['nopol'] ?? '-' }}</td><td class="px-4 py-3 font-body text-body-md font-normal text-on-surface-variant">{{ $item['keterangan'] ?: '-' }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($item['nominal'] ?? 0) }}</td></tr>
                         @empty
-                        <tr><td colspan="5" class="px-3 py-6 text-center font-body text-body-sm text-on-surface-variant">Belum ada data maintenance mobil.</td></tr>
+                        <tr><td colspan="5" class="px-4 py-6 text-center font-body text-body-md font-normal text-on-surface-variant">Belum ada data maintenance mobil.</td></tr>
                         @endforelse
                     </tbody>
                 </table>
@@ -194,14 +194,14 @@
             <div class="px-4 py-3 bg-surface-container-low border-b border-outline-variant"><h3 class="font-label text-label-lg text-on-surface">Perbandingan Toko vs Mobil vs Gabungan</h3></div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left border-collapse">
-                    <thead><tr class="border-b border-outline-variant bg-surface-container-low"><th class="px-4 py-3 font-label text-label-sm text-on-surface-variant">Metrik</th><th class="px-4 py-3 text-right font-label text-label-sm text-on-surface-variant">Toko</th><th class="px-4 py-3 text-right font-label text-label-sm text-on-surface-variant">Mobil</th><th class="px-4 py-3 text-right font-label text-label-sm text-on-surface-variant">Gabungan</th></tr></thead>
+                    <thead><tr class="border-b border-outline-variant bg-surface-container-low"><th class="px-4 py-3 font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Metrik</th><th class="px-4 py-3 text-right font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Toko</th><th class="px-4 py-3 text-right font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Mobil</th><th class="px-4 py-3 text-right font-label text-label-sm font-semibold uppercase tracking-wider text-on-surface-variant">Gabungan</th></tr></thead>
                     <tbody class="divide-y divide-outline-variant">
-                        <tr><td class="px-4 py-3 font-body text-body-sm">Omzet / Net Sales</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($tokoCf['net_sales'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($mobilCf['net_sales'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($finalGabungan['total_omzet'] ?? 0) }}</td></tr>
-                        <tr><td class="px-4 py-3 font-body text-body-sm">Total HPP</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($tokoCf['total_hpp'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($mobilCf['total_hpp'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($finalGabungan['total_hpp'] ?? 0) }}</td></tr>
-                        <tr><td class="px-4 py-3 font-body text-body-sm">Laba Kotor</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($tokoCf['laba_kotor_penjualan'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($mobilCf['laba_kotor_mobil'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($finalGabungan['total_laba_kotor'] ?? 0) }}</td></tr>
-                        <tr><td class="px-4 py-3 font-body text-body-sm">Kas Masuk</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($tokoCf['kas_masuk'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($mobilCf['kas_masuk'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($finalGabungan['total_kas_masuk'] ?? 0) }}</td></tr>
-                        <tr><td class="px-4 py-3 font-body text-body-sm">Pengeluaran</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($tokoCf['total_pengeluaran_toko'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($mobilCf['total_pengeluaran_mobil'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums">{{ $rupiah($finalGabungan['total_pengeluaran'] ?? 0) }}</td></tr>
-                        <tr><td class="px-4 py-3 font-body text-body-sm font-semibold">Laba Bersih Cash Flow</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums font-semibold">{{ $rupiah($tokoCf['laba_bersih_cash_flow'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums font-semibold">{{ $rupiah($mobilCf['laba_bersih_cash_flow'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm tabular-nums font-semibold">{{ $rupiah($finalGabungan['laba_bersih_cash_flow_final'] ?? 0) }}</td></tr>
+                        <tr><td class="px-4 py-3 font-body text-body-md font-normal text-on-surface">Omzet / Net Sales</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($tokoCf['net_sales'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($mobilCf['net_sales'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($finalGabungan['total_omzet'] ?? 0) }}</td></tr>
+                        <tr><td class="px-4 py-3 font-body text-body-md font-normal text-on-surface">Total HPP</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($tokoCf['total_hpp'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($mobilCf['total_hpp'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($finalGabungan['total_hpp'] ?? 0) }}</td></tr>
+                        <tr><td class="px-4 py-3 font-body text-body-md font-normal text-on-surface">Laba Kotor</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($tokoCf['laba_kotor_penjualan'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($mobilCf['laba_kotor_mobil'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($finalGabungan['total_laba_kotor'] ?? 0) }}</td></tr>
+                        <tr><td class="px-4 py-3 font-body text-body-md font-normal text-on-surface">Kas Masuk</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($tokoCf['kas_masuk'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($mobilCf['kas_masuk'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($finalGabungan['total_kas_masuk'] ?? 0) }}</td></tr>
+                        <tr><td class="px-4 py-3 font-body text-body-md font-normal text-on-surface">Pengeluaran</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($tokoCf['total_pengeluaran_toko'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($mobilCf['total_pengeluaran_mobil'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($finalGabungan['total_pengeluaran'] ?? 0) }}</td></tr>
+                        <tr><td class="px-4 py-3 font-body text-body-md font-semibold text-on-surface">Laba Bersih Cash Flow</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($tokoCf['laba_bersih_cash_flow'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($mobilCf['laba_bersih_cash_flow'] ?? 0) }}</td><td class="px-4 py-3 text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($finalGabungan['laba_bersih_cash_flow_final'] ?? 0) }}</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -275,34 +275,34 @@
                     $isAuto = ! empty($detail['kode_trip']);
                 @endphp
                 <tr class="hover:bg-surface-container-low transition-colors">
-                    <td class="px-4 py-4 whitespace-nowrap font-mono text-mono-sm tabular-nums text-on-surface">{{ $cashFlow->tanggal?->format('d/m/Y') }}</td>
+                    <td class="px-4 py-4 whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $cashFlow->tanggal?->format('d/m/Y') }}</td>
                     <td class="px-4 py-4 whitespace-nowrap">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-md font-label text-label-sm {{ $categoryClasses[$cashFlow->tipe] ?? 'bg-surface-container-high text-on-surface-variant' }}">
                             {{ $categoryLabels[$cashFlow->tipe] ?? $cashFlow->tipe }}
                         </span>
                     </td>
-                    <td class="px-4 py-4 font-body text-body-md text-on-surface">{{ $cashFlow->sumber ?: '-' }}</td>
+                    <td class="px-4 py-4 font-body text-body-md font-normal text-on-surface">{{ $cashFlow->sumber ?: '-' }}</td>
                     <td class="px-4 py-4">
-                        <p class="font-body text-body-md text-on-surface">{{ $cashFlow->keterangan ?: '-' }}</p>
+                        <p class="font-body text-body-md font-normal text-on-surface">{{ $cashFlow->keterangan ?: '-' }}</p>
                         @if ($isAuto)
-                        <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                        <p class="font-mono text-mono-sm font-medium text-on-surface-variant tabular-nums">
                             {{ $detail['nopol'] ?? '-' }} · {{ $detail['supir'] ?? '-' }} · {{ $detail['tujuan'] ?? '-' }}
                         </p>
-                        <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                        <p class="font-mono text-mono-sm font-medium text-on-surface-variant tabular-nums">
                             Solar {{ $rupiah($detail['uang_solar'] ?? 0) }} · Jalan {{ $rupiah($detail['uang_jalan'] ?? 0) }} · Tambahan {{ $rupiah($detail['biaya_tambahan'] ?? 0) }}
                         </p>
                         @endif
                     </td>
-                    <td class="px-4 py-4 whitespace-nowrap text-right font-mono text-mono-sm font-semibold tabular-nums text-on-surface">{{ $rupiah($cashFlow->nominal) }}</td>
+                    <td class="px-4 py-4 whitespace-nowrap text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($cashFlow->nominal) }}</td>
                     <td class="px-4 py-4 whitespace-nowrap text-right">
                         <div class="flex items-center justify-end gap-2">
                             @if ($isAuto)
                             <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-surface-container-high text-on-surface-variant font-label text-label-sm">Auto dari Trip</span>
-                            <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant opacity-40 cursor-not-allowed inline-flex items-center justify-center" type="button" disabled title="Hapus melalui menu Operasional Mobil">
+                            <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant opacity-40 cursor-not-allowed inline-flex items-center justify-center" type="button" disabled title="Hapus melalui menu Operasional Mobil">
                                 <span class="material-symbols-outlined text-[18px]">delete</span>
                             </button>
                             @else
-                            <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" type="button" title="Hapus Mutasi"
+                            <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" type="button" title="Hapus Mutasi"
                                 onclick="openCashDeleteConfirmation({{ $cashFlow->id }})">
                                 <span class="material-symbols-outlined text-[18px]">delete</span>
                             </button>

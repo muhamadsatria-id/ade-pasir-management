@@ -97,16 +97,16 @@
                             <td class="px-4 py-4 text-center whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ format_qty($item->limit_minimum_stok) }}</td>
                             <td class="px-4 py-4 whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                                 <div class="flex items-center justify-end gap-1">
-                                    <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors cursor-pointer" title="Lihat" type="button" onclick="openShowProductModal({{ $item->id }})">
+                                    <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors cursor-pointer" title="Lihat" type="button" onclick="openShowProductModal({{ $item->id }})">
                                         <span class="material-symbols-outlined text-[18px]">visibility</span>
                                     </button>
-                                    <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors cursor-pointer" title="Edit" type="button" onclick="openEditProductModal({{ $item->id }})">
+                                    <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors cursor-pointer" title="Edit" type="button" onclick="openEditProductModal({{ $item->id }})">
                                         <span class="material-symbols-outlined text-[18px]">edit</span>
                                     </button>
                                     <form method="POST" action="{{ route('product.destroy', $item->id) }}" class="inline-block" onsubmit="return confirm('Apakah Anda yakin ingin menghapus data produk ' + '{{ addslashes($item->nama_barang) }}' + '?')">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" title="Hapus" type="submit">
+                                        <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" title="Hapus" type="submit">
                                             <span class="material-symbols-outlined text-[18px]">delete</span>
                                         </button>
                                     </form>

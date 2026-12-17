@@ -138,6 +138,45 @@ if (!window.__TB39_SPA_NAVIGATOR_INSTALLED__) {
         });
     }
 
+    const STYLE_START = '<!-- spa-styles-start -->';
+    const STYLE_END = '<!-- spa-styles-end -->';
+
+    function extractStyleBlock(html) {
+        const start = html.indexOf(STYLE_START);
+        const end = html.indexOf(STYLE_END);
+        if (start === -1 || end === -1 || end < start) return null;
+        return html.slice(start + STYLE_START.length, end);
+    }
+
+    function syncHeadStyles(nextHtml) {
+        const nextBlock = extractStyleBlock(nextHtml);
+        if (nextBlock === null) return;
+
+        const head = document.head;
+        const walker = document.createTreeWalker(head, NodeFilter.SHOW_COMMENT);
+        let startNode = null;
+        let endNode = null;
+        while (walker.nextNode()) {
+            const value = (walker.currentNode.nodeValue || '').trim();
+            if (value === 'spa-styles-start') startNode = walker.currentNode;
+            if (value === 'spa-styles-end') endNode = walker.currentNode;
+        }
+        if (!startNode || !endNode || startNode === endNode) return;
+
+        // Hapus node lama di antara marker.
+        let node = startNode.nextSibling;
+        while (node && node !== endNode) {
+            const next = node.nextSibling;
+            node.remove();
+            node = next;
+        }
+
+        // Sisipkan style/link halaman tujuan (aman: blok berasal dari HTML aplikasi sendiri).
+        const template = document.createElement('template');
+        template.innerHTML = nextBlock.trim();
+        endNode.parentNode.insertBefore(template.content, endNode);
+    }
+
     // Hanya listener DOMContentLoaded yang didaftarkan selama swap yang dipanggil manual.
     async function withDomReadyCapture(callback) {
         const nativeAddEventListener = document.addEventListener;
@@ -422,6 +461,8 @@ if (!window.__TB39_SPA_NAVIGATOR_INSTALLED__) {
             if (!nextContent || !nextModals || !nextScripts || !currentContent || !currentModals || !currentScripts) {
                 throw new Error('Kontainer SPA tidak ditemukan');
             }
+
+            syncHeadStyles(html);
 
             currentContent.innerHTML = nextContent.innerHTML;
             currentContent.scrollTop = 0;

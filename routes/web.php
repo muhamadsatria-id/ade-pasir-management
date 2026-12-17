@@ -21,6 +21,7 @@ use App\Http\Controllers\RiwayatPembayaranController;
 use App\Http\Controllers\SalesController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\SupirController;
+use App\Http\Controllers\TaxAllocationController;
 use App\Http\Controllers\TransportasiController;
 use App\Http\Controllers\TujuanController;
 use Illuminate\Support\Facades\Route;
@@ -170,6 +171,11 @@ Route::middleware('auth')->group(function (): void {
     Route::get('/cash-flow', [CashFlowController::class, 'index'])->name('cash-flow.index');
     Route::post('/cash-flow', [CashFlowController::class, 'store'])->name('cash-flow.store');
     Route::delete('/cash-flow/{cashFlow}', [CashFlowController::class, 'destroy'])->name('cash-flow.destroy');
+
+    Route::get('/pajak', [TaxAllocationController::class, 'index'])->name('tax-allocations.index');
+    Route::post('/pajak', [TaxAllocationController::class, 'store'])->name('tax-allocations.store');
+    Route::patch('/pajak/{id}/status', [TaxAllocationController::class, 'updateStatus'])->name('tax-allocations.update-status');
+    Route::delete('/pajak/{id}', [TaxAllocationController::class, 'destroy'])->name('tax-allocations.destroy');
 
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
 

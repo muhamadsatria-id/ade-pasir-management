@@ -376,10 +376,10 @@ class FinancialReportService
                 CashFlow::CATEGORY_MAINTENANCE_MOBIL,
             ];
 
-            $query->where(function ($q) use ($excluded): void {
-                $q->whereNull('kategori')
-                    ->orWhereNotIn('kategori', $excluded);
-            });
+            // Kategori NULL dikecualikan karena sudah dihitung sebagai biaya_umum_pajak
+            // (sumUnassignedGeneralCashFlow) pada finalReport.
+            $query->whereNotNull('kategori')
+                ->whereNotIn('kategori', $excluded);
         }
 
         return (float) $query->sum('nominal');
@@ -409,10 +409,10 @@ class FinancialReportService
                 CashFlow::CATEGORY_MAINTENANCE_MOBIL,
             ];
 
-            $query->where(function ($q) use ($excluded): void {
-                $q->whereNull('kategori')
-                    ->orWhereNotIn('kategori', $excluded);
-            });
+            // Kategori NULL dikecualikan karena sudah dihitung sebagai biaya_umum_pajak
+            // (sumUnassignedGeneralCashFlow) pada finalReport.
+            $query->whereNotNull('kategori')
+                ->whereNotIn('kategori', $excluded);
         }
 
         return $query->orderBy('tanggal')->orderBy('id')->get()->map(fn ($row) => (array) $row)->all();

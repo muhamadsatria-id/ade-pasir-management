@@ -89,21 +89,21 @@
             <tbody class="divide-y divide-outline-variant">
                 @forelse ($maintenances as $maintenance)
                 <tr class="hover:bg-surface-container-low transition-colors">
-                    <td class="px-4 py-4 whitespace-nowrap font-mono text-mono-sm tabular-nums text-on-surface">{{ $maintenance->tanggal?->format('d/m/Y') }}</td>
-                    <td class="px-4 py-4 whitespace-nowrap font-body text-body-md text-on-surface">
+                    <td class="px-4 py-4 whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $maintenance->tanggal?->format('d/m/Y') }}</td>
+                    <td class="px-4 py-4 whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                         {{ $maintenance->transportasi?->merek ?? '-' }}
-                        <span class="block font-mono text-mono-sm text-on-surface-variant tabular-nums">{{ $maintenance->transportasi?->nopol ?? 'Tanpa armada' }}</span>
+                        <span class="block font-mono text-mono-sm font-medium tabular-nums text-on-surface-variant">{{ $maintenance->transportasi?->nopol ?? 'Tanpa armada' }}</span>
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap">
                         <span class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-secondary-container text-on-secondary-container font-label text-label-sm">{{ $maintenance->jenis_maintenance }}</span>
                     </td>
-                    <td class="px-4 py-4 font-body text-body-md text-on-surface">{{ $maintenance->keterangan ?: '-' }}</td>
-                    <td class="px-4 py-4 whitespace-nowrap text-right font-mono text-mono-sm font-semibold tabular-nums text-on-surface">{{ $rupiah($maintenance->nominal) }}</td>
+                    <td class="px-4 py-4 font-body text-body-md font-normal text-on-surface-variant">{{ $maintenance->keterangan ?: '-' }}</td>
+                    <td class="px-4 py-4 whitespace-nowrap text-right font-mono text-mono-sm font-medium tabular-nums text-on-surface">{{ $rupiah($maintenance->nominal) }}</td>
                     <td class="px-4 py-4 whitespace-nowrap text-right">
                         <form method="POST" action="{{ route('maintenance-mobil.destroy', $maintenance) }}" class="inline-block" onsubmit="return confirm('Hapus data maintenance ini? Cash flow terkait juga akan dihapus.');">
                             @csrf
                             @method('DELETE')
-                            <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" type="submit" title="Hapus maintenance">
+                            <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" type="submit" title="Hapus maintenance">
                                 <span class="material-symbols-outlined text-[18px]">delete</span>
                             </button>
                         </form>
@@ -129,60 +129,157 @@
 </div>
 @endsection
 
+@push('styles')
+<style>
+    .mm-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 9990;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+        background: rgba(15, 23, 42, 0.45);
+        backdrop-filter: blur(4px);
+        box-sizing: border-box;
+    }
+    .mm-modal-backdrop.is-open {
+        display: flex;
+    }
+    .mm-modal-dialog {
+        width: 100%;
+        max-width: 640px;
+        max-height: 90vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--color-surface-container-lowest, #fff);
+        border: 1px solid var(--color-outline-variant, #d7ddd1);
+        border-radius: 12px;
+        box-shadow: 0 20px 30px -10px rgba(0,0,0,.2);
+        box-sizing: border-box;
+    }
+    .mm-modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 16px 20px;
+        border-bottom: 1px solid var(--color-outline-variant, #d7ddd1);
+        background: var(--color-surface-container-low, #f2f5ee);
+        flex-shrink: 0;
+        box-sizing: border-box;
+    }
+    .mm-modal-body {
+        padding: 20px;
+        overflow-y: auto;
+        min-height: 0;
+        flex: 1;
+        box-sizing: border-box;
+    }
+    .mm-modal-footer {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        padding: 16px 20px;
+        border-top: 1px solid var(--color-outline-variant, #d7ddd1);
+        background: var(--color-surface-container-low, #f2f5ee);
+        flex-shrink: 0;
+        box-sizing: border-box;
+    }
+    .mm-form-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 16px;
+    }
+    .mm-field { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .mm-field-full { grid-column: 1 / -1; }
+    .mm-label { font-size: 12px; line-height: 16px; font-weight: 600; color: var(--color-on-surface-variant, #4a5244); }
+    .mm-input, .mm-select, .mm-textarea {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        border: 1px solid var(--color-outline-variant, #d7ddd1);
+        border-radius: 8px;
+        background: var(--color-surface-container-lowest, #fff);
+        color: var(--color-on-surface, #161a14);
+        padding: 10px 12px;
+        font-size: 14px;
+        line-height: 20px;
+        outline: none;
+    }
+    .mm-input, .mm-select { min-height: 40px; }
+    .mm-textarea { resize: vertical; }
+    .mm-input:focus, .mm-select:focus, .mm-textarea:focus { border-color: var(--color-primary, #1b2814); box-shadow: 0 0 0 1px var(--color-primary, #1b2814); }
+    .mm-btn-secondary, .mm-btn-primary {
+        min-height: 40px;
+        padding: 0 16px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        box-sizing: border-box;
+    }
+    .mm-btn-secondary { border: 1px solid var(--color-outline-variant, #d7ddd1); background: transparent; color: var(--color-on-surface-variant, #4a5244); }
+    .mm-btn-primary { border: none; background: var(--color-primary, #1b2814); color: var(--color-on-primary, #fff); display: inline-flex; align-items: center; gap: 8px; }
+    .mm-icon-btn { width: 36px; height: 36px; border-radius: 8px; border: 1px solid var(--color-outline-variant, #d7ddd1); background: #fff; color: var(--color-on-surface-variant, #4a5244); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+</style>
+@endpush
+
 @push('modals')
-<div class="fixed inset-0 z-50 backdrop-blur-sm bg-black/40 items-center justify-center hidden" id="maintenance-modal">
-    <div class="tb-modal-panel bg-surface-container-lowest border border-outline-variant rounded-lg w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden shadow-2xl transition-all duration-300">
-        <div class="px-5 py-4 border-b border-outline-variant flex justify-between items-center bg-surface-container-low shrink-0">
+<div class="mm-modal-backdrop" id="maintenance-modal" aria-hidden="true">
+    <div class="mm-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="mm-modal-title">
+        <div class="mm-modal-header">
             <div class="flex items-center gap-3">
                 <span class="w-8 h-8 rounded-sm bg-primary-container text-on-primary-container inline-flex items-center justify-center shrink-0">
                     <span class="material-symbols-outlined text-[18px]">build</span>
                 </span>
-                <h3 class="font-headline text-headline-md text-on-surface">Catat Maintenance Mobil</h3>
+                <h3 id="mm-modal-title" class="font-headline text-headline-md text-on-surface">Catat Maintenance Mobil</h3>
             </div>
-            <button class="w-9 h-9 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-error inline-flex items-center justify-center transition-colors cursor-pointer" type="button" onclick="hideAllModals()" aria-label="Tutup">
+            <button class="mm-icon-btn" type="button" onclick="hideAllModals()" aria-label="Tutup">
                 <span class="material-symbols-outlined text-[18px]">close</span>
             </button>
         </div>
 
         <form method="POST" action="{{ route('maintenance-mobil.store') }}" class="flex min-h-0 flex-1 flex-col">
             @csrf
-            <div class="p-5 space-y-4 bg-surface-container-lowest overflow-y-auto hide-scrollbar min-h-0 flex-1">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="space-y-1">
-                        <label for="maintenance-tanggal" class="block font-label text-label-md text-on-surface-variant">Tanggal</label>
-                        <input name="tanggal" id="maintenance-tanggal" type="date" value="{{ now()->toDateString() }}" required class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-mono text-mono-sm tabular-nums text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
+            <div class="mm-modal-body">
+                <div class="mm-form-grid">
+                    <div class="mm-field">
+                        <label for="maintenance-tanggal" class="mm-label">Tanggal</label>
+                        <input name="tanggal" id="maintenance-tanggal" type="date" value="{{ now()->toDateString() }}" required class="mm-input" />
                     </div>
-                    <div class="space-y-1">
-                        <label for="maintenance-armada" class="block font-label text-label-md text-on-surface-variant">Armada (opsional)</label>
-                        <select name="transportasi_id" id="maintenance-armada" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 text-body-sm text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <div class="mm-field">
+                        <label for="maintenance-armada" class="mm-label">Armada (opsional)</label>
+                        <select name="transportasi_id" id="maintenance-armada" class="mm-select">
                             <option value="">Tanpa armada</option>
                             @foreach ($transportasis as $transportasi)
                             <option value="{{ $transportasi->id }}">{{ $transportasi->merek }} - {{ $transportasi->nopol }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <div class="space-y-1">
-                        <label for="maintenance-jenis" class="block font-label text-label-md text-on-surface-variant">Jenis maintenance</label>
-                        <select name="jenis_maintenance" id="maintenance-jenis" required class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 text-body-sm text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <div class="mm-field">
+                        <label for="maintenance-jenis" class="mm-label">Jenis maintenance</label>
+                        <select name="jenis_maintenance" id="maintenance-jenis" required class="mm-select">
                             @foreach ($jenisOptions as $jenis)
                             <option value="{{ $jenis }}">{{ $jenis }}</option>
                             @endforeach
                         </select>
                     </div>
-                    <div class="space-y-1">
-                        <label for="maintenance-nominal" class="block font-label text-label-md text-on-surface-variant">Nominal (Rp)</label>
-                        <input name="nominal" id="maintenance-nominal" type="number" min="1" step="1" required class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2 font-mono text-mono-sm tabular-nums text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
+                    <div class="mm-field">
+                        <label for="maintenance-nominal" class="mm-label">Nominal (Rp)</label>
+                        <input name="nominal" id="maintenance-nominal" type="number" min="1" step="1" required class="mm-input" />
+                    </div>
+                    <div class="mm-field mm-field-full">
+                        <label for="maintenance-keterangan" class="mm-label">Keterangan</label>
+                        <textarea name="keterangan" id="maintenance-keterangan" rows="3" placeholder="Contoh: ganti oli mesin + filter" class="mm-textarea"></textarea>
                     </div>
                 </div>
-                <div class="space-y-1">
-                    <label for="maintenance-keterangan" class="block font-label text-label-md text-on-surface-variant">Keterangan</label>
-                    <textarea name="keterangan" id="maintenance-keterangan" rows="3" placeholder="Contoh: ganti oli mesin + filter" class="w-full bg-surface-container-lowest border border-outline-variant rounded px-3 py-2.5 text-body-sm text-on-surface outline-none focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
-                </div>
-                <p class="font-body text-body-sm text-on-surface-variant">Data ini otomatis membuat entri cash flow kategori <span class="font-label">maintenance_mobil</span>.</p>
+                <p class="font-body text-body-sm text-on-surface-variant mt-4">Data ini otomatis membuat entri cash flow kategori <span class="font-label">maintenance_mobil</span>.</p>
             </div>
-            <div class="px-5 py-4 border-t border-outline-variant bg-surface-container-low flex justify-end gap-3 shrink-0">
-                <button class="px-4 py-2 text-body-md font-medium text-on-surface-variant hover:bg-surface-container-high rounded transition-colors cursor-pointer" type="button" onclick="hideAllModals()">Batal</button>
-                <button class="px-5 py-2 bg-primary text-on-primary font-label text-label-lg rounded hover:bg-secondary transition-colors cursor-pointer inline-flex items-center gap-2" type="submit">
+            <div class="mm-modal-footer">
+                <button class="mm-btn-secondary" type="button" onclick="hideAllModals()">Batal</button>
+                <button class="mm-btn-primary" type="submit">
                     <span class="material-symbols-outlined text-[18px]">save</span>
                     <span>Simpan</span>
                 </button>
@@ -197,19 +294,25 @@
     function openMaintenanceModal() {
         const modal = document.getElementById('maintenance-modal');
         if (!modal) return;
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        modal.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        document.body.style.overflow = 'hidden';
     }
 
     function hideAllModals() {
         const modal = document.getElementById('maintenance-modal');
         if (!modal) return;
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
+        modal.classList.remove('is-open');
+        modal.setAttribute('aria-hidden', 'true');
+        document.body.style.overflow = '';
     }
 
     document.addEventListener('keydown', function (event) {
         if (event.key === 'Escape') hideAllModals();
+    });
+
+    document.getElementById('maintenance-modal')?.addEventListener('click', function (event) {
+        if (event.target === this) hideAllModals();
     });
 </script>
 @endpush

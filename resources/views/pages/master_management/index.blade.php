@@ -120,13 +120,13 @@
                             <td class="px-4 py-4 whitespace-nowrap font-mono text-mono-sm font-medium tabular-nums">{{ $sup->no_hp }}</td>
                             <td class="px-4 py-4 whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                                 <div class="flex justify-end items-center gap-1">
-                                    <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors cursor-pointer" title="Edit Supplier" type="button" data-fetch-url="{{ route('master-management.supplier.show', $sup->id) }}" data-update-url="{{ route('master-management.supplier.update', $sup->id) }}" onclick="openEditSupplierModal(this)">
+                                    <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors cursor-pointer" title="Edit Supplier" type="button" data-fetch-url="{{ route('master-management.supplier.show', $sup->id) }}" data-update-url="{{ route('master-management.supplier.update', $sup->id) }}" onclick="openEditSupplierModal(this)">
                                         <span class="material-symbols-outlined text-[18px]">edit</span>
                                     </button>
                                     <form method="POST" action="{{ route('master-management.supplier.destroy', $sup->id) }}" class="inline delete-form" data-label="supplier {{ $sup->nama_supplier }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" title="Hapus Supplier" type="submit">
+                                        <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" title="Hapus Supplier" type="submit">
                                             <span class="material-symbols-outlined text-[18px]">delete</span>
                                         </button>
                                     </form>
@@ -176,13 +176,13 @@
                             </td>
                             <td class="px-4 py-4 whitespace-nowrap font-body text-body-md font-normal text-on-surface">
                                 <div class="flex justify-end items-center gap-1">
-                                    <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors cursor-pointer" title="Edit Sales" type="button" data-fetch-url="{{ route('master-management.sales.show', $sls->id) }}" data-update-url="{{ route('master-management.sales.update', $sls->id) }}" onclick="openEditSalesModal(this)">
+                                    <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-on-surface-variant hover:text-primary hover:border-primary inline-flex items-center justify-center transition-colors cursor-pointer" title="Edit Sales" type="button" data-fetch-url="{{ route('master-management.sales.show', $sls->id) }}" data-update-url="{{ route('master-management.sales.update', $sls->id) }}" onclick="openEditSalesModal(this)">
                                         <span class="material-symbols-outlined text-[18px]">edit</span>
                                     </button>
                                     <form method="POST" action="{{ route('master-management.sales.destroy', $sls->id) }}" class="inline delete-form" data-label="sales {{ $sls->nama_sales }}">
                                         @csrf
                                         @method('DELETE')
-                                        <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" title="Hapus Sales" type="submit">
+                                        <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" title="Hapus Sales" type="submit">
                                             <span class="material-symbols-outlined text-[18px]">delete</span>
                                         </button>
                                     </form>

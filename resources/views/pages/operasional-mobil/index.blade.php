@@ -106,7 +106,7 @@
                     </td>
                     <td class="px-4 py-4 whitespace-nowrap font-body text-body-md text-on-surface-variant">{{ $trip->no_referensi ?: '-' }}</td>
                     <td class="px-4 py-4 whitespace-nowrap text-right">
-                        <button class="w-8 h-8 rounded-sm border border-outline-variant bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" type="button" title="Hapus trip dan cash flow terkait"
+                        <button class="w-8 h-8 rounded-sm bg-surface-container-lowest text-error hover:bg-error-container inline-flex items-center justify-center transition-colors cursor-pointer" type="button" title="Hapus trip dan cash flow terkait"
                             onclick="openTripDeleteConfirmation({{ $trip->id }}, {{ json_encode($trip->kode_trip) }})">
                             <span class="material-symbols-outlined text-[18px]">delete</span>
                         </button>
